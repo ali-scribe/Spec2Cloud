@@ -1,16 +1,14 @@
 # Progress
 
 ## Works
-- Tasks 1-3 done. pytest: 68 passed; ruff check and format clean.
-- 3 offline presets (Campus Carpool FYP, Lahore Food Rescue, E-Commerce MVP) validate, price and export with no key or network.
-- Live generate_content with response_schema=CloudAuditResponse: success on gemini-4-hydrogen; a real 503 on it triggered one fallback to gemini-3.5-flash-lite, which also returned a valid response. Key never printed.
-- Gemini's own Mermaid diagram passed validation in the latest live run; Python priced its usage (Gemini gives quantities only).
-- Display labels: "$0.00 (within verified free allowance)", "unknown (billable usage, price not verified)"; before-free-tier unknown stays "unknown".
+- Tasks 1-4 done; Task 4 polish code written. Last verified run (before polish): pytest 85 passed, ruff clean.
+- Chrome CDP check at 1280px (before the final layout edits): Dark and Light palettes render; System follows the OS preference; no KPI value wraps; "Known monthly cost" hero and partial notice show for Lahore Food Rescue.
+- Polish code: exact model label (never blank), Rs. 0 "known part only" wording, stale-result tag with Clear/Load offline recovery, inputs disabled during generation, full-width cost table, README rewritten, UI hook text updated.
 
 ## In progress
-- Waiting for "go" to start Task 4 (.streamlit/config.toml and app.py offline UI).
+- Waiting for the user to run pytest and ruff on the polished code, and to choose theme option A (follow OS) or B (Dark only).
 
 ## Broken / open
-- gemini-4-hydrogen returned 503 "high demand" in 2 of 4 live calls; the fallback covered it.
-- Not tested live: a real 429 (only mocked) and a real invalid key.
-- app.py does not exist yet, so there is no UI to run.
+- The terminal stopped responding mid-task; pytest/ruff for the polish are NOT verified.
+- Dark is not the first theme for visitors whose OS is light: Streamlit starts in "System" and has no API to force Dark while keeping Light/System.
+- Where Streamlit 1.67 exposes the manual theme switch was not found (viewer menu showed only Print and Record screen).

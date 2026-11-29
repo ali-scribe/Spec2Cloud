@@ -1,18 +1,105 @@
 # Spec2Cloud
 
-Spec2Cloud turns a plain description of an app into a cloud architecture diagram, a monthly cost estimate in USD and PKR, a free-tier deployment path and the top three cost and security risks. It is a planning assistant for students and does not deploy anything.
+Describe your app and see its cloud architecture, an estimated monthly bill in PKR, a free-tier path and the top three cost and security traps before you deploy. Spec2Cloud is a planning assistant: it does not create, change or bill any cloud resources.
 
-## Run it
+## Problem and users
+
+Pakistani CS students, final-year project teams, hackathon builders and other beginners on small budgets can build apps but often cannot predict what hosting will cost. Free-tier rules are spread across many pages, and limits differ by day, month and region. Spec2Cloud turns a short description into a plan with a cost estimate, and it is honest about what it does not know.
+
+## Features
+
+- **Architecture from a description**: Gemini suggests Google Cloud services, how they connect and a Mermaid diagram. The diagram also appears as plain text.
+- **Deterministic cost estimate**: Python prices the usage from `pricing.json`. The result is shown in PKR first and USD second, before and after free allowances.
+- **Monthly users slider**: 100 to 100,000 users (default 5,000). It reprices instantly without calling Gemini again.
+- **Free-tier path**: shows eligibility, regions and limits, and says that usage beyond the limits is billed.
+- **Top 3 traps**: each has a worded severity (HIGH, MEDIUM or LOW) and a concrete fix.
+- **`cloud-audit.md` download** of the current result.
+- **Three offline presets** that need no API key and no internet.
+
+## How it works
+
+**Gemini (quantities only).** `gemini_service.generate_audit()` calls the Gemini API with the official `google-genai` SDK and structured output (`response_schema=CloudAuditResponse`, a Pydantic model).
+- **Usage only:** Gemini returns services and usage amounts for 5,000 monthly users. It is told never to give prices, and any prices it writes are ignored.
+- **Model choice:** the primary and fallback models come from `.env`. On a rate limit (429) or an unavailable model, the fallback is tried once. Gemini limits apply per project, so a project-wide limit stops both models.
+- **Errors:** they show a plain message and an offline-sample button.
+- **Cleaning the output:** the model's diagram is rebuilt from parsed nodes and edges before it is rendered. Unknown pricing keys are dropped and listed.
+
+**Python pricing.** `calculate_costs()` does all the arithmetic:
+- It scales usage linearly from the 5,000-user baseline. This is a stated assumption.
+- It converts daily and monthly amounts (a month is 30 days) and compares daily free quotas per day.
+- It applies each free allowance once, then multiplies the remaining usage by the listed price.
+- PKR uses the live rate from open.er-api.com, cached for an hour. If that fails, it uses a labelled fallback of 278 PKR/USD.
+
+**Unknown prices are never zero.** `pricing.json` stores `null` where a rate was not verified. Only the Cloud Run request-based rates are verified today. Lines without a verified price show "unknown (billable usage, price not verified)" and are left out of the total.
+- The hero then reads "Known monthly cost (priced services only)" and an amber "Partial estimate" notice names the missing services.
+- A known total of Rs. 0 is labelled as the known part only, never as a free deployment.
+
+## Offline presets
+
+**Campus Carpool FYP**, **Lahore Food Rescue** and **E-Commerce MVP** are complete local samples, labelled "Illustrative sample, not Gemini output". One click shows the whole result with no API call. Their usage figures are made-up assumptions, not real user data.
+
+## Themes
+
+`.streamlit/config.toml` defines a Dark palette (the approved design) and a separate, accessible Light palette. The app follows the visitor's system light or dark setting, which was checked in Chrome. Text and button contrast in both palettes meets WCAG AA and is checked by the tests.
+
+## Tech stack
+
+Python 3.11+ (tested on 3.12), Streamlit 1.67, `google-genai`, Pydantic 2 and Requests. ruff and pytest are development tools only. There is no database and no login.
+
+## Project structure
+
+```
+app.py               Streamlit UI (layout, states, session state)
+gemini_service.py    Pydantic schema, Gemini call and fallback, Mermaid safety, pricing engine, presets
+pricing.json         prices and free allowances (null = not verified), sources, recorded check date
+requirements.txt     runtime dependencies
+.streamlit/config.toml   Dark and Light themes
+tests/               pytest and Streamlit AppTest checks
+.kiro/               steering rules, spec, hooks and agents used to build the project
+```
+
+## Setup
+
+Requires Python 3.11 or newer.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-copy .env.example .env      # add GEMINI_API_KEY; leave empty to use the offline demo
-.\.venv\Scripts\streamlit run app.py
+.\.venv\Scripts\python -m pip install ruff pytest   # only for development
+copy .env.example .env
 ```
 
-The three presets (Campus Carpool FYP, Lahore Food Rescue, E-Commerce MVP) work without an API key or internet. Estimates are not a quote, and free tier is not guaranteed zero-cost hosting.
+Put your key in `.env` (from https://aistudio.google.com/apikey):
 
-## Demo script
+```
+GEMINI_API_KEY=your-key
+GEMINI_MODEL=gemini-4-hydrogen
+GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
+```
 
-_To be filled in after the build._
+`.env` is in `.gitignore`. Never commit it or paste the key into code, issues or screenshots. Without a key, the presets still work and Generate shows a clear message.
+
+## Run, test and lint
+
+```powershell
+.\.venv\Scripts\streamlit run app.py
+.\.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python -m ruff check . ; .\.venv\Scripts\python -m ruff format --check .
+```
+
+## Limitations and pricing assumptions
+
+- **Estimates only, not a quote.** They are indicative, not a guaranteed cloud bill. Free tier is not guaranteed zero-cost hosting, and Google can change it.
+- **Partial pricing:** paid rates are verified only for Cloud Run (request-based billing, Tier 1 / us-central1). Firestore, Cloud Storage, Compute Engine, Secret Manager and Artifact Registry have free allowances recorded but paid rates marked unknown. Egress and hosting (for example Firebase Hosting) are not priced.
+- **Simplified usage:** usage is an assumption, and linear scaling ignores caching, traffic peaks and real resource behaviour.
+- **Free allowances:** they are applied per usage line, not combined across a billing account.
+- **Gemini availability:** suggestions can be wrong. `gemini-4-hydrogen` sometimes returned "high demand" (503) in testing, and the fallback handled it.
+
+## Demo walkthrough (about 45 seconds)
+
+1. Open the app and click **Lahore Food Rescue**. The full result appears offline with the "Illustrative sample" tag.
+2. Point at the PKR hero and the "Partial estimate" notice: Firestore has no verified price, so the known cost is the only total shown.
+3. Move **Monthly users** to 20,000. The bill reprices instantly and the delta shows the increase against 5,000 users.
+4. Scroll through the cost table ("price not verified"), the architecture diagram, the free path with region limits, and the three traps with fixes.
+5. Click **Download cloud-audit.md**.
+6. Optional, with a key: type your own app idea and click **Generate plan**. The tag shows exactly which Gemini model answered.

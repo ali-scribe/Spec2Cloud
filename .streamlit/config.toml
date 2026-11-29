@@ -1,0 +1,52 @@
+# Spec2Cloud themes, from .kiro/steering/design.md.
+# Dark is the approved palette; Light is a separate palette (not an inversion).
+# Verified in Chrome: with both tables set, a new visitor gets "System"
+# (Streamlit's localStorage key stActiveTheme-/-v2), so the OS preference
+# decides Dark or Light. `base = "dark"` does not change that first choice.
+# Fonts use built-in stacks so the offline demo needs no font download.
+[theme]
+base = "dark"
+font = "sans-serif"
+codeFont = "monospace"
+baseRadius = "8px"
+buttonRadius = "8px"
+showWidgetBorder = true
+showSidebarBorder = true
+metricValueFontSize = "1.5rem"
+
+[theme.dark]
+# Buttons put white text on primaryColor: #14b8a6 gave ~2.5:1, #0f766e gives 5.5:1.
+primaryColor = "#0f766e"
+yellowTextColor = "#f5c451"
+backgroundColor = "#0f131c"
+secondaryBackgroundColor = "#181c24"
+textColor = "#dfe2ee"
+linkColor = "#4fdbc8"
+borderColor = "#3c4947"
+orangeColor = "#ffb95f"
+redColor = "#ffb4ab"
+
+[theme.dark.sidebar]
+backgroundColor = "#181c24"
+secondaryBackgroundColor = "#262a33"
+
+[theme.light]
+primaryColor = "#0f766e"
+backgroundColor = "#f6f8fa"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1b2330"
+linkColor = "#0f766e"
+borderColor = "#c3ccd5"
+orangeColor = "#a14b00"
+redColor = "#b42318"
+yellowTextColor = "#6b4700"  # warning text; the default measured ~#956b0f, too light
+
+[theme.light.sidebar]
+backgroundColor = "#eef2f5"
+secondaryBackgroundColor = "#ffffff"
+
+[client]
+toolbarMode = "viewer"  # keeps the viewer menu (with the theme setting), hides developer items
+
+[browser]
+gatherUsageStats = false

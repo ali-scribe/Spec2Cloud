@@ -1117,7 +1117,9 @@ class AuditError(Exception):
 
 class GenerationResult(BaseModel):
     audit: CloudAuditResponse
-    model_used: str
+    model_used: str = Field(
+        min_length=1
+    )  # the model that actually answered; never blank
     used_fallback: bool
     notices: list[str]
 
@@ -1342,3 +1344,99 @@ def generate_audit(
         "This only works when the limit is specific to one model; limits are per project."
     )
     return _finish(audit, fallback, True, [notice])
+
+
+# ---------------------------------------------------------- exchange rate ----
+RATE_URL = "https://open.er-api.com/v6/latest/USD"
+
+
+class RateInfo(BaseModel):
+    rate: float
+    live: bool
+    label: str
+
+
+def parse_rate_payload(payload: object) -> RateInfo | None:
+    """Accept the API answer only if result is success and PKR is a positive number."""
+    if not isinstance(payload, dict) or payload.get("result") != "success":
+        return None
+    rates = payload.get("rates")
+    pkr = rates.get("PKR") if isinstance(rates, dict) else None
+    if not _is_number(pkr) or not math.isfinite(pkr) or pkr <= 0:
+        return None
+    updated = str(payload.get("time_last_update_utc") or "time not given")[:40]
+    return RateInfo(
+        rate=float(pkr),
+        live=True,
+        label=f"live rate from open.er-api.com, updated {updated}",
+    )
+
+
+def fallback_rate() -> RateInfo:
+    return RateInfo(
+        rate=FALLBACK_PKR_RATE,
+        live=False,
+        label=f"fallback rate {FALLBACK_PKR_RATE:g}, not live",
+    )
+
+
+def get_usd_pkr_rate(timeout: float = 4.0) -> RateInfo:
+    """Live USD to PKR rate, or the labelled fallback on any problem."""
+    import requests  # local import keeps the offline presets free of network code
+
+    try:
+        response = requests.get(RATE_URL, timeout=timeout)
+        response.raise_for_status()
+        info = parse_rate_payload(response.json())
+    except (requests.RequestException, ValueError):
+        info = None
+    return info or fallback_rate()
+
+
+# ------------------------------------------------------- display helpers ----
+_SAFE_NODE_RE = re.compile(r'^([A-Za-z]\w*)\["([^"]*)"\]$')
+_SAFE_EDGE_RE = re.compile(r"^([A-Za-z]\w*) -->(?:\|([^|]*)\|)? ([A-Za-z]\w*)$")
+
+
+def diagram_as_text(safe_diagram: str) -> list[str]:
+    """Readable 'A -> B' lines from a diagram already rebuilt by validate_mermaid."""
+    labels: dict[str, str] = {}
+    lines: list[str] = []
+    for raw in safe_diagram.splitlines()[1:]:
+        node = _SAFE_NODE_RE.match(raw)
+        if node:
+            labels[node.group(1)] = node.group(2)
+            continue
+        edge = _SAFE_EDGE_RE.match(raw)
+        if edge:
+            a, text, b = edge.groups()
+            via = f" ({text})" if text else ""
+            lines.append(f"{labels.get(a, a)} → {labels.get(b, b)}{via}")
+    return lines
+
+
+SEVERITY_ORDER = {"High": 3, "Medium": 2, "Low": 1}
+
+
+def highest_severity(audit: CloudAuditResponse) -> str:
+    return max(audit.risks, key=lambda r: SEVERITY_ORDER[r.severity]).severity
+
+
+def service_coverage(summary: CostSummary) -> tuple[int, int, list[str]]:
+    """(priced services, total services, names of services with an unknown line)."""
+    by_service: dict[str, bool] = {}
+    names: dict[str, str] = {}
+    for line in summary.lines:
+        key = line.pricing_key.split(".", 1)[0]
+        known = line.net_cost_usd is not None
+        by_service[key] = by_service.get(key, True) and known
+        names.setdefault(key, load_pricing()["services"].get(key, {}).get("name", key))
+    unknown = [names[k] for k, ok in by_service.items() if not ok]
+    return sum(by_service.values()), len(by_service), unknown
+
+
+def pricing_source_line() -> str:
+    """Where prices come from and the date recorded in pricing.json (never invented)."""
+    date = load_pricing().get("last_verified")
+    when = f"recorded as checked on {date}" if date else "no check date recorded"
+    return f"Prices and free allowances from pricing.json ({when}), based on Google Cloud pricing pages."

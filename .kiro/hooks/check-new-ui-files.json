@@ -7,7 +7,7 @@
       "matcher": "(^|[\\\\/])(app\\.py|pages[\\\\/].*\\.py)$",
       "action": {
         "type": "agent",
-        "prompt": "A new UI file was created. Briefly check it follows .kiro/steering/design.md (light theme, Streamlit defaults, estimates labelled, offline data labelled as illustrative sample). Fix small deviations; mention only real problems."
+        "prompt": "A new UI file was created. Briefly check it follows .kiro/steering/design.md: theme colours come only from .streamlit/config.toml ([theme.dark] approved palette, [theme.light] accessible palette, OS-following System behaviour), with no hard-coded colours in the UI code; estimates labelled; offline data labelled as illustrative sample. Fix small deviations; mention only real problems."
       }
     }
   ]

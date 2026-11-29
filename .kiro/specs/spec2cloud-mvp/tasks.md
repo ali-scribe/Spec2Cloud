@@ -17,10 +17,13 @@ Per file: `python -m py_compile`, an import check, and (for `app.py`) a `streaml
   - `generate_audit()` with `types.GenerateContentConfig(response_mime_type="application/json", response_schema=CloudAuditResponse)`, read `response.parsed`. On 429 or model-unavailable, one retry on the fallback; then a friendly error that states the per-project quota limit. Mapped messages for missing key, invalid key, bad output, network.
   - Mocked-client tests: 429 then success, 429 twice, missing key, unparseable output.
 
-- [ ] 4. `.streamlit/config.toml` and `app.py` offline UI (30 min)
+- [x] 4. `.streamlit/config.toml` and `app.py` offline UI (30 min) — done: 85 tests pass (incl. 14 AppTest checks), ruff clean. Gemini wiring from task 5 was pulled in at the user's request (Generate, spinner, error + offline button, fallback label). Not done: visual check at 1280px (headless screenshots came out blank twice), inputs not disabled while generating, Inter/JetBrains Mono replaced by built-in fonts for offline use.
+  - Follow design.md v2 (Stitch screen b823bc2a…): one-click presets, PKR hero, partial-estimate notice, states, session_state so the slider only reprices.
   - Theme from design.md (verify each config key against Streamlit 1.67 docs). Left panel, 4 KPIs, "Monthly users" slider with PKR, Mermaid card (`st.mermaid_chart` after stripping), cost chart with "unknown" rows, 3 traps, `st.download_button("cloud-audit.md")`, banner and footer.
   - Exchange rate: `@st.cache_data(ttl=3600)`, validated `rates.PKR`, fallback 278.0 labelled "fallback, not live".
   - Checks: py_compile, `AppTest` loads and each preset renders, then start the app in the background and look at it.
+
+- [x] 4b. Task 4 polish — code written: Dark + Light palettes (System follows the OS; no Python theme API, so Dark is not forced first), exact model label, "known cost" hero wording, stale-result tag + clear/offline recovery, controls disabled during generation, full-width cost table, README rewrite, hook text. Browser check (Chrome CDP, 1280px): both palettes render, System follows the OS, no KPI value wraps. NOT yet run: pytest and ruff after the polish (the shell stopped responding).
 
 - [ ] 5. Wire Gemini into `app.py` (8 min)
   - Spinner, `st.error` with the friendly message, "Load offline sample" button on any failure. Model select shows only the two configured IDs.

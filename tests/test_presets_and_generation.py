@@ -357,3 +357,52 @@ def test_json_text_is_used_when_parsed_is_missing():
         models = Models()
 
     assert run(Client()).model_used == "primary-m"
+
+
+# ------------------------------------------------------ UI helper logic ----
+def test_parse_rate_payload_accepts_only_valid_pkr():
+    good = {
+        "result": "success",
+        "rates": {"PKR": 281.5},
+        "time_last_update_utc": "Sun, 29 Nov 2026",
+    }
+    info = gs.parse_rate_payload(good)
+    assert info.rate == 281.5 and info.live and "29 Nov 2026" in info.label
+    for bad in (
+        None,
+        {"result": "error"},
+        {"result": "success", "rates": {}},
+        {"result": "success", "rates": {"PKR": 0}},
+        {"result": "success", "rates": {"PKR": "280"}},
+        {"result": "success", "rates": {"PKR": float("nan")}},
+    ):
+        assert gs.parse_rate_payload(bad) is None
+
+
+def test_rate_falls_back_on_network_error(monkeypatch):
+    import requests
+
+    def boom(*a, **k):
+        raise requests.ConnectionError("offline")
+
+    monkeypatch.setattr(requests, "get", boom)
+    info = gs.get_usd_pkr_rate()
+    assert info.rate == 278.0 and not info.live and "not live" in info.label
+
+
+def test_diagram_as_text_uses_labels():
+    safe, ok, _ = gs.validate_mermaid("graph TD\nA[Web] -->|HTTPS| B[API]\nB --> C[Db]")
+    assert ok
+    assert gs.diagram_as_text(safe) == ["Web → API (HTTPS)", "API → Db"]
+
+
+def test_service_coverage_counts_services_not_lines():
+    s = calculate_costs(gs.get_preset("Lahore Food Rescue").usage)
+    priced, total, unknown = gs.service_coverage(s)
+    assert (priced, total) == (3, 4) and unknown == ["Cloud Firestore"]
+
+
+def test_highest_severity_and_source_line():
+    assert gs.highest_severity(gs.get_preset("Campus Carpool FYP")) == "High"
+    line = gs.pricing_source_line()
+    assert "2026-11-29" in line and "pricing.json" in line
