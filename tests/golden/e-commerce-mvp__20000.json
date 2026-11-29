@@ -1,0 +1,258 @@
+{
+  "preset": "E-Commerce MVP",
+  "users": 20000,
+  "rate_pkr": 278.0,
+  "summary": {
+    "users": 20000,
+    "rate_pkr": 278.0,
+    "lines": [
+      {
+        "service_name": "Cloud Run",
+        "pricing_key": "cloud_run_requests.requests",
+        "item_label": "1,000,000 requests / month",
+        "usage_unit": "1,000,000 requests / month",
+        "quantity_monthly": 12000000.0,
+        "free_allowance_monthly": 2000000.0,
+        "paid_quantity_monthly": 10000000.0,
+        "gross_cost_usd": 4.800000000000001,
+        "net_cost_usd": 4.0,
+        "status": "paid"
+      },
+      {
+        "service_name": "Cloud Run",
+        "pricing_key": "cloud_run_requests.cpu_vcpu_seconds",
+        "item_label": "vCPU-second (active time)",
+        "usage_unit": "vCPU-second (active time)",
+        "quantity_monthly": 800000.0,
+        "free_allowance_monthly": 180000.0,
+        "paid_quantity_monthly": 620000.0,
+        "gross_cost_usd": 19.2,
+        "net_cost_usd": 14.88,
+        "status": "paid"
+      },
+      {
+        "service_name": "Cloud Run",
+        "pricing_key": "cloud_run_requests.memory_gib_seconds",
+        "item_label": "GiB-second (active time)",
+        "usage_unit": "GiB-second (active time)",
+        "quantity_monthly": 1520000.0,
+        "free_allowance_monthly": 360000.0,
+        "paid_quantity_monthly": 1160000.0,
+        "gross_cost_usd": 3.8000000000000003,
+        "net_cost_usd": 2.9000000000000004,
+        "status": "paid"
+      },
+      {
+        "service_name": "Firestore",
+        "pricing_key": "firestore.reads",
+        "item_label": "reads",
+        "usage_unit": "reads",
+        "quantity_monthly": 14400000.0,
+        "free_allowance_monthly": 1500000.0,
+        "paid_quantity_monthly": 12900000.0,
+        "gross_cost_usd": null,
+        "net_cost_usd": null,
+        "status": "unknown_price"
+      },
+      {
+        "service_name": "Firestore",
+        "pricing_key": "firestore.writes",
+        "item_label": "writes",
+        "usage_unit": "writes",
+        "quantity_monthly": 1800000.0,
+        "free_allowance_monthly": 600000.0,
+        "paid_quantity_monthly": 1200000.0,
+        "gross_cost_usd": null,
+        "net_cost_usd": null,
+        "status": "unknown_price"
+      },
+      {
+        "service_name": "Firestore",
+        "pricing_key": "firestore.deletes",
+        "item_label": "deletes",
+        "usage_unit": "deletes",
+        "quantity_monthly": 120000.0,
+        "free_allowance_monthly": 600000.0,
+        "paid_quantity_monthly": 0.0,
+        "gross_cost_usd": null,
+        "net_cost_usd": 0.0,
+        "status": "within_free_allowance"
+      },
+      {
+        "service_name": "Firestore",
+        "pricing_key": "firestore.storage_gib",
+        "item_label": "GiB stored",
+        "usage_unit": "GiB stored",
+        "quantity_monthly": 3.2,
+        "free_allowance_monthly": 1.0,
+        "paid_quantity_monthly": 2.2,
+        "gross_cost_usd": null,
+        "net_cost_usd": null,
+        "status": "unknown_price"
+      },
+      {
+        "service_name": "Cloud Storage",
+        "pricing_key": "cloud_storage.storage_gb_month",
+        "item_label": "GB-month",
+        "usage_unit": "GB-month",
+        "quantity_monthly": 32.0,
+        "free_allowance_monthly": 5.0,
+        "paid_quantity_monthly": 27.0,
+        "gross_cost_usd": null,
+        "net_cost_usd": null,
+        "status": "unknown_price"
+      },
+      {
+        "service_name": "Cloud Storage",
+        "pricing_key": "cloud_storage.class_a_operations",
+        "item_label": "operations / month",
+        "usage_unit": "operations / month",
+        "quantity_monthly": 16000.0,
+        "free_allowance_monthly": 5000.0,
+        "paid_quantity_monthly": 11000.0,
+        "gross_cost_usd": null,
+        "net_cost_usd": null,
+        "status": "unknown_price"
+      },
+      {
+        "service_name": "Cloud Storage",
+        "pricing_key": "cloud_storage.class_b_operations",
+        "item_label": "operations / month",
+        "usage_unit": "operations / month",
+        "quantity_monthly": 280000.0,
+        "free_allowance_monthly": 50000.0,
+        "paid_quantity_monthly": 230000.0,
+        "gross_cost_usd": null,
+        "net_cost_usd": null,
+        "status": "unknown_price"
+      },
+      {
+        "service_name": "Secret Manager",
+        "pricing_key": "secret_manager.active_secret_versions",
+        "item_label": "versions / month",
+        "usage_unit": "versions / month",
+        "quantity_monthly": 16.0,
+        "free_allowance_monthly": 6.0,
+        "paid_quantity_monthly": 10.0,
+        "gross_cost_usd": null,
+        "net_cost_usd": null,
+        "status": "unknown_price"
+      },
+      {
+        "service_name": "Secret Manager",
+        "pricing_key": "secret_manager.access_operations",
+        "item_label": "operations / month",
+        "usage_unit": "operations / month",
+        "quantity_monthly": 32000.0,
+        "free_allowance_monthly": 10000.0,
+        "paid_quantity_monthly": 22000.0,
+        "gross_cost_usd": null,
+        "net_cost_usd": null,
+        "status": "unknown_price"
+      },
+      {
+        "service_name": "Artifact Registry",
+        "pricing_key": "artifact_registry.storage_gb_month",
+        "item_label": "GB-month",
+        "usage_unit": "GB-month",
+        "quantity_monthly": 2.0,
+        "free_allowance_monthly": 0.5,
+        "paid_quantity_monthly": 1.5,
+        "gross_cost_usd": null,
+        "net_cost_usd": null,
+        "status": "unknown_price"
+      }
+    ],
+    "dropped_keys": [],
+    "gross_known_usd": 27.8,
+    "net_known_usd": 21.78,
+    "unknown_line_count": 9,
+    "net_known_pkr": 6054.84,
+    "gross_known_pkr": 7728.400000000001,
+    "has_unknown": true,
+    "notes": [
+      "Usage figures are assumptions, not measured user data. They are stated for 5,000 monthly users and scaled linearly with the slider. Linear scaling is a simplified estimate: real costs depend on usage patterns, caching, traffic spikes and how resources behave.",
+      "A month is treated as 30 days and daily usage as evenly spread. Daily free quotas (for example Firestore reads) are compared per day, not averaged over the month.",
+      "Free allowances apply per billing account and only in eligible regions. Free tier is not guaranteed zero-cost hosting and can change with notice.",
+      "9 line(s) have no verified price. The total is a minimum, not a full bill."
+    ]
+  },
+  "line_display": [
+    {
+      "pricing_key": "cloud_run_requests.requests",
+      "gross": "$4.80",
+      "net": "$4.00"
+    },
+    {
+      "pricing_key": "cloud_run_requests.cpu_vcpu_seconds",
+      "gross": "$19.20",
+      "net": "$14.88"
+    },
+    {
+      "pricing_key": "cloud_run_requests.memory_gib_seconds",
+      "gross": "$3.80",
+      "net": "$2.90"
+    },
+    {
+      "pricing_key": "firestore.reads",
+      "gross": "unknown",
+      "net": "unknown (billable usage, price not verified)"
+    },
+    {
+      "pricing_key": "firestore.writes",
+      "gross": "unknown",
+      "net": "unknown (billable usage, price not verified)"
+    },
+    {
+      "pricing_key": "firestore.deletes",
+      "gross": "unknown",
+      "net": "$0.00 (within verified free allowance)"
+    },
+    {
+      "pricing_key": "firestore.storage_gib",
+      "gross": "unknown",
+      "net": "unknown (billable usage, price not verified)"
+    },
+    {
+      "pricing_key": "cloud_storage.storage_gb_month",
+      "gross": "unknown",
+      "net": "unknown (billable usage, price not verified)"
+    },
+    {
+      "pricing_key": "cloud_storage.class_a_operations",
+      "gross": "unknown",
+      "net": "unknown (billable usage, price not verified)"
+    },
+    {
+      "pricing_key": "cloud_storage.class_b_operations",
+      "gross": "unknown",
+      "net": "unknown (billable usage, price not verified)"
+    },
+    {
+      "pricing_key": "secret_manager.active_secret_versions",
+      "gross": "unknown",
+      "net": "unknown (billable usage, price not verified)"
+    },
+    {
+      "pricing_key": "secret_manager.access_operations",
+      "gross": "unknown",
+      "net": "unknown (billable usage, price not verified)"
+    },
+    {
+      "pricing_key": "artifact_registry.storage_gb_month",
+      "gross": "unknown",
+      "net": "unknown (billable usage, price not verified)"
+    }
+  ],
+  "coverage": {
+    "priced_services": 1,
+    "total_services": 5,
+    "services_with_unknown_lines": [
+      "Cloud Firestore",
+      "Cloud Storage (Standard, regional)",
+      "Secret Manager",
+      "Artifact Registry"
+    ]
+  },
+  "highest_severity": "High"
+}
