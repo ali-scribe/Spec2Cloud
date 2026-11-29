@@ -1,0 +1,184 @@
+{
+  "currency": "USD",
+  "last_verified": "2026-11-29",
+  "exchange_rate_fallback_pkr": 278.0,
+  "disclaimer": "Estimates only. Null means NOT VERIFIED: show 'unknown', never zero. Free tier is per billing account, can change with 30 days notice, and is not guaranteed zero-cost hosting.",
+  "services": {
+    "cloud_run_requests": {
+      "name": "Cloud Run (request-based billing)",
+      "pricing_region": "us-central1 (Tier 1)",
+      "free_regions": null,
+      "usage_items": {
+        "requests": {
+          "unit": "1,000,000 requests / month",
+          "unit_size": 1000000,
+          "period": "month",
+          "price_usd": 0.40,
+          "free_allowance": 2000000
+        },
+        "cpu_vcpu_seconds": {
+          "unit": "vCPU-second (active time)",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": 0.000024,
+          "free_allowance": 180000
+        },
+        "memory_gib_seconds": {
+          "unit": "GiB-second (active time)",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": 0.0000025,
+          "free_allowance": 360000
+        }
+      },
+      "egress_free_gb_month": 1,
+      "notes": "Free tier is applied as a spend discount at Tier 1 prices. Egress beyond the free GB: price not verified.",
+      "source": "https://cloud.google.com/run/pricing",
+      "verified": "2026-11-29"
+    },
+    "cloud_storage": {
+      "name": "Cloud Storage (Standard, regional)",
+      "pricing_region": null,
+      "free_regions": ["us-east1", "us-west1", "us-central1"],
+      "usage_items": {
+        "storage_gb_month": {
+          "unit": "GB-month",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": null,
+          "free_allowance": 5
+        },
+        "class_a_operations": {
+          "unit": "operations / month",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": null,
+          "free_allowance": 5000
+        },
+        "class_b_operations": {
+          "unit": "operations / month",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": null,
+          "free_allowance": 50000
+        }
+      },
+      "egress_free_gb_month": 100,
+      "notes": "Free tier applies only in the 3 US regions, combined across them. Paid rates not verified.",
+      "source": "https://docs.cloud.google.com/free/docs/free-cloud-features",
+      "verified": "2026-11-29"
+    },
+    "firestore": {
+      "name": "Cloud Firestore",
+      "pricing_region": null,
+      "free_regions": null,
+      "usage_items": {
+        "storage_gib": {
+          "unit": "GiB stored",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": null,
+          "free_allowance": 1
+        },
+        "reads": {
+          "unit": "reads",
+          "unit_size": 1,
+          "period": "day",
+          "price_usd": null,
+          "free_allowance": 50000
+        },
+        "writes": {
+          "unit": "writes",
+          "unit_size": 1,
+          "period": "day",
+          "price_usd": null,
+          "free_allowance": 20000
+        },
+        "deletes": {
+          "unit": "deletes",
+          "unit_size": 1,
+          "period": "day",
+          "price_usd": null,
+          "free_allowance": 20000
+        }
+      },
+      "egress_free_gb_month": 10,
+      "notes": "Reads/writes/deletes allowances are PER DAY per project. Multiply daily usage by 30 and the allowance by 30 only after checking the daily peak, since the quota does not roll over. Paid rates not verified.",
+      "source": "https://docs.cloud.google.com/free/docs/free-cloud-features",
+      "verified": "2026-11-29"
+    },
+    "compute_engine_e2_micro": {
+      "name": "Compute Engine e2-micro VM",
+      "pricing_region": null,
+      "free_regions": ["us-west1", "us-central1", "us-east1"],
+      "usage_items": {
+        "instance_hours": {
+          "unit": "instance-hours / month",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": null,
+          "free_allowance": "hours in the current month (about 730), combined across the 3 US regions"
+        },
+        "standard_disk_gb_month": {
+          "unit": "GB-month standard persistent disk",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": null,
+          "free_allowance": 30
+        }
+      },
+      "egress_free_gb_month": 1,
+      "notes": "1 non-preemptible e2-micro. The free allowance is time-based, not instance-based. Paid rate not verified.",
+      "source": "https://docs.cloud.google.com/free/docs/free-cloud-features",
+      "verified": "2026-11-29"
+    },
+    "secret_manager": {
+      "name": "Secret Manager",
+      "pricing_region": null,
+      "free_regions": null,
+      "usage_items": {
+        "active_secret_versions": {
+          "unit": "versions / month",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": null,
+          "free_allowance": 6
+        },
+        "access_operations": {
+          "unit": "operations / month",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": null,
+          "free_allowance": 10000
+        }
+      },
+      "egress_free_gb_month": null,
+      "notes": "Paid rates not verified.",
+      "source": "https://docs.cloud.google.com/free/docs/free-cloud-features",
+      "verified": "2026-11-29"
+    },
+    "artifact_registry": {
+      "name": "Artifact Registry",
+      "pricing_region": null,
+      "free_regions": null,
+      "usage_items": {
+        "storage_gb_month": {
+          "unit": "GB-month",
+          "unit_size": 1,
+          "period": "month",
+          "price_usd": null,
+          "free_allowance": 0.5
+        }
+      },
+      "egress_free_gb_month": null,
+      "notes": "Container images from Cloud Run source deploys are stored here. Paid rate not verified.",
+      "source": "https://docs.cloud.google.com/free/docs/free-cloud-features",
+      "verified": "2026-11-29"
+    }
+  },
+  "exchange_rate": {
+    "endpoint": "https://open.er-api.com/v6/latest/USD",
+    "cache_seconds": 3600,
+    "fallback_label": "Fallback rate, not live"
+  }
+}

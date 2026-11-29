@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Update PROGRESS.md",
+      "trigger": "Stop",
+      "action": {
+        "type": "agent",
+        "prompt": "Update PROGRESS.md in the project root (create it if missing), under 15 lines, with three short sections: Works, In progress, Broken. Base it only on what you verified this session. Do not add commentary in chat."
+      }
+    }
+  ]
+}

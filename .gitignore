@@ -1,0 +1,41 @@
+# Secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*
+*service-account*.json
+.streamlit/secrets.toml
+
+# Python environment and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Third-party agent skills (large, reinstallable)
+.kiro/skills/
+.impeccable/
+
+# Logs, temp and local output
+*.log
+*.tmp
+*.bak
+tmp/
+cloud-audit*.md
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

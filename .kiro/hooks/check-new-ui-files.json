@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check new UI files against design.md",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|[\\\\/])(app\\.py|pages[\\\\/].*\\.py)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A new UI file was created. Briefly check it follows .kiro/steering/design.md (light theme, Streamlit defaults, estimates labelled, offline data labelled as illustrative sample). Fix small deviations; mention only real problems."
+      }
+    }
+  ]
+}
