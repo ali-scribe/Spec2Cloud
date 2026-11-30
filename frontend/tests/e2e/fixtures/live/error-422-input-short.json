@@ -1,0 +1,26 @@
+{
+  "capture": {
+    "method": "live",
+    "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "description": "hi"
+    }
+  },
+  "response": {
+    "status": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "input",
+        "message": "Describe your app in at least 15 characters.",
+        "details": []
+      }
+    }
+  }
+}

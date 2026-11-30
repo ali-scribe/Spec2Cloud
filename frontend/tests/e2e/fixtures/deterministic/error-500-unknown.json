@@ -1,0 +1,26 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated unexpected core error."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "description": "A ride sharing web app for university students in Lahore with trips and seats."
+    }
+  },
+  "response": {
+    "status": 500,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "unknown",
+        "message": "The Gemini request failed unexpectedly.",
+        "details": []
+      }
+    }
+  }
+}

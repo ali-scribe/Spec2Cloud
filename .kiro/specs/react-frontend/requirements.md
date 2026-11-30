@@ -134,7 +134,7 @@ The browser is a presentation layer only. Every price, total, exchange rate, pre
 
 #### Acceptance Criteria
 
-1. THE API client SHALL parse every non-2xx response as an Error_Body. IF the body is not an Error_Body, THEN THE client SHALL treat it as `{"kind": "unexpected", "message": "Something went wrong. Please try again."}`.
+1. THE API client SHALL parse every non-2xx response as an Error_Body and, IF it is a valid Error_Body, SHALL keep the backend-provided `kind` and `message`. IF the body is not a valid Error_Body, THEN THE client SHALL use a frontend classification that FastAPI never sends: `backend_unavailable` for HTTP 502, 503 and 504, and otherwise `{"kind": "unexpected", "message": "Something went wrong. Please try again."}`. THE client SHALL also classify a `fetch` failure as `client_network` (Requirement 7.6), a 2xx response that is not the expected JSON shape as `invalid_response`, and a caller cancellation as `aborted`, which is never shown.
 2. THE App SHALL show the API's `message` for these kinds, because the core writes them for beginners and they contain no secrets: `input`, `missing_key`, `invalid_key`, `quota`, `model_unavailable`, `network`, `bad_output`, `api_error`, `rate_limited` and `payload_too_large`.
 3. FOR `validation_error`, THE App SHALL show a summary and, where a `loc` matches a field (`description`, `preset`, `users`, `usage`), mark that field.
 4. FOR `rate_limited`, THE App SHALL show the `Retry-After` seconds and SHALL re-enable the action only after that time.

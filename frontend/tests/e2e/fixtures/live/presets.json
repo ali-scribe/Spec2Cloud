@@ -1,0 +1,34 @@
+{
+  "capture": {
+    "method": "live",
+    "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/presets",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "presets": [
+        {
+          "name": "Campus Carpool FYP",
+          "description": "A ride-sharing web app for university students in Lahore. Drivers post trips, students request seats, and the app matches them and sends notifications. React frontend, FastAPI backend, Firestore database."
+        },
+        {
+          "name": "Lahore Food Rescue",
+          "description": "A platform where restaurants and wedding halls in Lahore post surplus food with a photo, and volunteers claim pickups. Photo uploads, pickup tracking and a small admin dashboard."
+        },
+        {
+          "name": "E-Commerce MVP",
+          "description": "A small online store for a student fashion brand in Karachi: product catalogue with images, cart, order tracking and an admin panel. Payments go through a third-party gateway."
+        }
+      ],
+      "sample_label": "Illustrative sample, not Gemini output"
+    }
+  }
+}

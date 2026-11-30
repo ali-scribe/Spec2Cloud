@@ -1,0 +1,24 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/nope",
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "not_found",
+        "message": "Not found.",
+        "details": []
+      }
+    }
+  }
+}

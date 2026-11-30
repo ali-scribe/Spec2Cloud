@@ -1,0 +1,34 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "preset": "Campus Carpool FYP",
+      "description": "A ride sharing web app for university students in Lahore with trips and seats."
+    }
+  },
+  "response": {
+    "status": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "validation_error",
+        "message": "The request is not valid.",
+        "details": [
+          {
+            "loc": [
+              "body"
+            ],
+            "msg": "Value error, Send exactly one of 'preset' or 'description'."
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "description": "hi"
+    }
+  },
+  "response": {
+    "status": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "input",
+        "message": "Describe your app in at least 15 characters.",
+        "details": []
+      }
+    }
+  }
+}

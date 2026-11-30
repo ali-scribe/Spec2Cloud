@@ -1,0 +1,26 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). No server key configured."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "description": "A ride sharing web app for university students in Lahore with trips and seats."
+    }
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "missing_key",
+        "message": "No Gemini API key found. Add GEMINI_API_KEY to .env.",
+        "details": []
+      }
+    }
+  }
+}

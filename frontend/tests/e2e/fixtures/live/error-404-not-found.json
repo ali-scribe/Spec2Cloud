@@ -1,0 +1,24 @@
+{
+  "capture": {
+    "method": "live",
+    "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/nope",
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "not_found",
+        "message": "Not found.",
+        "details": []
+      }
+    }
+  }
+}

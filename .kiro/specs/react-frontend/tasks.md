@@ -72,8 +72,15 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 4.3 Checkpoint: run F and P
     - _Requirements: 1.2, 1.3_
 
-- [ ] 5. API types, client and contract test
-  - [ ] 5.1 Add `src/api/types.ts`, `src/api/client.ts` and `src/api/endpoints.ts` as specified in design.md
+- [x] 5. API types, client and contract test
+  - Done 2026-11-30, uncommitted. Deviations from design.md, all approved in the Task 5 prompt or awaiting review:
+    - The reprice function is named `calculateCosts`, not `repriceCosts`.
+    - TS type names follow the OpenAPI component names (for example `CloudAuditResponse`, not `CloudAudit`).
+    - The extra files `errors.ts`, `guards.ts` and `index.ts` were added.
+    - A bare 502, 503 or 504 with no Error_Body becomes the new client kind `backend_unavailable`, not `unexpected`.
+    - Gemini fixtures come from the real core run with `tests/compat_support.FakeClient`, so there is still no Gemini call.
+    - `live/` fixtures were also captured from uvicorn, for paths that never reach Gemini.
+  - [x] 5.1 Add `src/api/types.ts`, `src/api/client.ts` and `src/api/endpoints.ts` as specified in design.md
     - Acceptance: unit tests pass for:
       - Error_Body parsing;
       - a non-JSON error, which becomes `unexpected`;
@@ -83,14 +90,14 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - exact request bodies (no extra fields);
       - `Content-Type: application/json` and `credentials: "omit"`.
     - _Requirements: 3.4, 3.7, 7.1, 7.6, 10.5_
-  - [ ] 5.2 Export `src/api/openapi.snapshot.json` with the read-only Python command in design.md, and add the contract test
+  - [x] 5.2 Export `src/api/openapi.snapshot.json` with the read-only Python command in design.md, and add the contract test
     - Acceptance:
       - every TypeScript property exists in the snapshot with the right optionality;
       - users bounds are 100 and 100,000;
       - `extra` fields are forbidden (`additionalProperties: false`) in the request schemas;
       - backend files are unchanged.
     - _Requirements: 1.4_
-  - [ ] 5.3 Capture real API fixtures into `frontend/tests/e2e/fixtures/`
+  - [x] 5.3 Capture real API fixtures into `frontend/tests/e2e/fixtures/`
     - Use the backend in-process through FastAPI's `TestClient`, with `gemini_service.ENV_PATH` pointed at a missing temp file (so `.env` is never read), `GEMINI_*` cleared, the exchange rate patched to the labelled 278 fallback, and no Gemini call. Capture:
       - the three presets at 5,000 and 20,000 users;
       - one `/api/costs` response;
@@ -100,11 +107,16 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
     - The script runs from a temporary file and is not added to `tests/`.
     - Acceptance: the fixtures validate against `types.ts` in a Vitest test, and nothing in `backend/` or `tests/` changes.
     - _Requirements: 1.4, 1.5_
-  - [ ] 5.4 Checkpoint: run F and P
+  - [x] 5.4 Checkpoint: run F and P
     - _Requirements: 1.2, 1.3_
 
-- [ ] 6. Presentation logic
-  - [ ] 6.1 Add `src/lib/format.ts`, `labels.ts`, `errors.ts` and `limits.ts`
+- [x] 6. Presentation logic
+  - Done 2026-11-30, uncommitted. Deviations awaiting review:
+    - The `labels.ts` rules are split by topic: `costs.ts` (summary label, line status, partial notice), `model.ts` (attribution) and `comparison.ts` (delta). `severity.ts`, `audit.ts` and `index.ts` were added, as the Task 6 prompt suggested.
+    - Money and quantities are rounded half-even on the exact binary value before `Intl` adds grouping, because `Intl` alone rounds 2.675 to 2.68 while Python gives 2.67. The PKR, USD and line texts match Python on all 12 `tests/golden` cases.
+    - The delta also carries a percentage (null for a Rs. 0 baseline) and refuses to compare results with different exchange rates or a baseline that is not for 5,000 users.
+    - Error titles and recovery actions are new UI copy; Streamlit has no equivalents.
+  - [x] 6.1 Add `src/lib/format.ts`, `labels.ts`, `errors.ts` and `limits.ts`
     - Acceptance: unit tests pass for:
       - half-even PKR rounding, compared to the Python `f"{v:,.0f}"` outputs in the fixtures;
       - the `formatUsd` thresholds;
@@ -114,7 +126,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - delta text (increase, decrease, no change);
       - a title and recovery action for each error kind.
     - _Requirements: 4.1, 4.3, 4.4, 4.7, 4.8, 6.6, 7.2–7.7_
-  - [ ] 6.2 Checkpoint: run F and P
+  - [x] 6.2 Checkpoint: run F and P
     - _Requirements: 1.3_
 
 - [ ] 7. Layout, theme and landing page

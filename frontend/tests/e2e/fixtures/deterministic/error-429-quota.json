@@ -1,0 +1,26 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated: both models raised 429."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "description": "A ride sharing web app for university students in Lahore with trips and seats."
+    }
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "quota",
+        "message": "Gemini rate limit reached for gemini-4-hydrogen (HTTP 429). The fallback gemini-3.5-flash-lite is also rate-limited. Gemini limits apply per project and differ by model, so a fallback model only helps when just one model's limit was reached. If the limit is project-wide (daily quota, spend cap or an outage) both models fail. Per-minute limits clear within a minute; daily limits reset at midnight Pacific time. You can keep demoing with an offline preset.",
+        "details": []
+      }
+    }
+  }
+}

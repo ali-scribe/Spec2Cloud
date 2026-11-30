@@ -89,7 +89,7 @@ export interface ErrorBody { error: { kind: string; message: string; details: Er
 
 ### Endpoint contracts
 
-| Endpoint | Request | 200 | Errors (status → kind) |
+| Endpoint | Request | 200 | Errors (status → backend kind) |
 |---|---|---|---|
 | `GET /api/health` | none | `HealthResponse` | 500 `internal_error`. Exempt from rate limits. |
 | `GET /api/presets` | none | `PresetsResponse`, names in fixed order: Campus Carpool FYP, Lahore Food Rescue, E-Commerce MVP | 429 `rate_limited`, 500 |
@@ -97,6 +97,7 @@ export interface ErrorBody { error: { kind: string; message: string; details: Er
 | `POST /api/costs` | `CostRequest`: 1–15 usage items, each a core `UsageItem` with `baseline_quantity` from 0 to 1e12; `users` required, 100–100,000 | `CostResult` | 413, 422 `validation_error`, 429 `rate_limited`, 500 |
 
 Other API behaviour the frontend must respect:
+- **Error kinds in the table are backend kinds.** FastAPI sends them in the Error_Body `error.kind` field. Routing errors add `not_found` (404) and `method_not_allowed` (405). The frontend adds its own classifications only when no Error_Body exists (see "API client rules"); FastAPI never sends those.
 - **Rate limits:** per client IP, 60 requests per 60 s on every `/api/` path except health. Description audits also count against 5 per 60 s, even when the core rejects the description length. A 429 `rate_limited` carries a `Retry-After` header in whole seconds.
 - **Gemini quota:** a `quota` 429 means Gemini itself is rate-limited. It has no `Retry-After`, and its message explains the per-project limits.
 - **Body limit:** 16,384 bytes. A 4,000-character description always fits.
@@ -133,7 +134,7 @@ frontend/
     api/
       types.ts                (contracts above)
       client.ts               (request<T>(), ApiError, error parsing, Retry-After)
-      endpoints.ts            (getHealth, getPresets, createAudit, repriceCosts)
+      endpoints.ts            (getHealth, getPresets, createAudit, calculateCosts)
       openapi.snapshot.json   (exported from the backend, read-only, for the contract test)
     hooks/
       useHealth.ts  usePresets.ts  usePlanner.ts  useReprice.ts  useDebouncedValue.ts  useTheme.ts
@@ -192,7 +193,7 @@ sequenceDiagram
   B-->>C: AuditResponse | Error_Body
   C-->>P: result or ApiError(kind, message, retryAfter)
   U->>P: move Monthly users
-  P->>C: repriceCosts({usage: audit.usage, users}) after 400 ms
+  P->>C: calculateCosts({usage: audit.usage, users}) after 400 ms
   C->>B: POST /api/costs
   B-->>P: CostResult (replaces costs only)
 ```
@@ -201,8 +202,16 @@ sequenceDiagram
 
 - The base URL is `import.meta.env.VITE_API_BASE_URL ?? ""`, which means the same origin by default.
 - Requests use `credentials: "omit"`, send `Accept` and `Content-Type: application/json`, and accept an `AbortSignal`.
-- **Non-2xx responses:** the client parses the JSON. If it matches Error_Body, it throws `ApiError{status, kind, message, details, retryAfter}`, reading `retryAfter` from the `Retry-After` header. Otherwise it throws kind `unexpected` with a generic message.
-- **`fetch` rejections:** these become kind `client_network`. An `AbortError` is re-thrown as aborted and never shown to the user.
+- **Two sources of error kinds.** `ApiError.kind` holds either a backend kind or a frontend classification. `ApiError.fromBackend` tells them apart.
+  - **Backend kinds** come from FastAPI in the Error_Body `error.kind` field (see "Endpoint contracts"). The client keeps the kind and message exactly as sent and sets `fromBackend: true`.
+  - **Frontend classifications** are produced in `src/api/client.ts` when no valid Error_Body is available. FastAPI never sends them. Each has a fixed message from `CLIENT_ERROR_MESSAGES`, `fromBackend: false`, and never includes raw response text:
+    - `backend_unavailable`: a 502, 503 or 504 without an Error_Body, for example from the Vite proxy when the API server is not running;
+    - `unexpected`: any other non-2xx response without an Error_Body, or a request body that cannot be serialised;
+    - `invalid_response`: a 2xx response that is not JSON or fails the runtime shape check in `src/api/guards.ts`;
+    - `client_network`: `fetch` rejected (offline, DNS, refused connection or CORS), with `status` null;
+    - `aborted`: the caller cancelled the request. It is never shown to the user.
+- **Non-2xx responses:** the client parses the JSON. If it matches Error_Body, it throws `ApiError{status, kind, message, details, retryAfter, fromBackend: true}`, reading `retryAfter` from the `Retry-After` header in whole seconds. Otherwise it throws `backend_unavailable` for 502, 503 and 504, and `unexpected` for any other status.
+- **`fetch` rejections:** these become `client_network`. An `AbortError`, or any rejection after the caller aborted, becomes `aborted`.
 - **No logging.** The client never logs request bodies or responses.
 
 ### Presentation rules (`src/lib/labels.ts`, `src/lib/format.ts`)

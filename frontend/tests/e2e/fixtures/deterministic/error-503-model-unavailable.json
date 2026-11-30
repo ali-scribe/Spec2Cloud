@@ -1,0 +1,26 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated: both models raised 503."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "description": "A ride sharing web app for university students in Lahore with trips and seats."
+    }
+  },
+  "response": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "model_unavailable",
+        "message": "Model gemini-4-hydrogen is unavailable or overloaded right now. The fallback gemini-3.5-flash-lite also failed: Model gemini-3.5-flash-lite is unavailable or overloaded right now. You can keep demoing with an offline preset.",
+        "details": []
+      }
+    }
+  }
+}

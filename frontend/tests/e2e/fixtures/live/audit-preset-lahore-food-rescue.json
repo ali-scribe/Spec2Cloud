@@ -1,0 +1,359 @@
+{
+  "capture": {
+    "method": "live",
+    "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path. Exchange rate as fetched live."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "preset": "Lahore Food Rescue"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "source": "sample",
+      "sample_label": "Illustrative sample, not Gemini output",
+      "model_used": null,
+      "used_fallback": false,
+      "notices": [],
+      "audit": {
+        "project_name": "Lahore Food Rescue",
+        "project_summary": "Donors post surplus food with photos, volunteers claim pickups. Photos live in Cloud Storage, listings in Firestore, logic on Cloud Run.",
+        "mermaid_diagram": "graph TD\nD[\"Donor\"]\nW[\"React web app\"]\nV[\"Volunteer\"]\nA[\"FastAPI on Cloud Run\"]\nF[\"Firestore listings and pickups\"]\nP[\"Cloud Storage photos\"]\nS[\"Secret Manager\"]\nD --> W\nV --> W\nW -->|HTTPS| A\nA --> F\nA --> P\nA --> S",
+        "components": [
+          {
+            "name": "React web app",
+            "purpose": "Donors post food, volunteers browse and claim.",
+            "cloud_service": "Firebase Hosting (not priced here)",
+            "category": "networking"
+          },
+          {
+            "name": "FastAPI backend",
+            "purpose": "Validates posts and assigns pickups.",
+            "cloud_service": "Cloud Run",
+            "category": "compute"
+          },
+          {
+            "name": "Listings database",
+            "purpose": "Stores listings, claims and volunteer profiles.",
+            "cloud_service": "Firestore",
+            "category": "database"
+          },
+          {
+            "name": "Photo storage",
+            "purpose": "Keeps the photo uploaded with each listing.",
+            "cloud_service": "Cloud Storage",
+            "category": "storage"
+          },
+          {
+            "name": "App secrets",
+            "purpose": "Holds keys outside the code.",
+            "cloud_service": "Secret Manager",
+            "category": "security"
+          }
+        ],
+        "usage": [
+          {
+            "service_name": "Cloud Run",
+            "pricing_key": "cloud_run_requests.requests",
+            "baseline_quantity": 800000.0,
+            "period": "month",
+            "usage_unit": "requests",
+            "assumption": "Volunteers refresh the listing page often."
+          },
+          {
+            "service_name": "Cloud Run",
+            "pricing_key": "cloud_run_requests.cpu_vcpu_seconds",
+            "baseline_quantity": 60000.0,
+            "period": "month",
+            "usage_unit": "vCPU-seconds",
+            "assumption": "Light request handling."
+          },
+          {
+            "service_name": "Cloud Run",
+            "pricing_key": "cloud_run_requests.memory_gib_seconds",
+            "baseline_quantity": 120000.0,
+            "period": "month",
+            "usage_unit": "GiB-seconds",
+            "assumption": "0.5 GiB instance."
+          },
+          {
+            "service_name": "Firestore",
+            "pricing_key": "firestore.reads",
+            "baseline_quantity": 60000.0,
+            "period": "day",
+            "usage_unit": "reads",
+            "assumption": "Live listing pages read many documents per refresh."
+          },
+          {
+            "service_name": "Firestore",
+            "pricing_key": "firestore.writes",
+            "baseline_quantity": 6000.0,
+            "period": "day",
+            "usage_unit": "writes",
+            "assumption": "New listings and claims."
+          },
+          {
+            "service_name": "Firestore",
+            "pricing_key": "firestore.storage_gib",
+            "baseline_quantity": 0.2,
+            "period": "month",
+            "usage_unit": "GiB",
+            "assumption": "Text only."
+          },
+          {
+            "service_name": "Cloud Storage",
+            "pricing_key": "cloud_storage.storage_gb_month",
+            "baseline_quantity": 4.0,
+            "period": "month",
+            "usage_unit": "GB-months",
+            "assumption": "About 2,000 photos at 2 MB."
+          },
+          {
+            "service_name": "Cloud Storage",
+            "pricing_key": "cloud_storage.class_a_operations",
+            "baseline_quantity": 3000.0,
+            "period": "month",
+            "usage_unit": "operations",
+            "assumption": "Photo uploads."
+          },
+          {
+            "service_name": "Cloud Storage",
+            "pricing_key": "cloud_storage.class_b_operations",
+            "baseline_quantity": 30000.0,
+            "period": "month",
+            "usage_unit": "operations",
+            "assumption": "Photo downloads."
+          },
+          {
+            "service_name": "Secret Manager",
+            "pricing_key": "secret_manager.active_secret_versions",
+            "baseline_quantity": 2.0,
+            "period": "month",
+            "usage_unit": "versions",
+            "assumption": "Two keys."
+          }
+        ],
+        "free_tier_path": [
+          {
+            "service_name": "Cloud Run",
+            "alternative": "Run the FastAPI backend on Cloud Run with request-based billing and 0 minimum instances.",
+            "eligibility_notes": "Free requests, vCPU-seconds and GiB-seconds apply per billing account each month; usage above them is billed.",
+            "region_notes": "The free tier is applied as a spend discount at Tier 1 prices, so a Tier 1 region such as us-central1 matches the estimate. A US region adds latency for users in Pakistan.",
+            "limits_and_overage": "2M requests, 180,000 vCPU-seconds and 360,000 GiB-seconds per month. Beyond that, usage is charged at the listed rates."
+          },
+          {
+            "service_name": "Firestore",
+            "alternative": "Use Firestore for app data and keep queries paginated.",
+            "eligibility_notes": "The free quota applies per project.",
+            "region_notes": "Check the database location when you create it; it cannot be changed later.",
+            "limits_and_overage": "1 GiB storage, plus per day: 50,000 reads, 20,000 writes and 20,000 deletes. Paid rates are not verified in this app."
+          },
+          {
+            "service_name": "Cloud Storage",
+            "alternative": "Store uploads in a regional bucket in a free-tier US region.",
+            "eligibility_notes": "The free tier covers regional storage in the listed US regions only.",
+            "region_notes": "Only us-east1, us-west1 and us-central1 qualify, combined across the three. A bucket elsewhere gets no free allowance.",
+            "limits_and_overage": "5 GB-months, 5,000 Class A and 50,000 Class B operations per month. Paid rates are not verified in this app."
+          }
+        ],
+        "risks": [
+          {
+            "severity": "High",
+            "title": "Publicly readable photo bucket",
+            "explanation": "Making the bucket public to show photos also exposes everything in it and lets anyone drive up download costs.",
+            "mitigation": "Keep uniform bucket-level access, serve photos through short-lived signed URLs and never commit service-account keys."
+          },
+          {
+            "severity": "Medium",
+            "title": "Listing pages exceed free daily reads",
+            "explanation": "At this sample volume reads pass the 50,000 per day free quota, and the paid Firestore rate is not verified here, so the cost shows as unknown.",
+            "mitigation": "Cache the listing for 30 seconds and read only open listings."
+          },
+          {
+            "severity": "Low",
+            "title": "Large original photos",
+            "explanation": "Phone photos can be 5 MB or more, which fills the 5 GB free storage fast.",
+            "mitigation": "Resize photos in the browser to about 1 MB before upload."
+          }
+        ],
+        "assumptions": [
+          "Sample usage figures are made-up assumptions for 5,000 monthly users, not real user data.",
+          "The reads figure is deliberately above the free daily quota to show an unknown cost.",
+          "Firebase Hosting for the frontend is not in pricing.json, so it is not costed here."
+        ]
+      },
+      "diagram": {
+        "mermaid": "graph TD\nD[\"Donor\"]\nW[\"React web app\"]\nV[\"Volunteer\"]\nA[\"FastAPI on Cloud Run\"]\nF[\"Firestore listings and pickups\"]\nP[\"Cloud Storage photos\"]\nS[\"Secret Manager\"]\nD --> W\nV --> W\nW -->|HTTPS| A\nA --> F\nA --> P\nA --> S",
+        "valid": true,
+        "text": [
+          "Donor → React web app",
+          "Volunteer → React web app",
+          "React web app → FastAPI on Cloud Run (HTTPS)",
+          "FastAPI on Cloud Run → Firestore listings and pickups",
+          "FastAPI on Cloud Run → Cloud Storage photos",
+          "FastAPI on Cloud Run → Secret Manager"
+        ]
+      },
+      "highest_severity": "High",
+      "costs": {
+        "summary": {
+          "users": 5000,
+          "rate_pkr": 276.488833,
+          "lines": [
+            {
+              "service_name": "Cloud Run",
+              "pricing_key": "cloud_run_requests.requests",
+              "item_label": "1,000,000 requests / month",
+              "usage_unit": "1,000,000 requests / month",
+              "quantity_monthly": 800000.0,
+              "free_allowance_monthly": 2000000.0,
+              "paid_quantity_monthly": 0.0,
+              "gross_cost_usd": 0.32000000000000006,
+              "net_cost_usd": 0.0,
+              "status": "within_free_allowance"
+            },
+            {
+              "service_name": "Cloud Run",
+              "pricing_key": "cloud_run_requests.cpu_vcpu_seconds",
+              "item_label": "vCPU-second (active time)",
+              "usage_unit": "vCPU-second (active time)",
+              "quantity_monthly": 60000.0,
+              "free_allowance_monthly": 180000.0,
+              "paid_quantity_monthly": 0.0,
+              "gross_cost_usd": 1.44,
+              "net_cost_usd": 0.0,
+              "status": "within_free_allowance"
+            },
+            {
+              "service_name": "Cloud Run",
+              "pricing_key": "cloud_run_requests.memory_gib_seconds",
+              "item_label": "GiB-second (active time)",
+              "usage_unit": "GiB-second (active time)",
+              "quantity_monthly": 120000.0,
+              "free_allowance_monthly": 360000.0,
+              "paid_quantity_monthly": 0.0,
+              "gross_cost_usd": 0.30000000000000004,
+              "net_cost_usd": 0.0,
+              "status": "within_free_allowance"
+            },
+            {
+              "service_name": "Firestore",
+              "pricing_key": "firestore.reads",
+              "item_label": "reads",
+              "usage_unit": "reads",
+              "quantity_monthly": 1800000.0,
+              "free_allowance_monthly": 1500000.0,
+              "paid_quantity_monthly": 300000.0,
+              "gross_cost_usd": null,
+              "net_cost_usd": null,
+              "status": "unknown_price"
+            },
+            {
+              "service_name": "Firestore",
+              "pricing_key": "firestore.writes",
+              "item_label": "writes",
+              "usage_unit": "writes",
+              "quantity_monthly": 180000.0,
+              "free_allowance_monthly": 600000.0,
+              "paid_quantity_monthly": 0.0,
+              "gross_cost_usd": null,
+              "net_cost_usd": 0.0,
+              "status": "within_free_allowance"
+            },
+            {
+              "service_name": "Firestore",
+              "pricing_key": "firestore.storage_gib",
+              "item_label": "GiB stored",
+              "usage_unit": "GiB stored",
+              "quantity_monthly": 0.2,
+              "free_allowance_monthly": 1.0,
+              "paid_quantity_monthly": 0.0,
+              "gross_cost_usd": null,
+              "net_cost_usd": 0.0,
+              "status": "within_free_allowance"
+            },
+            {
+              "service_name": "Cloud Storage",
+              "pricing_key": "cloud_storage.storage_gb_month",
+              "item_label": "GB-month",
+              "usage_unit": "GB-month",
+              "quantity_monthly": 4.0,
+              "free_allowance_monthly": 5.0,
+              "paid_quantity_monthly": 0.0,
+              "gross_cost_usd": null,
+              "net_cost_usd": 0.0,
+              "status": "within_free_allowance"
+            },
+            {
+              "service_name": "Cloud Storage",
+              "pricing_key": "cloud_storage.class_a_operations",
+              "item_label": "operations / month",
+              "usage_unit": "operations / month",
+              "quantity_monthly": 3000.0,
+              "free_allowance_monthly": 5000.0,
+              "paid_quantity_monthly": 0.0,
+              "gross_cost_usd": null,
+              "net_cost_usd": 0.0,
+              "status": "within_free_allowance"
+            },
+            {
+              "service_name": "Cloud Storage",
+              "pricing_key": "cloud_storage.class_b_operations",
+              "item_label": "operations / month",
+              "usage_unit": "operations / month",
+              "quantity_monthly": 30000.0,
+              "free_allowance_monthly": 50000.0,
+              "paid_quantity_monthly": 0.0,
+              "gross_cost_usd": null,
+              "net_cost_usd": 0.0,
+              "status": "within_free_allowance"
+            },
+            {
+              "service_name": "Secret Manager",
+              "pricing_key": "secret_manager.active_secret_versions",
+              "item_label": "versions / month",
+              "usage_unit": "versions / month",
+              "quantity_monthly": 2.0,
+              "free_allowance_monthly": 6.0,
+              "paid_quantity_monthly": 0.0,
+              "gross_cost_usd": null,
+              "net_cost_usd": 0.0,
+              "status": "within_free_allowance"
+            }
+          ],
+          "dropped_keys": [],
+          "gross_known_usd": 2.06,
+          "net_known_usd": 0.0,
+          "unknown_line_count": 1,
+          "net_known_pkr": 0.0,
+          "gross_known_pkr": 569.56699598,
+          "has_unknown": true,
+          "notes": [
+            "Usage figures are assumptions, not measured user data. They are stated for 5,000 monthly users and scaled linearly with the slider. Linear scaling is a simplified estimate: real costs depend on usage patterns, caching, traffic spikes and how resources behave.",
+            "A month is treated as 30 days and daily usage as evenly spread. Daily free quotas (for example Firestore reads) are compared per day, not averaged over the month.",
+            "Free allowances apply per billing account and only in eligible regions. Free tier is not guaranteed zero-cost hosting and can change with notice.",
+            "1 line(s) have no verified price. The total is a minimum, not a full bill."
+          ]
+        },
+        "rate": {
+          "rate": 276.488833,
+          "live": true,
+          "label": "live rate from open.er-api.com, updated Mon, 30 Nov 2026 00:02:32 +0000"
+        },
+        "coverage": {
+          "priced_services": 3,
+          "total_services": 4,
+          "unknown_services": [
+            "Cloud Firestore"
+          ]
+        }
+      }
+    }
+  }
+}

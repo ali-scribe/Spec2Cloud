@@ -1,0 +1,22 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Dummy server key in a temp .env; the key itself is never returned."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/health",
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "ok",
+      "gemini_configured": true,
+      "pricing_last_verified": "2026-11-29"
+    }
+  }
+}

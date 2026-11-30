@@ -1,0 +1,308 @@
+{
+  "fixtures": [
+    {
+      "file": "deterministic/health.json",
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). No server key configured."
+    },
+    {
+      "file": "deterministic/health-configured.json",
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Dummy server key in a temp .env; the key itself is never returned."
+    },
+    {
+      "file": "deterministic/presets.json",
+      "method": "GET",
+      "path": "/api/presets",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+    },
+    {
+      "file": "deterministic/audit-preset-campus-carpool-fyp.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Offline preset; users defaults to 5,000."
+    },
+    {
+      "file": "deterministic/audit-preset-campus-carpool-fyp-20000.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Offline preset."
+    },
+    {
+      "file": "deterministic/audit-preset-lahore-food-rescue.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Offline preset; users defaults to 5,000."
+    },
+    {
+      "file": "deterministic/audit-preset-lahore-food-rescue-20000.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Offline preset."
+    },
+    {
+      "file": "deterministic/audit-preset-e-commerce-mvp.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Offline preset; users defaults to 5,000."
+    },
+    {
+      "file": "deterministic/audit-preset-e-commerce-mvp-20000.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Offline preset."
+    },
+    {
+      "file": "deterministic/costs-campus-carpool-fyp-100.json",
+      "method": "POST",
+      "path": "/api/costs",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Reprice the Campus Carpool preset usage."
+    },
+    {
+      "file": "deterministic/costs-campus-carpool-fyp-100000.json",
+      "method": "POST",
+      "path": "/api/costs",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Reprice the Campus Carpool preset usage."
+    },
+    {
+      "file": "deterministic/audit-gemini-success.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated Gemini: tests/compat_support.FakeClient returned the Campus Carpool preset audit. Model names are the core defaults. Not real Gemini output."
+    },
+    {
+      "file": "deterministic/audit-gemini-fallback.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated Gemini: tests/compat_support.FakeClient returned the Campus Carpool preset audit. Model names are the core defaults. Not real Gemini output. The primary model raised 429 first."
+    },
+    {
+      "file": "deterministic/error-422-validation-users.json",
+      "method": "POST",
+      "path": "/api/costs",
+      "status": 422,
+      "kind": "validation_error",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+    },
+    {
+      "file": "deterministic/error-422-validation-extra-field.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 422,
+      "kind": "validation_error",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). The server rejects any field beyond preset, description and users."
+    },
+    {
+      "file": "deterministic/error-422-validation-both.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 422,
+      "kind": "validation_error",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+    },
+    {
+      "file": "deterministic/error-422-input-short.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 422,
+      "kind": "input",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+    },
+    {
+      "file": "deterministic/error-413-payload-too-large.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 413,
+      "kind": "payload_too_large",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+    },
+    {
+      "file": "deterministic/error-429-rate-limited.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 429,
+      "kind": "rate_limited",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Audit limit set to 1 per minute; this is the second Gemini audit."
+    },
+    {
+      "file": "deterministic/error-429-quota.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 429,
+      "kind": "quota",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated: both models raised 429."
+    },
+    {
+      "file": "deterministic/error-503-missing-key.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 503,
+      "kind": "missing_key",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). No server key configured."
+    },
+    {
+      "file": "deterministic/error-503-model-unavailable.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 503,
+      "kind": "model_unavailable",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated: both models raised 503."
+    },
+    {
+      "file": "deterministic/error-502-invalid-key.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 502,
+      "kind": "invalid_key",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated Gemini failure."
+    },
+    {
+      "file": "deterministic/error-502-network.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 502,
+      "kind": "network",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated Gemini failure."
+    },
+    {
+      "file": "deterministic/error-502-bad-output.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 502,
+      "kind": "bad_output",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated Gemini failure."
+    },
+    {
+      "file": "deterministic/error-502-api-error.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 502,
+      "kind": "api_error",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated Gemini failure."
+    },
+    {
+      "file": "deterministic/error-500-unknown.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 500,
+      "kind": "unknown",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated unexpected core error."
+    },
+    {
+      "file": "deterministic/error-500-internal-error.json",
+      "method": "POST",
+      "path": "/api/costs",
+      "status": 500,
+      "kind": "internal_error",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Forced: gs.calculate_costs raised, as in tests/test_api_security.py."
+    },
+    {
+      "file": "deterministic/error-404-not-found.json",
+      "method": "GET",
+      "path": "/api/nope",
+      "status": 404,
+      "kind": "not_found",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+    },
+    {
+      "file": "deterministic/error-405-method-not-allowed.json",
+      "method": "GET",
+      "path": "/api/audits",
+      "status": 405,
+      "kind": "method_not_allowed",
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+    },
+    {
+      "file": "live/health.json",
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200,
+      "kind": null,
+      "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+    },
+    {
+      "file": "live/presets.json",
+      "method": "GET",
+      "path": "/api/presets",
+      "status": 200,
+      "kind": null,
+      "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+    },
+    {
+      "file": "live/audit-preset-lahore-food-rescue.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path. Exchange rate as fetched live."
+    },
+    {
+      "file": "live/costs-campus-carpool-fyp-20000.json",
+      "method": "POST",
+      "path": "/api/costs",
+      "status": 200,
+      "kind": null,
+      "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path. Exchange rate as fetched live."
+    },
+    {
+      "file": "live/error-422-validation-users.json",
+      "method": "POST",
+      "path": "/api/costs",
+      "status": 422,
+      "kind": "validation_error",
+      "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+    },
+    {
+      "file": "live/error-422-input-short.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 422,
+      "kind": "input",
+      "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+    },
+    {
+      "file": "live/error-413-payload-too-large.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 413,
+      "kind": "payload_too_large",
+      "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+    },
+    {
+      "file": "live/error-404-not-found.json",
+      "method": "GET",
+      "path": "/api/nope",
+      "status": 404,
+      "kind": "not_found",
+      "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+    }
+  ]
+}

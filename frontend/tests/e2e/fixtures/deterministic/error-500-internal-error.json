@@ -1,0 +1,108 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Forced: gs.calculate_costs raised, as in tests/test_api_security.py."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/costs",
+    "body": {
+      "usage": [
+        {
+          "service_name": "Cloud Run",
+          "pricing_key": "cloud_run_requests.requests",
+          "baseline_quantity": 1500000.0,
+          "period": "month",
+          "usage_unit": "requests",
+          "assumption": "5,000 users, about 10 visits each, about 30 API calls per visit."
+        },
+        {
+          "service_name": "Cloud Run",
+          "pricing_key": "cloud_run_requests.cpu_vcpu_seconds",
+          "baseline_quantity": 90000.0,
+          "period": "month",
+          "usage_unit": "vCPU-seconds",
+          "assumption": "About 60 ms of CPU per request."
+        },
+        {
+          "service_name": "Cloud Run",
+          "pricing_key": "cloud_run_requests.memory_gib_seconds",
+          "baseline_quantity": 180000.0,
+          "period": "month",
+          "usage_unit": "GiB-seconds",
+          "assumption": "A 0.5 GiB instance held for roughly a quarter of a second per request."
+        },
+        {
+          "service_name": "Firestore",
+          "pricing_key": "firestore.reads",
+          "baseline_quantity": 40000.0,
+          "period": "day",
+          "usage_unit": "reads",
+          "assumption": "About 8 reads per active user per day."
+        },
+        {
+          "service_name": "Firestore",
+          "pricing_key": "firestore.writes",
+          "baseline_quantity": 8000.0,
+          "period": "day",
+          "usage_unit": "writes",
+          "assumption": "Trip posts, seat requests and status changes."
+        },
+        {
+          "service_name": "Firestore",
+          "pricing_key": "firestore.deletes",
+          "baseline_quantity": 500.0,
+          "period": "day",
+          "usage_unit": "deletes",
+          "assumption": "Cancelled trips."
+        },
+        {
+          "service_name": "Firestore",
+          "pricing_key": "firestore.storage_gib",
+          "baseline_quantity": 0.3,
+          "period": "month",
+          "usage_unit": "GiB",
+          "assumption": "Small text documents."
+        },
+        {
+          "service_name": "Secret Manager",
+          "pricing_key": "secret_manager.active_secret_versions",
+          "baseline_quantity": 3.0,
+          "period": "month",
+          "usage_unit": "versions",
+          "assumption": "Database and notification keys."
+        },
+        {
+          "service_name": "Secret Manager",
+          "pricing_key": "secret_manager.access_operations",
+          "baseline_quantity": 3000.0,
+          "period": "month",
+          "usage_unit": "operations",
+          "assumption": "Reads at instance start."
+        },
+        {
+          "service_name": "Artifact Registry",
+          "pricing_key": "artifact_registry.storage_gb_month",
+          "baseline_quantity": 0.4,
+          "period": "month",
+          "usage_unit": "GB",
+          "assumption": "Two or three image versions."
+        }
+      ],
+      "users": 5000
+    }
+  },
+  "response": {
+    "status": 500,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "internal_error",
+        "message": "Internal server error.",
+        "details": []
+      }
+    }
+  }
+}

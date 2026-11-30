@@ -1,0 +1,27 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Audit limit set to 1 per minute; this is the second Gemini audit."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "description": "A ride sharing web app for university students in Lahore with trips and seats."
+    }
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "60"
+    },
+    "body": {
+      "error": {
+        "kind": "rate_limited",
+        "message": "Too many Gemini plans requested. Wait a minute and try again, or load an offline preset.",
+        "details": []
+      }
+    }
+  }
+}

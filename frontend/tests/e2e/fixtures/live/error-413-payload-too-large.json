@@ -1,0 +1,25 @@
+{
+  "capture": {
+    "method": "live",
+    "note": "Real uvicorn server, project .env as found; no Gemini call is possible on this path."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": null,
+    "body_note": "{\"description\": \"a\" x 17,000} (17,019 bytes; limit 16,384)"
+  },
+  "response": {
+    "status": 413,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "payload_too_large",
+        "message": "The request body is too large (maximum 16,384 bytes).",
+        "details": []
+      }
+    }
+  }
+}

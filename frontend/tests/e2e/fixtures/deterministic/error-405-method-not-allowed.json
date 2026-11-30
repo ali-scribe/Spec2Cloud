@@ -1,0 +1,25 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278)."
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/audits",
+    "body": null
+  },
+  "response": {
+    "status": 405,
+    "headers": {
+      "content-type": "application/json",
+      "allow": "POST"
+    },
+    "body": {
+      "error": {
+        "kind": "method_not_allowed",
+        "message": "Method not allowed.",
+        "details": []
+      }
+    }
+  }
+}

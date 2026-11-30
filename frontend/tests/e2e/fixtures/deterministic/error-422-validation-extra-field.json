@@ -1,0 +1,35 @@
+{
+  "capture": {
+    "method": "deterministic",
+    "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). The server rejects any field beyond preset, description and users."
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/audits",
+    "body": {
+      "preset": "Campus Carpool FYP",
+      "model": "any-model"
+    }
+  },
+  "response": {
+    "status": 422,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "kind": "validation_error",
+        "message": "The request is not valid.",
+        "details": [
+          {
+            "loc": [
+              "body",
+              "model"
+            ],
+            "msg": "Extra inputs are not permitted"
+          }
+        ]
+      }
+    }
+  }
+}
