@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+/*
+ * Spec2Cloud design tokens. Values come from .kiro/steering/frontend-design.md
+ * (the Streamlit palettes, contrast-checked). src/styles/tokens.test.ts reads
+ * this file and checks the values and their WCAG contrast.
+ *
+ * Dark is the default. The theme follows prefers-color-scheme unless the
+ * header toggle (task 7) sets data-theme="dark" or data-theme="light" on <html>.
+ * Both light blocks below must stay identical (checked by the test).
+ *
+ * border is for subtle decorative separation only (below 3:1 by design).
+ * border-strong is for interactive control boundaries (3:1 or more on page,
+ * surface and surface-2 in both themes), including controls on surface-2.
+ */
+:root {
+  color-scheme: dark;
+  --s2c-page: #0f131c;
+  --s2c-surface: #181c24;
+  --s2c-surface-2: #262a33;
+  --s2c-border: #3c4947;
+  --s2c-border-strong: #667c78;
+  --s2c-text: #dfe2ee;
+  --s2c-primary: #0f766e;
+  --s2c-on-primary: #ffffff;
+  --s2c-link: #4fdbc8;
+  --s2c-warn: #ffb95f;
+  --s2c-danger: #ffb4ab;
+  --s2c-warn-text: #f5c451;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --s2c-page: #f6f8fa;
+    --s2c-surface: #ffffff;
+    --s2c-surface-2: #eef2f5;
+    --s2c-border: #c3ccd5;
+    --s2c-border-strong: #75899e;
+    --s2c-text: #1b2330;
+    --s2c-primary: #0f766e;
+    --s2c-on-primary: #ffffff;
+    --s2c-link: #0f766e;
+    --s2c-warn: #a14b00;
+    --s2c-danger: #b42318;
+    --s2c-warn-text: #6b4700;
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --s2c-page: #f6f8fa;
+  --s2c-surface: #ffffff;
+  --s2c-surface-2: #eef2f5;
+  --s2c-border: #c3ccd5;
+  --s2c-border-strong: #75899e;
+  --s2c-text: #1b2330;
+  --s2c-primary: #0f766e;
+  --s2c-on-primary: #ffffff;
+  --s2c-link: #0f766e;
+  --s2c-warn: #a14b00;
+  --s2c-danger: #b42318;
+  --s2c-warn-text: #6b4700;
+}
+
+/*
+ * Tailwind theme. The default colour palette and shadows are cleared, so only
+ * the approved tokens exist as utilities (bg-page, text-warn-text, border-border
+ * and so on). This keeps generic dashboard colours, gradients-by-default and
+ * drop shadows out of the UI.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--s2c-page);
+  --color-surface: var(--s2c-surface);
+  --color-surface-2: var(--s2c-surface-2);
+  --color-border: var(--s2c-border);
+  --color-border-strong: var(--s2c-border-strong);
+  --color-text: var(--s2c-text);
+  --color-primary: var(--s2c-primary);
+  --color-on-primary: var(--s2c-on-primary);
+  --color-link: var(--s2c-link);
+  --color-warn: var(--s2c-warn);
+  --color-danger: var(--s2c-danger);
+  --color-warn-text: var(--s2c-warn-text);
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+}
+
+@theme {
+  /* System font stacks only: no web-font download, so the offline demo works. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Type scale 12/14/16/20/24/32/40 px (xs, sm, base, xl, 2xl, 3xl, hero). */
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.25;
+  --text-hero: 2.5rem;
+  --text-hero--line-height: 1.15;
+
+  /* 8 px radius for cards, controls and badges. */
+  --radius-card: 0.5rem;
+
+  /* Content width cap and planner input panel. */
+  --container-content: 80rem;
+  --container-panel: 22.5rem;
+
+  /* Short, purposeful transitions only (150 ms at most). */
+  --default-transition-duration: 150ms;
+}
+
+@layer base {
+  html {
+    background-color: var(--s2c-page);
+    color: var(--s2c-text);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  a {
+    color: var(--s2c-link);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Visible keyboard focus in both themes (link colour is 3:1 or more on every surface). */
+  :focus-visible {
+    outline: 2px solid var(--s2c-link);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--s2c-primary);
+    color: var(--s2c-on-primary);
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

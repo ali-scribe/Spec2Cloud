@@ -27,6 +27,14 @@ htmlcov/
 .kiro/skills/
 .impeccable/
 
+# Frontend (Phase 3): dependencies, build output and Playwright output
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
+
 # Logs, temp and local output
 *.log
 *.tmp

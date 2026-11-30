@@ -21,6 +21,7 @@ inclusion: always
 
 - Use `from google import genai`. Never `google.generativeai`: it is deprecated.
 - Backend (Phase 2, `requirements-backend.txt`): FastAPI 0.165.x and Uvicorn 0.54–0.55. Tests use FastAPI's `TestClient`, which needs the already-installed `httpx`.
+- Frontend (Phase 3, `frontend/package.json`): React 19.3, React Router 8.5, Vite 8.4, Tailwind CSS 4.3, TypeScript 6.0 (not 7: typescript-eslint supports <6.1), Mermaid 12.4 (lazy-loaded). Tests: Vitest 5, React Testing Library 16, Playwright 1.65 with axe. Node 24.15+ (jsdom needs ^24.15).
 - Do not add other packages without asking. Reason: a 2.5-hour solo build cannot absorb dependency problems.
 
 ## File responsibilities
@@ -30,6 +31,7 @@ inclusion: always
 - `pricing.json`: only source of prices and free allowances. `null` = unverified = show "unknown", never 0.
 - Pricing math lives in plain Python functions in `spec2cloud/pricing.py` so tests can import them.
 - `backend/`: FastAPI HTTP layer: validation, limits, error mapping and JSON only. All pricing, FX and Gemini logic stays in `spec2cloud/`, reached through `gemini_service`.
+- `frontend/`: presentation only. Renders API JSON, formats numbers, applies the Streamlit wording rules; never calculates prices or conversions.
 
 ## Gemini rules
 - `client.models.generate_content(...)` with `response_mime_type="application/json"` and `response_schema=<Pydantic model>`; read `response.parsed`. No regex JSON extraction.
@@ -39,6 +41,7 @@ inclusion: always
 
 ## Mermaid
 - Render with `st.mermaid_chart()` only. Gemini output is limited to simple `graph TD`, max 15 nodes, labels stripped of quotes and brackets. Invalid diagram means show the safe fallback diagram.
+- In React, render only `diagram.mermaid` from `/api/audits` with `securityLevel: "strict"`, lazy-loaded, with `diagram.text` as the accessible alternative.
 
 ## Exchange rate
 - `https://open.er-api.com/v6/latest/USD`, `@st.cache_data(ttl=3600)`, use `rates.PKR` only if the result is "success" and positive. Else 278.0, labelled "fallback, not live".
@@ -52,3 +55,4 @@ inclusion: always
 - API: `python -m uvicorn backend.main:app --port 8000` (background process only).
 - Install backend only: `python -m pip install -r requirements-backend.txt` (no Streamlit). Both apps: `python -m pip install -r requirements.txt -r requirements-backend-dev.txt`.
 - `requirements-backend.txt` repeats the core packages from `requirements.txt` (with `pydantic>=2.14,<3`); change both files together. `tests/test_backend_guards.py` checks they agree.
+- Web app: `cd frontend; npm ci; npm run dev` (background only); checks: `npm run check`; e2e: `npm run test:e2e`.
