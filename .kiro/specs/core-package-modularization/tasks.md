@@ -144,11 +144,11 @@ If any criterion fails, stop and fix the package code, never the tests (Req 6.4,
     - This proves the safety nets are meaningful before any code moves. Ask the user if questions arise.
     - _Requirements: 6.1, 6.2, 6.3, 7.5_
 
-- [ ] 4. Package skeleton and guard tests
-  - [ ] 4.1 Create `spec2cloud/__init__.py` with a one-line docstring and no imports or re-exports
+- [x] 4. Package skeleton and guard tests
+  - [x] 4.1 Create `spec2cloud/__init__.py` with a one-line docstring and no imports or re-exports
     - Run `python -c "import spec2cloud"` and `python -c "import gemini_service"`.
     - _Requirements: 1.1, 1.4, 1.5_
-  - [ ] 4.2 Write `tests/test_package_guards.py` with structure guards
+  - [x] 4.2 Write `tests/test_package_guards.py` with structure guards
     - An AST scan of every `spec2cloud/*.py` file finds no import of `streamlit`, `app` or `gemini_service`.
     - The package is flat: no subdirectory under `spec2cloud/` contains `.py` files.
     - The intra-package import graph built from the AST is acyclic.
@@ -157,122 +157,124 @@ If any criterion fails, stop and fix the package code, never the tests (Req 6.4,
     - Every guard test skips with a message only while its module does not yet exist, and the final checkpoint requires that no guard is skipped.
     - _Requirements: 1.2, 1.4, 2.3, 9.4_
 
-- [ ] 5. Extract `spec2cloud/schemas.py`
-  - [ ] 5.1 Move the schema code verbatim from `gemini_service.py`
+- [x] 5. Extract `spec2cloud/schemas.py`
+  - [x] 5.1 Move the schema code verbatim from `gemini_service.py`
     - Move `BASELINE_USERS`, the schema rationale comment block, `_text`, `_items`, `_quantity`, `_exactly_three`, `Text60/80/100/300`, the models `Component`, `UsageItem`, `FreeTierStep`, `Risk`, `CloudAuditResponse`, `LineCost` and `CostSummary`, then `SEVERITY_ORDER` and `highest_severity`.
     - In `gemini_service.py`, delete the moved definitions and add one explicit `from spec2cloud.schemas import (...)` that includes the private names. Keep the remaining code unchanged.
     - _Requirements: 1.1, 1.3, 4.8, 4.12, 7.1_
-  - [ ] 5.2 Checkpoint after schemas
+  - [x] 5.2 Checkpoint after schemas
     - Run `python -c "import spec2cloud.schemas, gemini_service"` and `python -m pytest -q`. Apply pass criteria (a) to (e). Ask the user if questions arise.
     - _Requirements: 7.2, 7.3, 7.5_
 
-- [ ] 6. Extract `spec2cloud/mermaid.py`
-  - [ ] 6.1 Move the Mermaid code verbatim
+- [x] 6. Extract `spec2cloud/mermaid.py`
+  - [x] 6.1 Move the Mermaid code verbatim
     - Move `MAX_MERMAID_NODES`, `MAX_MERMAID_EDGES`, `FALLBACK_DIAGRAM`, `_HEADER_RE`, `_NODE_TOKEN_RE`, `_ARROW_RE`, `_RESERVED_IDS`, `_BAD_LABEL_CHARS`, `strip_mermaid_fences`, `_clean_label`, `validate_mermaid`, `_SAFE_NODE_RE`, `_SAFE_EDGE_RE` and `diagram_as_text`.
     - The module imports only `re`. Update the façade imports explicitly.
     - _Requirements: 1.1, 1.3, 4.10, 4.12, 7.1_
-  - [ ] 6.2 Checkpoint after Mermaid
+  - [x] 6.2 Checkpoint after Mermaid
     - Run `python -c "import spec2cloud.mermaid, gemini_service"`, then `python -m pytest tests/test_gemini_service.py tests/test_reference_equivalence.py -q`, then the full suite. Apply criteria (a) to (e).
     - _Requirements: 7.2, 7.3, 7.5_
 
-- [ ] 7. Extract `spec2cloud/pricing.py`, the single owner of `_is_number` and the shared pricing constants
-  - [ ] 7.1 Move the pricing code verbatim
+- [x] 7. Extract `spec2cloud/pricing.py`, the single owner of `_is_number` and the shared pricing constants
+  - [x] 7.1 Move the pricing code verbatim
     - Move `MIN_USERS`, `MAX_USERS`, `DAYS_PER_MONTH`, `FALLBACK_PKR_RATE`, `SCALING_NOTE`, `PERIOD_NOTE`, `FREE_TIER_NOTE`, `load_pricing` (same `@lru_cache(maxsize=1)` object), `allowed_pricing_keys`, `_is_number`, `_to_native_period`, `calculate_costs`, `service_coverage` and `pricing_source_line`.
-    - The only allowed edit is the path: `PRICING_PATH = Path(__file__).resolve().parent.parent / "pricing.json"`. Import `BASELINE_USERS`, `UsageItem`, `LineCost` and `CostSummary` from `spec2cloud.schemas`.
+    - The only allowed edit is the path. Implemented as `PRICING_PATH = Path(__file__).parent.with_name("pricing.json")`, which gives a value equal to the old `Path(__file__).with_name("pricing.json")` at the repo root (checked). Import `BASELINE_USERS`, `UsageItem`, `LineCost` and `CostSummary` from `spec2cloud.schemas`.
     - `SCALING_NOTE` keeps its f-string over `BASELINE_USERS`, so its value stays identical.
     - Update the façade imports. The façade's `PRICING_PATH` is the package value, not a second definition.
     - _Requirements: 1.1, 1.3, 4.1, 4.2, 4.3, 4.12, 5.1, 5.4, 7.1_
-  - [ ] 7.2 Checkpoint after pricing
+  - [x] 7.2 Checkpoint after pricing
     - Run `python -c "import spec2cloud.pricing, gemini_service"`, then `python -m pytest tests/test_golden_regression.py -q` (94 pass), then the full suite.
     - Apply criteria (a) to (e). Also run `git diff --stat -- tests/golden`, which must print nothing.
     - _Requirements: 6.1, 6.6, 6.7, 7.2, 7.3, 7.5_
 
-- [ ] 8. Extract `spec2cloud/export.py`
-  - [ ] 8.1 Move `gross_display`, `net_display`, `fmt_usd` and `to_markdown` verbatim
+- [x] 8. Extract `spec2cloud/export.py`
+  - [x] 8.1 Move `gross_display`, `net_display`, `fmt_usd` and `to_markdown` verbatim
     - Import `validate_mermaid` from `spec2cloud.mermaid` and the models from `spec2cloud.schemas`. Update the façade imports.
     - _Requirements: 1.1, 4.11, 4.12, 7.1_
-  - [ ] 8.2 Checkpoint after export
+  - [x] 8.2 Checkpoint after export
     - Run the golden tests (Markdown byte identity), the Property 6 tests and the full suite. Apply criteria (a) to (e).
     - _Requirements: 4.11, 7.2, 7.3, 7.5_
 
-- [ ] 9. Extract `spec2cloud/presets.py`
-  - [ ] 9.1 Move the preset code verbatim
+- [x] 9. Extract `spec2cloud/presets.py`
+  - [x] 9.1 Move the preset code verbatim
+    - Done outside the agent session (files written 9:21:13) and adopted by the user. Verified verbatim by the byte-level check.
     - Move `SAMPLE_LABEL`, `PRESET_ASSUMPTION`, `_u`, `_risk`, `_STEP_CLOUD_RUN`, `_STEP_FIRESTORE`, `_STEP_STORAGE`, `_STEP_SECRETS`, `_PRESET_DATA`, `PRESET_NAMES`, `PRESET_DESCRIPTIONS`, `PRESETS` and `get_preset`.
     - Import `BASELINE_USERS` and `CloudAuditResponse` from `spec2cloud.schemas`. Do not change any preset text or value. Update the façade imports.
     - _Requirements: 1.1, 4.9, 4.12, 7.1_
-  - [ ] 9.2 Checkpoint after presets
+  - [x] 9.2 Checkpoint after presets
     - Run `python -m pytest tests/test_presets_and_generation.py tests/test_golden_regression.py tests/test_app.py -q`, then the full suite. Apply criteria (a) to (e). The preset-click AppTest failures stay exactly as in the Baseline.
     - _Requirements: 7.2, 7.3, 7.5_
 
-- [ ] 10. Extract `spec2cloud/fx.py`
-  - [ ] 10.1 Move `RATE_URL`, `RateInfo`, `parse_rate_payload`, `fallback_rate` and `get_usd_pkr_rate` verbatim
+- [x] 10. Extract `spec2cloud/fx.py`
+  - [x] 10.1 Move `RATE_URL`, `RateInfo`, `parse_rate_payload`, `fallback_rate` and `get_usd_pkr_rate` verbatim
     - Import `_is_number` and `FALLBACK_PKR_RATE` from `spec2cloud.pricing`. Define no second copy. `pricing.py` must not import `fx.py`.
     - Keep the local `import requests` inside `get_usd_pkr_rate` exactly as today. Update the façade imports.
     - _Requirements: 1.1, 3.5, 4.4, 4.12, 7.1_
-  - [ ] 10.2 Checkpoint after FX
+  - [x] 10.2 Checkpoint after FX
     - Run the Property 2 tests, the `requests.get` patching tests, the package guard tests (single `_is_number`, acyclic graph) and the full suite. Apply criteria (a) to (e).
     - _Requirements: 3.5, 7.2, 7.3, 7.5_
 
-- [ ] 11. Extract `spec2cloud/settings.py` and keep the patch-sensitive wrappers in the façade
-  - [ ] 11.1 Create `spec2cloud/settings.py` per design
+- [x] 11. Extract `spec2cloud/settings.py` and keep the patch-sensitive wrappers in the façade
+  - [x] 11.1 Create `spec2cloud/settings.py` per design
     - Move `DEFAULT_MODEL`, `DEFAULT_FALLBACK_MODEL`, `MIN_DESCRIPTION_CHARS`, `MAX_DESCRIPTION_CHARS` and `REQUEST_TIMEOUT_MS` verbatim, keeping the comments that record the model-ID check date.
     - Add `read_env_file(path)`, `models_from_environ()` and `api_key_from_environ(explicit=None)`. Their bodies are the existing `load_env_file`, `get_models` and `get_api_key` bodies with the `load_env_file()` call and the `path or ENV_PATH` lookup removed.
     - The module defines no `ENV_PATH`.
     - _Requirements: 1.1, 4.6, 4.12, 5.2, 7.1_
-  - [ ] 11.2 Replace the façade's `load_env_file`, `get_models` and `get_api_key` bodies with the thin wrappers from design.md
+  - [x] 11.2 Replace the façade's `load_env_file`, `get_models` and `get_api_key` bodies with the thin wrappers from design.md
     - `ENV_PATH = Path(__file__).with_name(".env")` stays defined in `gemini_service.py`. The wrappers resolve `ENV_PATH` and `load_env_file` from `gemini_service` globals at call time.
     - Keep the docstrings and the exact signatures, which the `inspect.signature` test checks.
+    - Deviation from the design snippet: `get_api_key` calls `load_env_file()` only when no explicit key is given, as the original did. The design's wrapper called it first, which would have changed the loader call count that `test_patch_propagation` checks.
     - _Requirements: 3.1, 3.2, 5.2, 2.1_
-  - [ ] 11.3 Checkpoint after settings
+  - [x] 11.3 Checkpoint after settings
     - Run `python -m pytest tests/test_patch_propagation.py tests/test_settings_and_generation_compat.py tests/test_presets_and_generation.py -q`, then the full suite. Apply criteria (a) to (e).
     - _Requirements: 3.1, 3.2, 3.8, 7.2, 7.3, 7.5_
 
-- [ ] 12. Extract `spec2cloud/gemini.py`, with `run_audit` using injected callables
-  - [ ] 12.1 Move the Gemini code verbatim
+- [x] 12. Extract `spec2cloud/gemini.py`, with `run_audit` using injected callables
+  - [x] 12.1 Move the Gemini code verbatim
     - Move `AuditError`, `GenerationResult`, `FALLBACK_KINDS`, `QUOTA_HONESTY`, `OFFLINE_HINT`, `SYSTEM_PROMPT`, `build_prompt`, `_classify`, `_message_for`, `_call_model` and `_finish`.
     - Keep `from google import genai`, `from google.genai import errors as genai_errors` and `from google.genai import types` in this module. Import from `schemas`, `mermaid`, `pricing` and `settings` only.
     - Add `run_audit(description, api_key=None, client=None, model=None, fallback_model=None, *, get_models, get_api_key)`. Its body is the current `generate_audit` body with only the two lookups replaced by the injected callables. `genai.Client` stays referenced through the `genai` module attribute, so patching `gs.genai.Client` is honored.
     - _Requirements: 1.1, 3.4, 3.6, 4.5, 4.6, 4.7, 4.12, 7.1_
-  - [ ] 12.2 Replace the façade's `generate_audit` body with the delegating wrapper from design.md
+  - [x] 12.2 Replace the façade's `generate_audit` body with the delegating wrapper from design.md
     - The wrapper keeps the exact signature and docstring, and passes the `get_models` and `get_api_key` names resolved in `gemini_service` globals at call time.
     - Re-export `genai`, `types` and `genai_errors` from `spec2cloud.gemini`.
     - _Requirements: 2.1, 2.4, 3.1, 3.2, 3.4_
-  - [ ] 12.3 Checkpoint after Gemini
+  - [x] 12.3 Checkpoint after Gemini
     - Run the generation and compatibility tests, the propagation tests, the Property 3 and 4 tests and the full suite. Apply criteria (a) to (e).
     - _Requirements: 3.6, 7.2, 7.3, 7.5_
 
-- [ ] 13. Final façade tidy-up (no behavior change)
-  - [ ] 13.1 Make `gemini_service.py` contain only the following
+- [x] 13. Final façade tidy-up (no behavior change)
+  - [x] 13.1 Make `gemini_service.py` contain only the following
     - The module docstring, updated to say it is the façade and why the five names stay here.
     - The explicit re-export imports, grouped per package module, with `# noqa: F401` where a name is re-exported only.
     - The stdlib and third-party imported names from the frozen list (`os`, `json`, `math`, `re`, `Path`, `lru_cache`, `Annotated`, `Literal`, `AfterValidator`, `BaseModel`, `Field`, `ValidationError`).
     - `ENV_PATH` and the four wrapper functions.
     - Remove nothing that is in the frozen name list.
     - _Requirements: 2.1, 2.3, 4.13_
-  - [ ] 13.2 Confirm no guard test is skipped and every frozen name resolves
+  - [x] 13.2 Confirm no guard test is skipped and every frozen name resolves
     - Run `python -m pytest tests/test_package_guards.py tests/test_facade_surface.py -q -rs`. The output shows 0 skipped.
     - _Requirements: 1.2, 2.1, 2.3_
 
-- [ ] 14. Final verification
-  - [ ] 14.1 Run the full suite and compare it with the Baseline by node ID
+- [x] 14. Final verification
+  - [x] 14.1 Run the full suite and compare it with the Baseline by node ID
     - Run `python -m pytest -q -rA -p no:cacheprovider` and diff the pass/fail sets against the task 1.2 record. All 181 Baseline passes still pass, the only failures are the 10 Known_Failures, and the new tests all pass. Report the new totals.
     - _Requirements: 6.1, 6.2, 6.3, 7.4_
-  - [ ] 14.2 Check fixture and unchanged-file integrity
+  - [x] 14.2 Check fixture and unchanged-file integrity
     - `git diff --stat HEAD -- tests/golden` prints nothing, and `git status --porcelain tests/golden` prints nothing.
     - The unchanged-files check from task 1.3 prints nothing.
     - The golden hashes equal the task 1.1 record.
     - _Requirements: 6.6, 6.7, 2.5, 9.3_
-  - [ ] 14.3 Run the application smoke checks
+  - [x] 14.3 Run the application smoke checks
     - Run `python -c "import gemini_service, spec2cloud.schemas, spec2cloud.mermaid, spec2cloud.pricing, spec2cloud.export, spec2cloud.presets, spec2cloud.fx, spec2cloud.settings, spec2cloud.gemini"`.
     - `tests/test_app.py` runs `app.py` through Streamlit AppTest with outcomes identical to the Baseline.
     - Optionally the user runs `streamlit run app.py` manually. Do not start it from the agent.
     - _Requirements: 6.8, 2.5, 7.2_
-  - [ ] 14.4 Run Ruff only if available
+  - [x] 14.4 Run Ruff only if available
     - Check with `python -c "import importlib.util as u; print(bool(u.find_spec('ruff')))"` and `Get-Command ruff`. If either finds Ruff, run `ruff check` and `ruff format --check` on `gemini_service.py`, `spec2cloud/` and the new test files. Otherwise report "Ruff not installed, not run". Never install it.
     - _Requirements: 6.9, 6.10, 8.1_
 
-- [ ] 15. Final report (no file edits)
-  - [ ] 15.1 Write the final report in chat
+- [x] 15. Final report (no file edits)
+  - [x] 15.1 Write the final report in chat
     - The final package structure and each module's responsibility.
     - Files created and modified.
     - How public, private and imported-name compatibility and monkeypatch compatibility were preserved, including the private-name patching limit.
@@ -280,10 +282,10 @@ If any criterion fails, stop and fix the package code, never the tests (Req 6.4,
     - Golden fixture integrity.
     - Compromises and remaining issues: the 10 Known_Failures, design.md wording that needs a consistency update for `_is_number` and `FALLBACK_PKR_RATE`, README and steering text still describing `gemini_service.py` as the monolith.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
-  - [ ] 15.2 Present the steering change proposals from design.md for separate approval
+  - [x] 15.2 Present the steering change proposals from design.md for separate approval
     - List the exact proposed wording for `.kiro/steering/structure.md`, `.kiro/steering/tech-stack.md` and the non-functional section of `.kiro/specs/spec2cloud-mvp/requirements.md`. Do not edit any of them.
     - _Requirements: 9.1, 9.2, 9.3, 9.6_
-  - [ ] 15.3 Do not commit
+  - [x] 15.3 Do not commit
     - Report the exact `git status --short` output and ask the user whether to commit, and how to split the commits.
     - _Requirements: 9.5_
 

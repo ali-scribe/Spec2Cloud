@@ -49,14 +49,27 @@ Python 3.11+ (tested on 3.12), Streamlit 1.67, `google-genai`, Pydantic 2 and Re
 ## Project structure
 
 ```
-app.py               Streamlit UI (layout, states, session state)
-gemini_service.py    Pydantic schema, Gemini call and fallback, Mermaid safety, pricing engine, presets
+app.py               Streamlit UI (layout, states, session state); imports gemini_service
+gemini_service.py    compatibility façade: re-exports the spec2cloud API under its original names
+spec2cloud/          core logic, no Streamlit dependency
+  schemas.py         Pydantic response schema, validators, severity ranking
+  pricing.py         loads pricing.json, deterministic cost calculation, price coverage
+  mermaid.py         diagram validation, safe fallback diagram, diagram as text
+  export.py          USD formatting and the cloud-audit.md report
+  presets.py         the three offline presets
+  fx.py              live USD to PKR rate with a labelled fallback
+  settings.py        model IDs, input limits, .env and environment reading
+  gemini.py          prompt, Gemini call, single fallback, error messages
 pricing.json         prices and free allowances (null = not verified), sources, recorded check date
 requirements.txt     runtime dependencies
 .streamlit/config.toml   Dark and Light themes
 tests/               pytest and Streamlit AppTest checks
-.kiro/               steering rules, spec, hooks and agents used to build the project
+  golden/            frozen pricing and cloud-audit.md outputs for every preset at 4 user counts
+  reference/         frozen copy of gemini_service.py before the package split, used for equivalence tests
+.kiro/               steering rules, specs, hooks and agents used to build the project
 ```
+
+`app.py` and the tests import only `gemini_service`, which keeps every name it had before the code moved into `spec2cloud/`. `pricing.json` stays in the project root and is the only source of prices.
 
 ## Setup
 

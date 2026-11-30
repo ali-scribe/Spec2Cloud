@@ -11,9 +11,10 @@ inclusion: always
 
 ## File responsibilities
 - `app.py`: Streamlit UI, presets, KPIs, diagram, cost view, risks. No pricing math here.
-- `gemini_service.py`: Pydantic models, prompt, Gemini call, fallback, validation. No UI code.
+- `gemini_service.py`: compatibility façade over `spec2cloud/`. It re-exports the core package API and keeps the monkeypatch-sensitive settings and generation entry points (`ENV_PATH`, `load_env_file`, `get_models`, `get_api_key`, `generate_audit`) as real definitions. No UI code, no business logic of its own.
+- `spec2cloud/`: core logic (Pydantic models, prompt, Gemini call, fallback, validation, presets, export). No UI code.
 - `pricing.json`: only source of prices and free allowances. `null` = unverified = show "unknown", never 0.
-- Pricing math lives in plain Python functions (in `gemini_service.py` if no better home) so tests can import them.
+- Pricing math lives in plain Python functions in `spec2cloud/pricing.py` so tests can import them.
 
 ## Gemini rules
 - `client.models.generate_content(...)` with `response_mime_type="application/json"` and `response_schema=<Pydantic model>`; read `response.parsed`. No regex JSON extraction.

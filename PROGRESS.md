@@ -1,14 +1,14 @@
 # Progress
 
 ## Works
-- Tasks 1-4 done; Task 4 polish code written. Last verified run (before polish): pytest 85 passed, ruff clean.
-- Chrome CDP check at 1280px (before the final layout edits): Dark and Light palettes render; System follows the OS preference; no KPI value wraps; "Known monthly cost" hero and partial notice show for Lahore Food Rescue.
-- Polish code: exact model label (never blank), Rs. 0 "known part only" wording, stale-result tag with Clear/Load offline recovery, inputs disabled during generation, full-width cost table, README rewritten, UI hook text updated.
+- Phase 1 done: `gemini_service.py` is a 184-line façade over `spec2cloud/` (8 modules); last run 1,454 passed, 10 known failures, 0 skipped, no baseline pass lost.
+- 94 golden pass, fixture hashes unchanged; 112 package guards pass; frozen reference unchanged.
+- Docs updated to the as-built design: README structure, `structure.md`, `tech-stack.md`, MVP `requirements.md`, `design.md` (As built notes D1-D8); `git diff --check` clean.
 
 ## In progress
-- Waiting for the user to run pytest and ruff on the polished code, and to choose theme option A (follow OS) or B (Dark only).
+- Waiting for approval to commit (tasks 4-15 and docs uncommitted).
 
-## Broken / open
-- The terminal stopped responding mid-task; pytest/ruff for the polish are NOT verified.
-- Dark is not the first theme for visitors whose OS is light: Streamlit starts in "System" and has no API to force Dark while keeping Light/System.
-- Where Streamlit 1.67 exposes the manual theme switch was not found (viewer menu showed only Print and Record screen).
+## Broken
+- 10 known `tests/test_app.py` failures (pre-existing; `st.session_state['users']` set after the slider exists).
+- Ruff not installed, so lint is unverified (compile and unused-import scan clean).
+- Patching re-exported names on the façade does not reach code inside `spec2cloud/` (documented; no current test relies on it).

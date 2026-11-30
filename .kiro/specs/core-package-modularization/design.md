@@ -13,6 +13,35 @@ existing test keep calling `gemini_service`/`gs` exactly as before, unmodified.
 
 No behavior changes. No bug fixes. No new dependencies. No FastAPI/React work.
 
+## As built (Phase 1 implementation notes)
+
+Phase 1 was implemented from this design. The approved text below is kept as written. Where
+the implementation differs, the passage carries an **As built** note that points to this table.
+
+| # | Design said | As built | Why |
+|---|---|---|---|
+| D1 | `_is_number` duplicated as a private copy in `fx.py`; `FALLBACK_PKR_RATE` in `fx.py` | Both are defined only in `spec2cloud/pricing.py`. `fx.py` imports them, which adds the edge `pricing --> fx`. | Review condition: one authoritative helper. `pricing.py` does not import `fx.py`, so the graph stays acyclic. `test_no_name_is_defined_in_two_package_modules` enforces it. |
+| D2 | `PRICING_PATH = Path(__file__).resolve().parent.parent / "pricing.json"` | `PRICING_PATH = Path(__file__).parent.with_name("pricing.json")` | Same style as the original `Path(__file__).with_name("pricing.json")`, so the value equals the old path exactly (it is not resolved). |
+| D3 | The façade `get_api_key` calls `load_env_file()` before `api_key_from_environ(explicit)` | `get_api_key` calls `load_env_file()` only when no explicit key is given | Keeps the original order: an explicit key never triggers a `.env` read. `test_load_env_file_patch_is_the_loader_used` checks the call counts. |
+| D4 | Underscore-prefixed names are not re-exported | The façade re-exports all 105 top-level names of the original module, including underscore helpers and imported names such as `os`, `genai` and `types` | Review condition: complete interface. The frozen list is `tests/frozen_public_names.py`. |
+| D5 | Not listed | The façade also exposes `run_audit`, `read_env_file`, `models_from_environ` and `api_key_from_environ` | The wrappers import them from the package. Additive only; no original name was removed. |
+| D6 | Frozen reference at `tests/_frozen_reference.py` | `tests/reference/gemini_service_v0.py`, loaded as module `gemini_service_v0` by `tests/reference_support.py` | Not collected by pytest. `tests/test_reference_integrity.py` guards its hash, its git equality and its imports. |
+| D7 | A frozen list of 47 public names | The 105-name frozen list from D4 | Follows from D4. |
+| D8 | `presets.py` may import `schemas`, `mermaid` and `pricing` | `presets.py` imports only `schemas` | A subset of the planned graph. |
+
+The five façade definitions are as designed: `ENV_PATH`, `load_env_file`, `get_models`,
+`get_api_key` and `generate_audit`. `run_audit`'s injected parameters are named `get_models`
+and `get_api_key`, so the moved body is byte-identical to the original `generate_audit` body.
+
+**Monkeypatch limitation.** Only the five façade definitions propagate when patched on
+`gemini_service`. Patching any re-exported name on the façade, public or private (for example
+`gs._classify` or `gs.load_pricing`), changes only the façade attribute. Callers that go through
+`gemini_service`, such as `app.py`, see the patch; calls made inside `spec2cloud/` do not. This is
+the same mechanism that rules out Approach 1 below. No existing test or `app.py` relies on it:
+the patched names are `ENV_PATH`, `load_env_file`, `generate_audit` and `get_usd_pkr_rate`
+(the last two are called by `app.py` through `gs.`), plus `genai.Client` and `requests.get`,
+which are patched on the shared module objects.
+
 ## Architecture
 
 ### Package layout
@@ -63,6 +92,7 @@ graph TD
   mermaid --> gemini
   pricing --> gemini
   settings --> gemini
+  pricing --> fx
 
   facade --> settings
   facade --> schemas
@@ -78,6 +108,10 @@ graph TD
 private copy — see table below — to avoid a dependency edge from `fx` to `pricing` for one
 four-line helper). Everything else follows the arrows above; there is no path back to `facade`,
 so there is no cycle and the package stays importable without Streamlit or `gemini_service`.
+
+> **As built (D1):** `fx.py` imports `_is_number` and `FALLBACK_PKR_RATE` from `pricing.py`
+> (the `pricing --> fx` edge in the graph); there is no private copy. `pricing.py` does not import
+> `fx.py`, so the graph is still acyclic. `tests/test_package_guards.py` checks the graph.
 
 ### Why this avoids circular imports
 
@@ -102,15 +136,15 @@ else is re-exported via explicit `from spec2cloud.X import name` lines (no `impo
 
 | Current name | New home | Notes |
 |---|---|---|
-| `PRICING_PATH` | `spec2cloud/pricing.py` | computed as `Path(__file__).resolve().parent.parent / "pricing.json"` |
+| `PRICING_PATH` | `spec2cloud/pricing.py` | computed as `Path(__file__).resolve().parent.parent / "pricing.json"`. **As built (D2):** `Path(__file__).parent.with_name("pricing.json")` |
 | `BASELINE_USERS` | `spec2cloud/schemas.py` | used by schema docstring/Field and by pricing/presets |
 | `MIN_USERS`, `MAX_USERS` | `spec2cloud/pricing.py` | only used by pricing/app, not by schemas |
 | `DAYS_PER_MONTH` | `spec2cloud/pricing.py` | |
-| `FALLBACK_PKR_RATE` | `spec2cloud/fx.py` | `pricing.py` imports it from `fx.py` as `calculate_costs`'s default (one edge `fx -> pricing`? see below) |
+| `FALLBACK_PKR_RATE` | `spec2cloud/fx.py` | `pricing.py` imports it from `fx.py` as `calculate_costs`'s default (one edge `fx -> pricing`? see below). **As built (D1):** defined in `spec2cloud/pricing.py`; `fx.py` imports it |
 | `MAX_MERMAID_NODES`, `MAX_MERMAID_EDGES` | `spec2cloud/mermaid.py` | |
 | `FALLBACK_DIAGRAM` | `spec2cloud/mermaid.py` | |
 | `SCALING_NOTE`, `PERIOD_NOTE`, `FREE_TIER_NOTE` | `spec2cloud/pricing.py` | |
-| `_text`, `_items`, `_quantity`, `_exactly_three` | `spec2cloud/schemas.py` | private validators, not re-exported |
+| `_text`, `_items`, `_quantity`, `_exactly_three` | `spec2cloud/schemas.py` | private validators, not re-exported. **As built (D4):** re-exported, like every other underscore name |
 | `Text60/80/100/300` | `spec2cloud/schemas.py` | |
 | `Component`, `UsageItem`, `FreeTierStep`, `Risk`, `CloudAuditResponse` | `spec2cloud/schemas.py` | |
 | `LineCost`, `CostSummary` | `spec2cloud/schemas.py` | kept with the other Pydantic models, used by `pricing.py` |
@@ -120,7 +154,7 @@ else is re-exported via explicit `from spec2cloud.X import name` lines (no `impo
 | `validate_mermaid` | `spec2cloud/mermaid.py` | |
 | `load_pricing` | `spec2cloud/pricing.py` | same `@lru_cache(maxsize=1)` function object; façade imports and re-exports this exact object so `gs.load_pricing.cache_clear()` keeps working |
 | `allowed_pricing_keys` | `spec2cloud/pricing.py` | |
-| `_is_number` | `spec2cloud/pricing.py` (canonical) + private copy in `spec2cloud/fx.py` | see note below |
+| `_is_number` | `spec2cloud/pricing.py` (canonical) + private copy in `spec2cloud/fx.py` | see note below. **As built (D1):** `spec2cloud/pricing.py` only; `fx.py` imports it |
 | `_to_native_period` | `spec2cloud/pricing.py` | private |
 | `calculate_costs` | `spec2cloud/pricing.py` | |
 | `gross_display`, `net_display`, `fmt_usd` | `spec2cloud/export.py` | |
@@ -158,7 +192,7 @@ else is re-exported via explicit `from spec2cloud.X import name` lines (no `impo
 | `highest_severity` | `spec2cloud/schemas.py` | grouped with `SEVERITY_ORDER` and the `CloudAuditResponse`/`Risk` models it reads (decision for Req 1.3) |
 | `service_coverage` | `spec2cloud/pricing.py` | grouped with `calculate_costs`/`CostSummary`, which it reads (decision for Req 1.3) |
 | `pricing_source_line` | `spec2cloud/pricing.py` | calls `load_pricing` directly |
-| `genai`, `genai_errors` (`google.genai.errors`), `types` | `spec2cloud/gemini.py` | imported there as `from google import genai` / `from google.genai import errors as genai_errors, types`; façade does `from spec2cloud.gemini import genai` so `gemini_service.genai` **is** the same module object |
+| `genai`, `genai_errors` (`google.genai.errors`), `types` | `spec2cloud/gemini.py` | imported there as `from google import genai` / `from google.genai import errors as genai_errors, types`; façade does `from spec2cloud.gemini import genai` so `gemini_service.genai` **is** the same module object. **As built:** the façade keeps its own `from google import genai` (and `errors`, `types`) lines; these are the same module objects as in `gemini.py` |
 | `os`, `json`, `math`, `re`, `Path`, `lru_cache`, `Annotated`, `Literal`, `Field`, `BaseModel`, `AfterValidator`, `ValidationError` | kept as façade imports too, since `os` is used directly by a test (`gs.os.environ`) | façade re-imports `os` itself; the rest are implementation details not required by any test/app code, but `os` must remain `import os` in `gemini_service.py` |
 
 **Req 1.6 justification for `highest_severity`/`SEVERITY_ORDER` → `schemas.py` and
@@ -175,6 +209,9 @@ identical to `pricing.py`'s `_is_number`. Importing `pricing.py` from `fx.py` on
 helper would add an edge with no other purpose. The design keeps a private byte-identical copy
 in `fx.py` (duplication of ~4 lines) rather than adding that edge or inventing a third
 `constants.py`/`_util.py` module for one helper. This is called out as a compromise below.
+
+> **As built (D1):** this compromise was rejected at review. `_is_number` and
+> `FALLBACK_PKR_RATE` have one definition each, in `pricing.py`, and `fx.py` imports both.
 
 ### The façade: `gemini_service.py` after the refactor
 
@@ -256,6 +293,16 @@ def generate_audit(
     )
 ```
 
+> **As built:** the implemented façade differs from this sketch in four ways.
+> - `get_api_key` calls `load_env_file()` only when no explicit key is given (D3):
+>   `if not (explicit and explicit.strip()): load_env_file()`, then
+>   `return api_key_from_environ(explicit)`.
+> - `FALLBACK_PKR_RATE` is imported from `spec2cloud.pricing`, not `spec2cloud.fx` (D1).
+> - Every original name is re-exported, including underscore names and the stdlib and
+>   third-party imports (D4). The kept imports carry `# noqa: F401`.
+> - The wrappers keep the original docstrings and signatures, which the façade-surface tests
+>   compare with the frozen reference.
+
 `spec2cloud/settings.py`'s pure functions (no monkeypatch target; take explicit args):
 
 ```python
@@ -298,6 +345,10 @@ def api_key_from_environ(explicit: str | None = None) -> str | None:
 `spec2cloud/gemini.py`'s `run_audit` is `generate_audit`'s current body with two edits: the
 `get_models()`/`get_api_key(api_key)` calls are replaced by the injected parameters, and the
 function signature gains `get_models`/`get_api_key` keyword parameters. No other line changes.
+
+> **As built:** the injected parameters carry the same names, so the body text is byte-identical
+> to the original `generate_audit` body. Only the function name, the keyword-only parameters and
+> one docstring sentence changed.
 
 ```python
 # spec2cloud/gemini.py (relevant excerpt)
@@ -481,6 +532,11 @@ without asking. These properties are written so they can be implemented with Pyt
 the workflow's PBT configuration requirement), without adding a new PBT library. If the user later
 approves adding Hypothesis, the same property statements translate directly to `@given` strategies.
 
+> **As built (D6):** the frozen reference is `tests/reference/gemini_service_v0.py`, a verbatim
+> copy of `gemini_service.py` at commit `fb857ba`. Properties 1 to 6 are in
+> `tests/test_reference_equivalence.py` (100 seeds each), and Properties 7 and 8 are in
+> `tests/test_patch_propagation.py`.
+
 ### Property 1: `calculate_costs` equivalence
 
 *For all* usage lists (varying `pricing_key`, `baseline_quantity`, `period`), user counts, exchange
@@ -576,7 +632,7 @@ which is the same failure class as today's single-file import failing on a synta
 ### Unit / example tests (new, additive — existing test files stay untouched)
 
 - `tests/test_facade_surface.py` (new): parametrized over a frozen list of the 47 public names
-  from Requirement 2.2, asserting `hasattr(gemini_service, name)` and that
+  (**as built, D7:** 105 names) from Requirement 2.2, asserting `hasattr(gemini_service, name)` and that
   `getattr(gemini_service, name) is getattr(importlib.import_module("gemini_service"), name)`
   (object identity for the `from gemini_service import X` form, since Python's `from...import`
   binds the same object `gs.X` would return).
@@ -590,6 +646,19 @@ which is the same failure class as today's single-file import failing on a synta
 - `tests/test_patch_propagation.py` (new): the two property tests (Properties 7 and 8) plus a
   concrete example for `monkeypatch.setattr(gs.genai, "Client", ...)` already covered by existing
   `test_presets_and_generation.py` — not duplicated, just confirmed to still pass unmodified.
+
+> **As built:** the new test files are listed below. None of the existing test files changed.
+> - `test_reference_integrity.py`: guards the frozen reference.
+> - `test_facade_surface.py`: checks all 105 frozen names (D7) and compares signatures,
+>   constants and model JSON schemas with the reference.
+> - `test_patch_propagation.py`: `ENV_PATH` and `load_env_file` propagation.
+> - `test_settings_and_generation_compat.py`: `get_models`, `get_api_key`, `generate_audit` and
+>   `get_usd_pkr_rate` compared with the reference.
+> - `test_reference_equivalence.py`: the property tests.
+> - `test_package_guards.py`: the import, graph, duplicate-definition and ownership checks.
+>
+> The package import check is AST-based and lives in `test_package_guards.py`, not
+> `test_facade_surface.py`.
 
 ### Property-based tests (new, 100+ iterations each, seeded `random` since Hypothesis is not
 installed and Requirement 8.1 forbids adding it without approval)
@@ -622,6 +691,9 @@ real exchange-rate endpoint (fakes/mocks only, consistent with the existing test
    changes, proving fixtures were never regenerated.
 4. `python -c "import app"` — imports without error (Req 6.8); not run as `streamlit run` since
    that requires a manual, long-running process the user starts themselves.
+   **As built:** importing `app` runs its Streamlit `main()`, so Req 6.8 was checked with
+   `python -c "import gemini_service, spec2cloud.<every module>"` plus the `tests/test_app.py`
+   AppTest runs, whose outcomes and failure messages match the Baseline.
 5. Ruff: only if already installed in the active environment (checked, and at the time of this
    design it is **not** installed — confirmed via `importlib.util.find_spec("ruff")` returning
    `None` and no `ruff.exe` in `.venv/Scripts`). Per Requirement 6.10, Ruff is not installed as
@@ -650,6 +722,12 @@ suites, left untouched, plus the new patch-propagation properties above.
 None of these edits are made in this phase; they are presented for approval before any
 implementation task touches more than three files, per Requirement 9.3–9.4.
 
+> **As built:** the user approved these changes after Phase 1 was implemented, and they were
+> applied as a separate documentation step. The applied wording names all five façade
+> definitions (`ENV_PATH`, `load_env_file`, `get_models`, `get_api_key`, `generate_audit`),
+> where the proposal above said "four", and also lists the eight package modules in
+> `structure.md`. `vibe-rules.md` was not changed.
+
 ## Risks and compromises
 
 - The façade keeps four small wrapper functions (`load_env_file`, `get_models`, `get_api_key`,
@@ -657,12 +735,17 @@ implementation task touches more than three files, per Requirement 9.3–9.4.
   This is the explicit, accepted cost of Approach 4.
 - `_is_number` is duplicated (4 lines) between `spec2cloud/pricing.py` and `spec2cloud/fx.py`
   rather than adding a dependency edge or a new module for one helper.
+  **As built (D1):** not accepted. There is one definition, in `pricing.py`.
 - Underscore-prefixed private names (`_classify`, `_message_for`, `_call_model`, `_finish`, `_u`,
   `_risk`, `_clean_label`, the regex constants, `_text`/`_items`/`_quantity`/`_exactly_three`) are
   **not** re-exported from the façade — no existing test or `app.py` code references them on `gs.`
   (verified by grep in the Verified Facts), so omitting them does not break Requirement 2's
   enumerated name list. If any are later found to be used, they are added to the façade's explicit
   import list, not solved with `import *`.
+  **As built (D4, D5):** all underscore names are re-exported, and the façade also exposes
+  `run_audit`, `read_env_file`, `models_from_environ` and `api_key_from_environ`. Patching a
+  re-exported name on the façade does not reach code inside the package; see the monkeypatch
+  limitation under "As built" at the top.
 - `import *` is avoided everywhere; every façade import line names its symbols explicitly so
   static analysis and `# noqa: F401` stay precise if Ruff is run later.
 - The 10 Known_Failures in `tests/test_app.py` are a pre-existing Streamlit-version mismatch

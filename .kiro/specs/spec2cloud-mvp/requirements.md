@@ -26,7 +26,7 @@ A Streamlit app that turns an app description into a cloud architecture, a USD/P
 - FR13: `st.download_button` exports the current result as `cloud-audit.md`.
 
 ## Non-functional
-- Only `app.py`, `gemini_service.py`, `pricing.json`, `requirements.txt`, plus `.streamlit/config.toml` and `tests/`; no extra packages.
+- Only `app.py`, `gemini_service.py`, `pricing.json`, `requirements.txt`, plus `.streamlit/config.toml` and `tests/`; no extra packages. Phase 1 added the `spec2cloud/` core package behind `gemini_service.py`; the modularization introduced no new third-party dependency.
 - No secrets in code or logs. Offline demo loads in under 5 seconds.
 - Every figure is labelled verified, illustrative, assumption or unavailable.
 
