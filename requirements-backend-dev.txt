@@ -1,0 +1,4 @@
+# Test dependencies for the FastAPI backend. Not needed to run the API.
+# httpx is required by FastAPI's TestClient (fastapi.testclient).
+-r requirements-backend.txt
+httpx>=0.28,<1

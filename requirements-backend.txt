@@ -1,0 +1,8 @@
+# Backend-only install for the FastAPI API (Phase 2). Does not install Streamlit.
+# Core runtime dependencies: keep in step with requirements.txt.
+google-genai>=1.0
+pydantic>=2.14,<3
+requests>=2.31
+# API layer
+fastapi>=0.165,<0.166
+uvicorn>=0.54,<0.56

@@ -10,3 +10,5 @@ inclusion: always
 - Use parameterised queries for any database. (This project has none; do not add one.)
 - Never disable authentication or CORS "just for testing" without telling me.
 - `.env` stays out of git; only `.env.example` with dummy values is committed.
+- The API reads `GEMINI_API_KEY` only on the server and never accepts a key, a model ID, a price, a rate or a total from a client.
+- CORS stays closed unless `S2C_CORS_ORIGINS` lists exact origins; never use `*`.

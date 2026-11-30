@@ -3,10 +3,24 @@ inclusion: always
 ---
 # Tech stack
 
-## Stack (installed in .venv, checked 2026-11-29)
-- Python 3.12 (3.11+ required), Streamlit 1.67.0 (needs >= 1.59 for `st.mermaid_chart`).
-- `google-genai` 3.6.1 (`from google import genai`). Never `google.generativeai`: it is deprecated.
-- Pydantic 2.x, Requests. Dev only (not in requirements.txt): ruff, pytest.
+## Stack
+"Supported" is what the requirements files allow. "Installed" is what the development machine had on 2026-11-30 (system Python; there is no `.venv`). "Latest" is the newest release on PyPI on 2026-11-30. Code must work across the supported range, not only on the installed version.
+
+| Package | Supported | Installed | Latest |
+|---|---|---|---|
+| Python | 3.11+ | 3.12.10 | |
+| Streamlit (`requirements.txt`) | `>=1.59` (needed for `st.mermaid_chart`) | 1.66.0 | 1.67.0 |
+| `google-genai` | `>=1.0` | 3.0.0 | 3.6.1 |
+| Pydantic | `>=2.0`; backend `>=2.14,<3` | 2.14.1 | 2.14.4 |
+| Requests | `>=2.31` | 2.34.2 | 2.34.2 |
+| FastAPI (`requirements-backend.txt`) | `>=0.165,<0.166` | not installed | 0.165.0 |
+| Uvicorn (`requirements-backend.txt`) | `>=0.54,<0.56` | 0.54.0 (pulled in by Streamlit) | 0.55.0 |
+| pytest (dev only) | | 9.1.1 | 9.2.0 |
+| httpx (dev only, for FastAPI's `TestClient`) | `>=0.28,<1` (`requirements-backend-dev.txt`) | 0.28.1 (pulled in by `groq`, an unrelated package; not declared by this project) | 0.29.0 |
+| ruff (dev only) | | not installed | |
+
+- Use `from google import genai`. Never `google.generativeai`: it is deprecated.
+- Backend (Phase 2, `requirements-backend.txt`): FastAPI 0.165.x and Uvicorn 0.54–0.55. Tests use FastAPI's `TestClient`, which needs the already-installed `httpx`.
 - Do not add other packages without asking. Reason: a 2.5-hour solo build cannot absorb dependency problems.
 
 ## File responsibilities
@@ -15,6 +29,7 @@ inclusion: always
 - `spec2cloud/`: core logic (Pydantic models, prompt, Gemini call, fallback, validation, presets, export). No UI code.
 - `pricing.json`: only source of prices and free allowances. `null` = unverified = show "unknown", never 0.
 - Pricing math lives in plain Python functions in `spec2cloud/pricing.py` so tests can import them.
+- `backend/`: FastAPI HTTP layer: validation, limits, error mapping and JSON only. All pricing, FX and Gemini logic stays in `spec2cloud/`, reached through `gemini_service`.
 
 ## Gemini rules
 - `client.models.generate_content(...)` with `response_mime_type="application/json"` and `response_schema=<Pydantic model>`; read `response.parsed`. No regex JSON extraction.
@@ -27,9 +42,13 @@ inclusion: always
 
 ## Exchange rate
 - `https://open.er-api.com/v6/latest/USD`, `@st.cache_data(ttl=3600)`, use `rates.PKR` only if the result is "success" and positive. Else 278.0, labelled "fallback, not live".
+- The API caches `get_usd_pkr_rate()` for 3,600 s per process in `backend/services.py` (Streamlit keeps `@st.cache_data(ttl=3600)`).
 
 ## Commands (venv at `.venv`)
 - Run: `.\.venv\Scripts\streamlit run app.py`
 - Test: `.\.venv\Scripts\python -m pytest -q`
 - Lint and format: `.\.venv\Scripts\ruff check --fix . ; .\.venv\Scripts\ruff format .`
 - Build: none. Streamlit runs from source.
+- API: `python -m uvicorn backend.main:app --port 8000` (background process only).
+- Install backend only: `python -m pip install -r requirements-backend.txt` (no Streamlit). Both apps: `python -m pip install -r requirements.txt -r requirements-backend-dev.txt`.
+- `requirements-backend.txt` repeats the core packages from `requirements.txt` (with `pydantic>=2.14,<3`); change both files together. `tests/test_backend_guards.py` checks they agree.

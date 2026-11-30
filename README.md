@@ -100,6 +100,29 @@ GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
 .\.venv\Scripts\python -m ruff check . ; .\.venv\Scripts\python -m ruff format --check .
 ```
 
+## Run the API
+
+A FastAPI backend in `backend/` serves the same core over JSON, for the future React frontend. It reaches the core only through `gemini_service`, so prices, rates and Gemini calls work exactly as in the Streamlit app. The Streamlit app is unchanged.
+
+```powershell
+python -m pip install -r requirements-backend.txt       # API only, no Streamlit
+python -m pip install -r requirements-backend-dev.txt   # plus httpx for the API tests
+python -m uvicorn backend.main:app --port 8000
+```
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/health` | `status`, whether a Gemini key is configured (true/false only), pricing check date |
+| `GET /api/presets` | the three offline presets and the sample label |
+| `POST /api/audits` | full plan from exactly one of `preset` or `description`, plus `users` (100 to 100,000) |
+| `POST /api/costs` | reprices `usage` for a new `users` value without calling Gemini |
+
+Interactive docs are at `/docs`. Errors always have the shape `{"error": {"kind", "message", "details"}}`.
+
+- The server reads `GEMINI_API_KEY`, `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL` from the environment or `.env`. Clients cannot send a key, a model, a price, a rate or a total; unknown fields are rejected.
+- Optional settings: `S2C_MAX_BODY_BYTES` (16384), `S2C_RATE_LIMIT_REQUESTS` (60 per minute), `S2C_RATE_LIMIT_AUDITS` (5 Gemini plans per minute), `S2C_RATE_LIMIT_WINDOW_S` (60), `S2C_TRUST_PROXY` (off) and `S2C_CORS_ORIGINS` (empty, so no CORS; exact origins only, never `*`).
+- **Rate limits are in memory.** They apply per process and reset on restart, so run one Uvicorn worker. Behind a proxy, every user shares the proxy's address unless `S2C_TRUST_PROXY` is on, and only enable that behind a proxy that overwrites `X-Forwarded-For`.
+
 ## Limitations and pricing assumptions
 
 - **Estimates only, not a quote.** They are indicative, not a guaranteed cloud bill. Free tier is not guaranteed zero-cost hosting, and Google can change it.
