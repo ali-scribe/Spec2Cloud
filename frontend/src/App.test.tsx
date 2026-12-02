@@ -3,8 +3,8 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "./App";
-import { mockFetch } from "./test/fetchMock";
-import { healthFixture } from "./test/fixtures";
+import { mockApi } from "./test/fetchMock";
+import { capturedReply, healthFixture } from "./test/fixtures";
 import { resetThemeState } from "./test/matchMedia";
 
 function renderAt(path: string) {
@@ -17,7 +17,10 @@ function renderAt(path: string) {
 
 beforeEach(() => {
   resetThemeState();
-  mockFetch({ status: 200, body: healthFixture("health") });
+  mockApi({
+    "GET /api/health": { status: 200, body: healthFixture("health") },
+    "GET /api/presets": capturedReply("presets"),
+  });
 });
 afterEach(resetThemeState);
 

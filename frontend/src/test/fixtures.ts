@@ -67,3 +67,16 @@ export const GOLDEN: GoldenCase[] = Object.entries(goldenJson).map(([path, data]
     totalLine: totalLine.trim(),
   };
 });
+
+/** A captured response (any status) as a fetch-mock reply, with its kept headers. */
+export function capturedReply(name: string): { status: number; body: unknown; headers: Record<string, string> } {
+  const fixture = captured[`../../tests/e2e/fixtures/deterministic/${name}.json`] as
+    | (Fixture & { response: { headers?: Record<string, string> } })
+    | undefined;
+  if (!fixture) throw new Error(`missing fixture ${name}`);
+  return {
+    status: fixture.response.status,
+    body: structuredClone(fixture.response.body),
+    headers: { ...(fixture.response.headers ?? {}) },
+  };
+}

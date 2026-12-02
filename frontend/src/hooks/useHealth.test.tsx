@@ -1,4 +1,5 @@
 import { renderHook, waitFor } from "@testing-library/react";
+import { StrictMode } from "react";
 import { describe, expect, it } from "vitest";
 
 import { callOf, mockFetch } from "../test/fetchMock";
@@ -49,5 +50,21 @@ describe("useHealth", () => {
     unmount();
     expect(init.signal?.aborted).toBe(true);
     expect(result.current.status).toBe("loading");
+  });
+
+  // The duplicate request is the development-only StrictMode check
+  // (mount, unmount, mount). Production sends one request.
+  it("under StrictMode aborts the first request and keeps only the second reply", async () => {
+    const second = healthFixture("health-configured");
+    const fetchMock = mockFetch(
+      { status: 200, body: healthFixture("health") },
+      { status: 200, body: second },
+    );
+    const { result } = renderHook(() => useHealth(), { wrapper: StrictMode });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(callOf(fetchMock, 0)[1].signal?.aborted).toBe(true);
+    expect(callOf(fetchMock, 1)[1].signal?.aborted).toBe(false);
+    expect(result.current).toEqual({ status: "ready", health: second });
   });
 });

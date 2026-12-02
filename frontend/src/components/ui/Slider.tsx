@@ -6,7 +6,7 @@
  * valid and shows an inline error otherwise. Neither ever sends a request
  * itself: the caller decides what a commit means.
  */
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, type KeyboardEvent } from "react";
 
 import { formatUsers } from "../../lib/format";
 import { MAX_USERS, MIN_USERS, USERS_STEP, isValidUsers } from "../../lib/limits";
@@ -22,6 +22,8 @@ export interface SliderProps {
   onChange: (value: number) => void;
   onCommit: (value: number) => void;
   disabled?: boolean;
+  /** Told whether the typed number is usable, so a form can block sending a value the user did not enter. */
+  onValidityChange?: (valid: boolean) => void;
 }
 
 function clamp(value: number): number {
@@ -32,13 +34,18 @@ export function usersText(value: number): string {
   return `${formatUsers(value)} users`;
 }
 
-export function Slider({ label, value, onChange, onCommit, disabled }: SliderProps) {
+export function Slider({ label, value, onChange, onCommit, disabled, onValidityChange }: SliderProps) {
   const id = useId();
   const numberId = `${id}-number`;
   const errorId = `${id}-error`;
   const [typed, setTyped] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const text = typed ?? String(value);
+  const valid = typed === null || (typed.trim() !== "" && isValidUsers(Number(typed.trim())));
+
+  useEffect(() => {
+    onValidityChange?.(valid);
+  }, [valid, onValidityChange]);
 
   function step(event: KeyboardEvent<HTMLInputElement>) {
     const deltas: Record<string, number> = {
@@ -123,6 +130,10 @@ export function Slider({ label, value, onChange, onCommit, disabled }: SliderPro
               setError(null);
               onChange(parsed);
             }
+          }}
+          onBlur={() => {
+            // Leaving the field with an unusable number shows the error; nothing is committed.
+            if (!valid) setError(USERS_INPUT_ERROR);
           }}
           onKeyDown={(event) => {
             if (event.key === "Enter") {

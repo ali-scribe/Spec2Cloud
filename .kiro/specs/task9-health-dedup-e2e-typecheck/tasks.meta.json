@@ -1,0 +1,213 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add the StrictMode test to `src/hooks/useHealth.test.tsx`": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195539323
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195558097
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195634374
+      }
+    ],
+    "1.2 Add the StrictMode test to `src/components/layout/AppShell.test.tsx`": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195539526
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195642129
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195701129
+      }
+    ],
+    "1.3 Run the two test files": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195539618
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195708810
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195756438
+      }
+    ],
+    "2.1 Add `tsconfig.e2e.json`": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195539683
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195763753
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195818027
+      }
+    ],
+    "2.2 Confirm the `node:fs` defect before fixing `routes.ts`": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195539750
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195825415
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195857659
+      }
+    ],
+    "2.3 Replace `node:fs` in `tests/e2e/support/routes.ts`": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195539821
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195865517
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195978401
+      }
+    ],
+    "2.4 Add the project to the `typecheck` script in `package.json`": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195539951
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195993194
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196051054
+      }
+    ],
+    "2.5 Deliberate-error check (temporary, reverted)": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195540014
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196058097
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196286579
+      }
+    ],
+    "3.1 Frontend checks": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195540085
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196298723
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196453873
+      }
+    ],
+    "3.2 Python baseline": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195540146
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196461277
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196559245
+      }
+    ],
+    "3.3 Diff hygiene and boundaries": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195540215
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196566312
+      },
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196624582
+      }
+    ],
+    "1. Issue 1: add StrictMode characterisation tests (no production code change)": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796195756608
+      }
+    ],
+    "2. Issue 2: type-check the E2E files without a new dependency": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196286664
+      }
+    ],
+    "3. Checkpoint - verify everything, no commit": [
+      {
+        "executionId": "0668bab2-78b5-4b5e-83fd-34bb1e7ebccc",
+        "chatSessionId": "sess_14c34fac-2801-4860-b87e-ba89ec9a1cd3",
+        "timestamp": 1796196624747
+      }
+    ]
+  }
+}

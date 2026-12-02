@@ -219,8 +219,8 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 9.4 Checkpoint: run F (including `npm run test:e2e`) and P
     - _Requirements: 1.3, 11.5_
 
-- [ ] 10. Planner input and hooks
-  - [ ] 10.1 Add `usePresets` and `usePlanner`
+- [x] 10. Planner input and hooks
+  - [x] 10.1 Add `usePresets` and `usePlanner`
     - Files: `hooks/usePresets.ts`, `hooks/usePlanner.ts`, tests.
     - Acceptance (fetch mock, fake timers):
       - reducer states `idle → loading → success | error`;
@@ -229,7 +229,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - `aborted` is never exposed as an error;
       - request bodies are exactly `{preset, users}` or `{description, users}`.
     - _Requirements: 3.2, 3.4, 3.7, 7.8, 15.3, 18.9_
-  - [ ] 10.2 Add `PlannerForm`, `PresetPicker`, `DescriptionField` and `UsersControl`
+  - [x] 10.2 Add `PlannerForm`, `PresetPicker`, `DescriptionField` and `UsersControl`
     - Files: `components/planner/*.tsx`, tests.
     - Acceptance (component tests):
       - Generate is enabled only for 15–4,000 trimmed characters, with a live count (`descriptionStatus`);
@@ -238,14 +238,14 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - while loading, inputs are disabled, the button reads "Generating..." with `aria-busy`, and "Generating your plan" is announced once;
       - when `gemini_configured` is false, Generate is disabled with the explanation that presets still work.
     - _Requirements: 3.1–3.6, 6.15, 9.4_
-  - [ ] 10.3 Add `PlannerPage` layout, the `?preset=` deep link and the empty frame
+  - [x] 10.3 Add `PlannerPage` layout, the `?preset=` deep link and the empty frame
     - Files: `pages/PlannerPage.tsx`, `components/results/TitleBlock.tsx` (empty-frame form only, extended in 11.1), tests.
     - Acceptance:
       - `?preset=<name>` that is in the preset list requests that preset once; an unknown or hostile value is ignored;
       - with no result, the empty Title_Block shows dashes, the sentence "Pick an offline sample or describe your app, then Generate.", and no digit other than inside field names;
       - at 1024 px and above the input panel is 360 px and sticky, below it stacks, and at 768–1023 px it collapses to a one-line summary with "Edit" once a result exists (class and DOM assertions).
     - _Requirements: 3.8, 3.9, 8.2, 8.5_
-  - [ ] 10.4 Checkpoint: run F and P
+  - [x] 10.4 Checkpoint: run F and P
     - _Requirements: 1.3_
 
 - [ ] 11. Results workspace: title block and sheets S-01, S-04, S-05, S-06

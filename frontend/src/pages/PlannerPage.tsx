@@ -1,8 +1,174 @@
-/** Placeholder for the planner workspace. The input panel and results are built in tasks 8 to 10. */
+/**
+ * Planner workspace (DESIGN-SYSTEM.md 6.1, Requirement 3 and 8):
+ * - from 1024 px: the input panel (360 px, sticky) beside the results
+ *   (at most 880 px), inside the 1440 px content width; below that it stacks;
+ * - from 768 to 1023 px, once a result exists, the panel collapses to a
+ *   one-line summary with "Edit";
+ * - `?preset=<name>` requests that preset once, only when the name is in the
+ *   list from GET /api/presets; any other value is ignored.
+ * Results sheets arrive in task 11; this page shows the title block, the
+ * empty state and errors.
+ */
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
+
+import { PlannerForm } from "../components/planner/PlannerForm";
+import { useAnnounce } from "../components/layout/LiveRegion";
+import { EMPTY_SENTENCE, GENERATING_TEXT, TitleBlock } from "../components/results/TitleBlock";
+import { Button } from "../components/ui/Button";
+import { EmptyState } from "../components/ui/EmptyState";
+import { ErrorNote } from "../components/ui/ErrorNote";
+import { useHealthState } from "../hooks/useHealth";
+import { usePlanner } from "../hooks/usePlanner";
+import { usePresets } from "../hooks/usePresets";
+import { errorView, type RecoveryAction } from "../lib/errors";
+import { formatUsers } from "../lib/format";
+
+export const CLEAR_PREVIOUS_LABEL = "Clear previous result";
+export const EDIT_LABEL = "Edit";
+
+export function readyText(projectName: string): string {
+  return `Plan ready: ${projectName}`;
+}
+
 export function PlannerPage() {
+  const health = useHealthState();
+  const presets = usePresets();
+  const { state, submit, retry, setUsers, clearResult } = usePlanner();
+  const announce = useAnnounce();
+  const [description, setDescription] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [params] = useSearchParams();
+  const deepLinkDone = useRef(false);
+  const descriptionRef = useRef<HTMLDivElement>(null);
+  const presetsRef = useRef<HTMLElement>(null);
+  const loading = state.status === "loading";
+
+  // ?preset=<name>: only a name the server listed, and only once per visit to the page.
+  const wanted = params.get("preset");
+  useEffect(() => {
+    if (deepLinkDone.current || wanted === null || presets.status !== "ready") return;
+    deepLinkDone.current = true;
+    if (presets.presets.presets.some((p) => p.name === wanted)) submit({ preset: wanted });
+  }, [wanted, presets, submit]);
+
+  // One announcement per state change (Requirement 3.5, 9.10). Errors use role="alert" instead.
+  const { status, result, resultId } = state;
+  useEffect(() => {
+    if (status === "loading") announce(GENERATING_TEXT);
+  }, [status, announce]);
+  const projectName = result?.audit.project_name ?? null;
+  useEffect(() => {
+    // resultId changes once per new AuditResponse, so this announces each result once.
+    if (resultId > 0 && projectName !== null) announce(readyText(projectName));
+  }, [resultId, projectName, announce]);
+
+  // A new result collapses the panel again (768-1023 px only).
+  const [seenResult, setSeenResult] = useState(0);
+  if (seenResult !== resultId) {
+    setSeenResult(resultId);
+    setEditing(false);
+  }
+
+  const view = state.error ? errorView(state.error) : null;
+  const lastPreset = state.lastRequest && "preset" in state.lastRequest ? (state.lastRequest.preset ?? null) : null;
+  const currentPreset = result && result.source === "sample" ? lastPreset : null;
+
+  function focusIn(element: HTMLElement | null, selector: string) {
+    element?.querySelector<HTMLElement>(selector)?.focus();
+  }
+
+  function onAction(action: RecoveryAction) {
+    if (action === "retry" || action === "wait_and_retry") retry();
+    if (action === "load_sample") {
+      setEditing(true);
+      focusIn(presetsRef.current, "button:not(:disabled)");
+    }
+    if (action === "edit_description" || action === "fix_fields") {
+      setEditing(true);
+      focusIn(descriptionRef.current, "textarea");
+    }
+  }
+
+  // The stale case must also offer an offline sample (Requirement 7.8).
+  const noteView =
+    view && state.stale && !view.actions.includes("load_sample")
+      ? { ...view, actions: [...view.actions, "load_sample" as const] }
+      : view;
+  const collapsed = result !== null && !editing;
+
   return (
-    <div className="mx-auto max-w-content px-4 py-16 sm:px-6">
+    <div className="mx-auto max-w-content px-4 py-6 sm:px-6 lg:py-8">
       <h1 className="text-xl font-semibold">Planner</h1>
+      <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[22.5rem_minmax(0,55rem)] lg:items-start lg:gap-8">
+        <div className="lg:sticky lg:top-4" data-input-panel="">
+          {collapsed && result && (
+            <div
+              className="hidden items-center justify-between gap-4 rounded-panel border border-rule bg-surface-2 px-4 py-3 md:flex lg:hidden"
+              data-summary-row=""
+            >
+              <p className="min-w-0 truncate text-sm">
+                {result.audit.project_name}, <span className="font-mono tabular-nums">{formatUsers(result.costs.summary.users)}</span> users
+              </p>
+              <Button variant="secondary" onClick={() => setEditing(true)}>
+                {EDIT_LABEL}
+              </Button>
+            </div>
+          )}
+          <div
+            className={collapsed ? "md:max-lg:hidden" : undefined}
+            data-form-panel=""
+          >
+            <div className="rounded-panel border border-rule bg-surface-2 p-4 sm:p-6">
+              <PlannerForm
+                presets={presets}
+                health={health}
+                description={description}
+                onDescriptionChange={setDescription}
+                users={state.users}
+                onUsersChange={setUsers}
+                onGenerate={(text) => submit({ description: text })}
+                onPickPreset={(name) => submit({ preset: name })}
+                loading={loading}
+                waiting={state.waiting}
+                currentPreset={currentPreset}
+                fieldErrors={view?.fieldErrors ?? {}}
+                descriptionError={view && view.kind === "input" ? view.message : undefined}
+                descriptionRef={descriptionRef}
+                presetsRef={presetsRef}
+              />
+            </div>
+          </div>
+        </div>
+        <section aria-label="Results" aria-busy={loading || undefined} className="flex min-w-0 flex-col gap-4">
+          {noteView && !noteView.silent && (
+            <div className="flex flex-col gap-2">
+              <ErrorNote
+                view={noteView}
+                onAction={onAction}
+                afterUserAction
+                focusOnMount={!state.stale}
+                waiting={state.waiting}
+              />
+              {state.stale && (
+                <div>
+                  <Button variant="secondary" onClick={clearResult}>
+                    {CLEAR_PREVIOUS_LABEL}
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+          {result ? (
+            <TitleBlock variant="result" result={result} stale={state.stale} loading={loading} />
+          ) : (
+            <>
+              <TitleBlock variant="empty" loading={loading} />
+              {!loading && !view && <EmptyState message={EMPTY_SENTENCE} />}
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

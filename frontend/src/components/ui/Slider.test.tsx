@@ -70,6 +70,38 @@ describe("Slider", () => {
     expect(numberField()).toHaveAccessibleDescription(USERS_INPUT_ERROR);
   });
 
+  it("shows the error when the field is left with an invalid value, without committing", async () => {
+    const onCommit = vi.fn();
+    render(<Harness onCommit={onCommit} />);
+    await userEvent.clear(numberField());
+    await userEvent.type(numberField(), "150");
+    expect(numberField()).not.toHaveAttribute("aria-invalid");
+    await userEvent.tab();
+    expect(numberField()).toHaveAttribute("aria-invalid", "true");
+    expect(onCommit).not.toHaveBeenCalled();
+  });
+
+  it("reports whether the typed value is usable", async () => {
+    const onValidityChange = vi.fn();
+    function WithValidity() {
+      const [value, setValue] = useState(5_000);
+      return (
+        <Slider label="Monthly users" value={value} onChange={setValue} onCommit={vi.fn()} onValidityChange={onValidityChange} />
+      );
+    }
+    render(<WithValidity />);
+    expect(onValidityChange).toHaveBeenLastCalledWith(true);
+    await userEvent.clear(numberField());
+    expect(onValidityChange).toHaveBeenLastCalledWith(false);
+    await userEvent.type(numberField(), "2500");
+    expect(onValidityChange).toHaveBeenLastCalledWith(true);
+    await userEvent.type(numberField(), "1");
+    expect(onValidityChange).toHaveBeenLastCalledWith(false);
+    slider().focus();
+    await userEvent.keyboard("{Home}");
+    expect(onValidityChange).toHaveBeenLastCalledWith(true);
+  });
+
   it("meets the target and focus rules", () => {
     render(<Harness />);
     for (const control of [slider(), numberField()]) {

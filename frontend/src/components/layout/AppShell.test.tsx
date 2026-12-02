@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Fragment, StrictMode, type ComponentType, type ReactNode } from "react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -18,15 +19,17 @@ function Page() {
   );
 }
 
-function renderShell() {
+function renderShell(Wrapper: ComponentType<{ children: ReactNode }> = Fragment) {
   return render(
-    <MemoryRouter initialEntries={["/"]}>
-      <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<Page />} />
-        </Route>
-      </Routes>
-    </MemoryRouter>,
+    <Wrapper>
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<Page />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </Wrapper>,
   );
 }
 
@@ -64,6 +67,22 @@ describe("AppShell", () => {
     expect(screen.getByRole("contentinfo")).toHaveTextContent("Price list last verified 2026-11-29");
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(callOf(fetchMock)[0]).toBe("/api/health");
+  });
+
+  // The duplicate request is the development-only StrictMode check
+  // (mount, unmount, mount). Production sends one request.
+  it("under StrictMode shows the second reply in header and footer", async () => {
+    const fetchMock = mockFetch(
+      { status: 200, body: healthFixture("health") },
+      { status: 200, body: healthFixture("health-configured") },
+    );
+    renderShell(StrictMode);
+    await screen.findByText("Server ready");
+    expect(screen.queryByText("Gemini not set up")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(callOf(fetchMock, 0)[1].signal?.aborted).toBe(true);
+    expect(callOf(fetchMock, 1)[1].signal?.aborted).toBe(false);
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("Price list last verified 2026-11-29");
   });
 
   it("shows Server unreachable when the request fails", async () => {
