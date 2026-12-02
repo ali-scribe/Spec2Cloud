@@ -1,6 +1,6 @@
 // Test helper: captured API fixtures and the Python golden outputs (read-only).
-import { isAuditResponse, isCostResult } from "../api/guards";
-import type { AuditResponse, CostResult } from "../api/types";
+import { isAuditResponse, isCostResult, isHealthResponse } from "../api/guards";
+import type { AuditResponse, CostResult, HealthResponse } from "../api/types";
 
 interface Fixture {
   response: { status: number; body: unknown };
@@ -28,6 +28,13 @@ export function auditFixture(name: string): AuditResponse {
 export function costFixture(name: string): CostResult {
   const value = body(name);
   if (!isCostResult(value)) throw new Error(`${name} is not a CostResult`);
+  return value;
+}
+
+/** A fresh copy of a captured HealthResponse (`health` or `health-configured`). */
+export function healthFixture(name: string): HealthResponse {
+  const value = body(name);
+  if (!isHealthResponse(value)) throw new Error(`${name} is not a HealthResponse`);
   return value;
 }
 

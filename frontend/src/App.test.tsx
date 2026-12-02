@@ -1,8 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "./App";
+import { mockFetch } from "./test/fetchMock";
+import { healthFixture } from "./test/fixtures";
+import { resetThemeState } from "./test/matchMedia";
 
 function renderAt(path: string) {
   return render(
@@ -11,6 +14,12 @@ function renderAt(path: string) {
     </MemoryRouter>,
   );
 }
+
+beforeEach(() => {
+  resetThemeState();
+  mockFetch({ status: 200, body: healthFixture("health") });
+});
+afterEach(resetThemeState);
 
 describe("App routes", () => {
   it("renders the landing page at /", () => {
@@ -35,5 +44,24 @@ describe("App routes", () => {
     // The product name contains a "2"; any other digit would be a number on the page.
     const text = (screen.getByRole("main").textContent ?? "").replaceAll("Spec2Cloud", "");
     expect(text).not.toMatch(/\d/);
+  });
+
+  it.each(["/", "/plan", "/does-not-exist"])("%s has one h1, inside main, within the shell", async (path) => {
+    renderAt(path);
+    const headings = screen.getAllByRole("heading", { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(screen.getByRole("main")).toContainElement(headings[0] ?? null);
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(screen.getByRole("contentinfo")).toBeInTheDocument();
+    await screen.findByText("Gemini not set up");
+  });
+
+  it("writes nothing to storage or cookies on load", async () => {
+    renderAt("/plan");
+    await screen.findByText("Gemini not set up");
+    expect(window.localStorage).toHaveLength(0);
+    expect(window.sessionStorage).toHaveLength(0);
+    expect(document.cookie).toBe("");
   });
 });

@@ -193,15 +193,15 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 8.4 Checkpoint: run F and P
     - _Requirements: 1.3_
 
-- [ ] 9. App shell, theme and API status
-  - [ ] 9.1 Add `useTheme` and `ThemeToggle`
+- [x] 9. App shell, theme and API status
+  - [x] 9.1 Add `useTheme` and `ThemeToggle`
     - Files: `frontend/src/hooks/useTheme.ts`, `components/layout/ThemeToggle.tsx`, tests.
     - Acceptance:
       - first load follows mocked `prefers-color-scheme` (light and dark);
       - the toggle sets `data-theme` and writes only the theme choice to storage (a storage spy sees one key, nothing else);
       - no audit, description or key is ever written (Requirement 10.7).
     - _Requirements: 9.5, 10.7, 13.12_
-  - [ ] 9.2 Add `useHealth`, `AppShell`, `Header`, `Footer` and the skip link
+  - [x] 9.2 Add `useHealth`, `AppShell`, `Header`, `Footer` and the skip link
     - Files: `hooks/useHealth.ts`, `components/layout/AppShell.tsx`, `Header.tsx`, `Footer.tsx`, `src/App.tsx`, tests.
     - Acceptance (fetch mock using the captured health shape):
       - landmarks `header`, `nav`, `main`, `footer` exist and the skip link moves focus to `main`;
@@ -209,14 +209,14 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - the footer shows "Estimates only, not a quote", the price-list date when `pricing_last_verified` is present, and "Free tier is not guaranteed";
       - each page has one `h1`.
     - _Requirements: 2.13, 9.1, 9.11, 3.6_
-  - [ ] 9.3 Add the Playwright configuration and the shell end-to-end test
+  - [x] 9.3 Add the Playwright configuration and the shell end-to-end test
     - Files: `frontend/playwright.config.ts` (Chromium, Vite web server started and stopped by Playwright, projects for 360 px and 1280 px), `frontend/tests/e2e/shell.spec.ts`, `frontend/tests/e2e/support/routes.ts` (route helper that serves captured fixtures from `tests/e2e/fixtures/`). A health fixture is captured read-only from the real backend the same way as task 5.3 if none exists.
     - Acceptance:
       - `npm run test:e2e` passes in Chromium with no real API or Gemini call;
       - skip link, theme toggle and header status work at both widths;
       - no page-level horizontal scroll at 360 px.
     - _Requirements: 8.1, 11.3_
-  - [ ] 9.4 Checkpoint: run F (including `npm run test:e2e`) and P
+  - [x] 9.4 Checkpoint: run F (including `npm run test:e2e`) and P
     - _Requirements: 1.3, 11.5_
 
 - [ ] 10. Planner input and hooks
