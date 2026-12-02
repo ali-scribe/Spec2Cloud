@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Third-party agent skills: keep upstream bytes exactly (no line-ending conversion)
+.kiro/skills/** -text

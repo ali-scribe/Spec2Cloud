@@ -41,7 +41,7 @@ inclusion: always
 
 ## Mermaid
 - Render with `st.mermaid_chart()` only. Gemini output is limited to simple `graph TD`, max 15 nodes, labels stripped of quotes and brackets. Invalid diagram means show the safe fallback diagram.
-- In React, render only `diagram.mermaid` from `/api/audits` with `securityLevel: "strict"`, lazy-loaded, with `diagram.text` as the accessible alternative.
+- In React, render only `diagram.mermaid` from `/api/audits` with `securityLevel: "strict"`, lazy-loaded, with `diagram.text` as the accessible alternative, or with the strict-grammar SVG explorer parsing the same string; never as HTML.
 
 ## Exchange rate
 - `https://open.er-api.com/v6/latest/USD`, `@st.cache_data(ttl=3600)`, use `rates.PKR` only if the result is "success" and positive. Else 278.0, labelled "fallback, not live".

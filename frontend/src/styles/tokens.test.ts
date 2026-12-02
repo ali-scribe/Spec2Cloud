@@ -1,7 +1,16 @@
 /**
  * Design tokens: the values in index.css must equal the approved table in
- * .kiro/steering/frontend-design.md, and the pairs the design uses must meet
- * WCAG 2.2 AA. Same relative-luminance formula as tests/test_app.py.
+ * docs/design/DESIGN-SYSTEM.md section 10 (mirrored in
+ * .kiro/steering/frontend-design.md), and the pairs the design uses must meet
+ * WCAG 2.2 AA in both themes. Same relative-luminance formula as
+ * tests/test_app.py.
+ *
+ * Coverage carried over from the earlier token set (56 cases), re-valued to
+ * the new names: text, link -> ink, warn, warn-text -> warn, danger on every
+ * ground; on-primary/primary -> on-ink/ink; focus ring (link) -> focus;
+ * primary as a control boundary -> ink; border-strong -> control; and
+ * "border-strong is stronger than border" -> "control is stronger than rule".
+ * No threshold is lowered and the ground set is only extended.
  */
 import { describe, expect, it } from "vitest";
 
@@ -12,38 +21,70 @@ type Tokens = Record<string, string>;
 
 const APPROVED: Record<Theme, Tokens> = {
   dark: {
-    page: "#0f131c",
-    surface: "#181c24",
-    "surface-2": "#262a33",
-    border: "#3c4947",
-    "border-strong": "#667c78",
-    text: "#dfe2ee",
-    primary: "#0f766e",
-    "on-primary": "#ffffff",
-    link: "#4fdbc8",
-    warn: "#ffb95f",
-    danger: "#ffb4ab",
-    "warn-text": "#f5c451",
+    page: "#121513",
+    surface: "#191d1a",
+    "surface-2": "#222723",
+    hover: "#202521",
+    selected: "#1e2a3c",
+    rule: "#39403a",
+    control: "#76807a",
+    text: "#e3e7e1",
+    "text-2": "#aab3a8",
+    ink: "#8db4ff",
+    "ink-hover": "#a9c6ff",
+    "on-ink": "#121513",
+    danger: "#ff9f94",
+    warn: "#f0b74a",
+    free: "#7fc98a",
+    disabled: "#7f8780",
+    "category-compute": "#9fb8e6",
+    "category-database": "#c9a8ff",
+    "category-storage": "#e8b65e",
+    "category-networking": "#6fd3c6",
+    "category-security": "#ff9dbb",
+    "category-other": "#aab3a8",
   },
   light: {
-    page: "#f6f8fa",
+    page: "#f4f5f2",
     surface: "#ffffff",
-    "surface-2": "#eef2f5",
-    border: "#c3ccd5",
-    "border-strong": "#75899e",
-    text: "#1b2330",
-    primary: "#0f766e",
-    "on-primary": "#ffffff",
-    link: "#0f766e",
-    warn: "#a14b00",
-    danger: "#b42318",
-    "warn-text": "#6b4700",
+    "surface-2": "#e9ebe6",
+    hover: "#eef0ec",
+    selected: "#e3ebf6",
+    rule: "#c9cdc4",
+    control: "#6b7268",
+    text: "#1a1e1a",
+    "text-2": "#4a5148",
+    ink: "#1f4e8c",
+    "ink-hover": "#183f73",
+    "on-ink": "#ffffff",
+    danger: "#b3261e",
+    warn: "#7a4f00",
+    free: "#2b6436",
+    disabled: "#7d847b",
+    "category-compute": "#2f5d9e",
+    "category-database": "#6b3fa0",
+    "category-storage": "#7a5200",
+    "category-networking": "#17665f",
+    "category-security": "#9b2c4f",
+    "category-other": "#555c54",
   },
 };
 
-const BACKGROUNDS = ["page", "surface", "surface-2"] as const;
-// Colours used for text (normal size), on every background.
-const TEXT_COLOURS = ["text", "link", "warn", "warn-text", "danger"] as const;
+/** Tokens defined as references to other tokens (same in both themes). */
+const ALIASES: Record<string, string> = {
+  focus: "ink",
+  "chart-known": "ink",
+  "chart-free": "free",
+  "chart-unknown": "warn",
+  "chart-baseline": "text",
+};
+
+const GROUNDS = ["page", "surface", "surface-2", "hover", "selected"] as const;
+const SHEET_GROUNDS = ["page", "surface", "surface-2"] as const;
+// Colours used for normal-size text, on every ground.
+const TEXT_COLOURS = ["text", "text-2", "ink", "danger", "warn", "free"] as const;
+const CATEGORIES = ["compute", "database", "storage", "networking", "security", "other"] as const;
+const CHART_MARKERS = Object.keys(ALIASES).filter((name) => name.startsWith("chart-"));
 
 /** Body of the first rule whose selector is exactly `selector`. */
 function ruleBody(source: string, selector: string): string {
@@ -63,8 +104,9 @@ function tokensIn(body: string): Tokens {
   return tokens;
 }
 
+const rootBody = ruleBody(css, ":root");
 const parsed = {
-  dark: tokensIn(ruleBody(css, ":root")),
+  dark: tokensIn(rootBody),
   lightMedia: tokensIn(ruleBody(css, ':root:not([data-theme="dark"])')),
   lightAttribute: tokensIn(ruleBody(css, ':root[data-theme="light"]')),
 };
@@ -85,7 +127,7 @@ function contrast(a: string, b: string): number {
 }
 
 function token(theme: Theme, name: string): string {
-  const value = APPROVED[theme][name];
+  const value = APPROVED[theme][ALIASES[name] ?? name];
   if (!value) throw new Error(`unknown token ${theme}.${name}`);
   return value;
 }
@@ -98,8 +140,8 @@ describe("contrast formula", () => {
   });
 });
 
-describe("design tokens in index.css", () => {
-  it("dark (default) values equal the approved table", () => {
+describe("colour tokens in index.css", () => {
+  it("dark values (the :root default) equal the approved table", () => {
     expect(parsed.dark).toEqual(APPROVED.dark);
   });
 
@@ -108,58 +150,153 @@ describe("design tokens in index.css", () => {
     expect(parsed.lightAttribute).toEqual(APPROVED.light);
   });
 
-  it("every token is exposed to Tailwind through @theme", () => {
-    for (const name of Object.keys(APPROVED.dark)) {
+  it("the OS light preference does not override an explicit dark choice", () => {
+    expect(css).toContain("@media (prefers-color-scheme: light)");
+    expect(css).toContain(':root:not([data-theme="dark"]) {');
+    expect(css).toContain(':root[data-theme="light"] {');
+    expect(rootBody).toContain("color-scheme: dark;");
+  });
+
+  it.each(Object.entries(ALIASES))("--s2c-%s points at --s2c-%s", (name, target) => {
+    expect(rootBody).toContain(`--s2c-${name}: var(--s2c-${target});`);
+  });
+
+  it("every colour token is exposed to Tailwind through @theme", () => {
+    for (const name of [...Object.keys(APPROVED.dark), ...Object.keys(ALIASES)]) {
       expect(css).toContain(`--color-${name}: var(--s2c-${name});`);
     }
   });
 
-  it("clears Tailwind's default colours and shadows", () => {
+  it("clears Tailwind's default colours, shadows and radii", () => {
     expect(css).toContain("--color-*: initial;");
     expect(css).toContain("--shadow-*: initial;");
+    expect(css).toContain("--inset-shadow-*: initial;");
+    expect(css).toContain("--drop-shadow-*: initial;");
+    expect(css).toContain("--radius-*: initial;");
+  });
+});
+
+describe("surface, type and layout tokens", () => {
+  it("radii are 2 px for controls, 4 px for panels and full only for markers", () => {
+    expect(rootBody).toMatch(/--s2c-radius-control:\s*2px;/);
+    expect(rootBody).toMatch(/--s2c-radius-panel:\s*4px;/);
+    expect(rootBody).toMatch(/--s2c-radius-marker:\s*9999px;/);
+    for (const name of ["control", "panel", "marker"]) {
+      expect(css).toContain(`--radius-${name}: var(--s2c-radius-${name});`);
+    }
   });
 
-  it("keeps transitions short and honours reduced motion", () => {
-    expect(css).toContain("--default-transition-duration: 150ms;");
+  it("shadow-float is the only shadow, with a value per theme", () => {
+    expect(css).toContain("--shadow-float: var(--s2c-shadow-float);");
+    expect(css.match(/--shadow-[a-z]+:/g)).toEqual(["--shadow-float:"]);
+    expect(rootBody).toContain("--s2c-shadow-float: 0 8px 24px rgb(0 0 0 / 0.5);");
+    for (const selector of [':root:not([data-theme="dark"])', ':root[data-theme="light"]']) {
+      expect(ruleBody(css, selector)).toContain("--s2c-shadow-float: 0 8px 24px rgb(26 30 26 / 0.16);");
+    }
+  });
+
+  it("contains no gradient, backdrop filter or web-font download", () => {
+    expect(css).not.toMatch(/gradient\(/i);
+    expect(css).not.toMatch(/backdrop-filter/i);
+    expect(css).not.toMatch(/@font-face/i);
+    expect(css).not.toMatch(/@import\s+url\(/i);
+    expect(css).not.toMatch(/fonts\.googleapis/i);
+  });
+
+  it("uses system font stacks only", () => {
+    expect(css).toContain(
+      '--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;',
+    );
+    expect(css).toContain(
+      '--font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;',
+    );
+  });
+
+  it.each([
+    ["xs", "0.75rem", "1rem"],
+    ["sm", "0.875rem", "1.25rem"],
+    ["base", "1rem", "1.5rem"],
+    ["lg", "1.1875rem", "1.75rem"],
+    ["xl", "1.4375rem", "1.875rem"],
+    ["2xl", "1.75rem", "2.125rem"],
+    ["figure", "2.5rem", "2.75rem"],
+    ["display", "clamp(2.5rem, 5vw, 3.5rem)", "1.1"],
+  ])("type step text-%s is %s with line height %s", (step, size, lineHeight) => {
+    expect(css).toContain(`--text-${step}: ${size};`);
+    expect(css).toContain(`--text-${step}--line-height: ${lineHeight};`);
+  });
+
+  it("has a 4 px spacing base, the content widths and the 1440 px breakpoint", () => {
+    expect(css).toContain("--spacing: 0.25rem;");
+    expect(css).toContain("--container-content: 90rem;");
+    expect(css).toContain("--container-results: 55rem;");
+    expect(css).toContain("--container-panel: 22.5rem;");
+    expect(css).toContain("--container-prose: 68ch;");
+    expect(css).toContain("--breakpoint-2xl: 90rem;");
+  });
+
+  it("draws a 2 px focus ring with a 2 px offset in the focus colour", () => {
+    expect(css).toMatch(/:focus-visible \{\s*outline: 2px solid var\(--s2c-focus\);\s*outline-offset: 2px;/);
+  });
+
+  it("honours reduced motion", () => {
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });
 
 describe.each<Theme>(["dark", "light"])("WCAG 2.2 AA contrast, %s theme", (theme) => {
-  it.each(TEXT_COLOURS.flatMap((fg) => BACKGROUNDS.map((bg) => [fg, bg] as const)))(
+  it.each(TEXT_COLOURS.flatMap((fg) => GROUNDS.map((bg) => [fg, bg] as const)))(
     "%s text on %s is at least 4.5:1",
     (fg, bg) => {
       expect(contrast(token(theme, fg), token(theme, bg))).toBeGreaterThanOrEqual(4.5);
     },
   );
 
-  it("button text (on-primary) on primary is at least 4.5:1", () => {
-    expect(contrast(token(theme, "on-primary"), token(theme, "primary"))).toBeGreaterThanOrEqual(4.5);
+  it.each(["ink", "ink-hover"] as const)("button text (on-ink) on %s is at least 4.5:1", (bg) => {
+    expect(contrast(token(theme, "on-ink"), token(theme, bg))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(BACKGROUNDS)("the focus ring (link) on %s is at least 3:1", (bg) => {
-    expect(contrast(token(theme, "link"), token(theme, bg))).toBeGreaterThanOrEqual(3);
+  it.each(GROUNDS)("the focus ring on %s is at least 3:1", (bg) => {
+    expect(contrast(token(theme, "focus"), token(theme, bg))).toBeGreaterThanOrEqual(3);
   });
 
-  // Same rule as tests/test_app.py: control boundaries (slider, inputs) use the
-  // primary colour and need 3:1 against the page and card backgrounds.
-  it.each(["page", "surface"] as const)("control boundaries (primary) on %s are at least 3:1", (bg) => {
-    expect(contrast(token(theme, "primary"), token(theme, bg))).toBeGreaterThanOrEqual(3);
+  // Primary buttons draw their boundary in ink.
+  it.each(["page", "surface"] as const)("control boundaries (ink) on %s are at least 3:1", (bg) => {
+    expect(contrast(token(theme, "ink"), token(theme, bg))).toBeGreaterThanOrEqual(3);
   });
 
-  // Interactive control boundaries (inputs, slider track, toggles) use
-  // border-strong, which must reach 3:1 on every background, including
-  // surface-2 where primary does not (dark primary on surface-2 is 2.63:1).
-  it.each(BACKGROUNDS)("control boundaries (border-strong) on %s are at least 3:1", (bg) => {
-    expect(contrast(token(theme, "border-strong"), token(theme, bg))).toBeGreaterThanOrEqual(3);
+  // Inputs, slider track and toggles use control, on every ground they sit on.
+  it.each(GROUNDS)("control boundaries (control) on %s are at least 3:1", (bg) => {
+    expect(contrast(token(theme, "control"), token(theme, bg))).toBeGreaterThanOrEqual(3);
   });
 
-  it("border-strong is stronger than the decorative border on every background", () => {
-    for (const bg of BACKGROUNDS) {
-      expect(contrast(token(theme, "border-strong"), token(theme, bg))).toBeGreaterThan(
-        contrast(token(theme, "border"), token(theme, bg)),
+  it("control is stronger than the decorative rule on every ground", () => {
+    for (const bg of GROUNDS) {
+      expect(contrast(token(theme, "control"), token(theme, bg))).toBeGreaterThan(
+        contrast(token(theme, "rule"), token(theme, bg)),
       );
     }
+  });
+
+  it.each(CHART_MARKERS.flatMap((fg) => SHEET_GROUNDS.map((bg) => [fg, bg] as const)))(
+    "chart marker %s on %s is at least 3:1",
+    (fg, bg) => {
+      expect(contrast(token(theme, fg), token(theme, bg))).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  it.each(CATEGORIES.flatMap((cat) => GROUNDS.map((bg) => [cat, bg] as const)))(
+    "category %s marker on %s is at least 3:1",
+    (cat, bg) => {
+      expect(contrast(token(theme, `category-${cat}`), token(theme, bg))).toBeGreaterThanOrEqual(3);
+    },
+  );
+
+  // The selected surface alone is not a visible boundary, which is why it is
+  // always paired with a 2 px ink rule or outline (Requirement 13.9).
+  it("selected is below 3:1 against surface, so it needs an ink rule", () => {
+    expect(contrast(token(theme, "selected"), token(theme, "surface"))).toBeLessThan(3);
+    expect(contrast(token(theme, "ink"), token(theme, "selected"))).toBeGreaterThanOrEqual(3);
   });
 
   // Large text (24 px, or 18.66 px bold) needs 3:1. Every text pair above

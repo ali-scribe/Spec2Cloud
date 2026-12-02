@@ -12,4 +12,4 @@ inclusion: always
 - `.env` stays out of git; only `.env.example` with dummy values is committed.
 - The API reads `GEMINI_API_KEY` only on the server and never accepts a key, a model ID, a price, a rate or a total from a client.
 - CORS stays closed unless `S2C_CORS_ORIGINS` lists exact origins; never use `*`.
-- The web app never stores or sends API keys. API text is rendered as text, and diagrams are rendered only from the backend-provided `diagram.mermaid` using Mermaid strict mode.
+- The web app never stores or sends API keys. API text is rendered as text, and diagrams are rendered only from the backend-provided `diagram.mermaid` using Mermaid strict mode or the strict-grammar Explorer, both from `diagram.mermaid` only.

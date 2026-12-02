@@ -24,7 +24,6 @@ htmlcov/
 *.egg-info/
 
 # Third-party agent skills (large, reinstallable)
-.kiro/skills/
 .impeccable/
 
 # Frontend (Phase 3): dependencies, build output and Playwright output

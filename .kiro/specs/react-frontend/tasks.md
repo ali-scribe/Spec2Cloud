@@ -8,7 +8,7 @@ Commands run from the repo root unless they say `frontend/`. Long-running server
 
 **Python_Baseline (Phase 2, commit `fa5f85d`):** 1,790 passed, 10 failed, 0 skipped. The 10 failures are the known `tests/test_app.py` ones. All 94 golden tests pass, and the 25 golden fixture hashes are unchanged.
 
-**Frontend check (F):** run in `frontend/`. `npm run typecheck`, `npm run lint`, `npm run test` and `npm run build` all succeed with 0 errors. From task 10 on, `npm run test:e2e` also succeeds.
+**Frontend check (F):** run in `frontend/`. `npm run typecheck`, `npm run lint`, `npm run test` and `npm run build` all succeed with 0 errors. From task 9.4 on, `npm run test:e2e` also succeeds.
 
 **Python check (P):**
 - The full suite equals the Python_Baseline by test name.
@@ -17,6 +17,10 @@ Commands run from the repo root unless they say `frontend/`. Long-running server
 - `git status --short` shows only the intended files.
 
 If a check fails, stop, report, and fix the frontend. Never change the backend, the core, tests or fixtures to make it pass.
+
+**Checkpoint shorthand "run F and P":** run these separately and report each result.
+- F: in `frontend/`, `npm run typecheck`, `npm run lint`, `npm run test` and `npm run build`, each as its own command, all with 0 errors (plus `npm run test:e2e` from task 9.4 on).
+- P: from the repo root, the Python baseline. 1,800 collected test IDs (equal to the task 1 list), 1,790 passed, the same 10 known `tests/test_app.py` failures, 0 skipped, 94 golden tests passing, 25 golden hashes unchanged, and the protected files unchanged (`git diff --stat fa5f85d` over them is empty).
 
 ## Tasks
 
@@ -129,135 +133,380 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 6.2 Checkpoint: run F and P
     - _Requirements: 1.3_
 
-- [ ] 7. Layout, theme and landing page
-  - [ ] 7.1 Add the AppShell (header, nav, API status, theme toggle, footer with pricing source and disclaimers), the LiveRegion and the UI primitives
+- [ ] 7. Steering alignment, design tokens and motion tokens
+  - Replaces the earlier Tasks 7 to 13 (2026-12-01). Tasks 1 to 6 are unchanged. Steering edits need the exact wording approved first (Requirement 12.1); design.md "Steering and rule updates required" is the source.
+  - [ ] 7.1 Present the exact steering wording, then apply only the approved wording
+    - Files: `.kiro/steering/frontend-design.md` (palette table, radius and grid line, 150 ms cap, "no decorative motion", landing "No numbers", Diagram line), `.kiro/steering/tech-stack.md` (React Mermaid line), `.kiro/steering/security.md` (diagram line). `.kiro/steering/design.md` (Streamlit) is not touched.
     - Acceptance:
-      - the theme follows `prefers-color-scheme`, the toggle persists only the theme, and nothing else is written to storage (tested);
-      - the skip link and landmarks are present.
-    - _Requirements: 9.1, 9.3, 9.5, 10.7_
-  - [ ] 7.2 Add the LandingPage (hero with value proposition, Start planning, value props, preset showcase from `/api/presets`, how it works)
-    - Acceptance (component tests):
-      - the presets render with the sample label;
-      - a presets failure shows the non-blocking notice;
-      - no number appears that is not in a fixture;
-      - "Start planning" goes to `/plan`, and a preset card goes to `/plan?preset=…`.
-    - _Requirements: 2.1–2.4_
-  - [ ] 7.3 Checkpoint: run F and P
-    - _Requirements: 1.3_
-
-- [ ] 8. Planner input
-  - [ ] 8.1 Add the PlannerForm (PresetPicker, DescriptionField, UsersControl, Generate) and the `useHealth`, `usePresets` and `usePlanner` hooks
-    - Acceptance (component tests):
-      - Generate is enabled only for 15–4,000 trimmed characters;
-      - a preset sends `{preset, users}` and a description sends `{description, users}`;
-      - users is a whole number from 100 to 100,000 in steps of 100, with a typed-input alternative;
-      - inputs are disabled while loading, and loading is announced;
-      - Generate is disabled with an explanation when `gemini_configured` is false;
-      - an invalid `?preset` value is ignored.
-    - _Requirements: 3.1–3.7, 9.4_
-  - [ ] 8.2 Checkpoint: run F and P
-    - _Requirements: 1.3_
-
-- [ ] 9. Results dashboard
-  - [ ] 9.1 Add the ResultsView, ResultHeader, CostSummary, CostTable, FreeTierPath, RiskList, HiddenCostTraps and ComponentList
-    - Acceptance (component tests using the real fixtures for all three presets and the Gemini-shaped fixtures):
-      - attribution and notices;
-      - the hero figure and the label rules;
-      - the four key figures;
-      - the partial-estimate notice for Lahore Food Rescue;
-      - every line status in words;
-      - null costs shown as "unknown", never 0;
-      - the free-tier steps and their disclaimer;
-      - three risks with words and a "Fix:" line;
-      - hidden traps built only from API fields;
-      - hostile strings in notes, dropped keys and risks rendered literally.
-    - _Requirements: 4.1–4.12, 10.2, 10.3_
-  - [ ] 9.2 Add the ArchitecturePanel and DiagramView with a lazy Mermaid import
-    - Mermaid does not render in jsdom, so component tests mock the dynamic import. A real render is verified in the task 10.2 end-to-end tests (Chromium).
+      - `git diff --stat` lists only those three steering files;
+      - `git diff --check` is clean;
+      - every other line of the three files is byte-identical;
+      - the diagram wording allows only Mermaid strict or the strict-grammar Explorer, both from `diagram.mermaid`, never HTML.
+    - _Requirements: 12.1, 13.10_
+  - [x] 7.2 Replace the colour, type, spacing, radius, elevation and focus tokens, and rewrite `tokens.test.ts`
+    - Files: `frontend/src/styles/index.css` (`--s2c-*` light and dark values from DESIGN-SYSTEM.md section 10, `@theme inline` mapping, Tailwind default palette and shadows still cleared, `shadow-float` only), the class names used by `src/App.tsx` and the three placeholder pages, `frontend/src/styles/tokens.test.ts`.
+    - First record the current number of test cases in `tokens.test.ts` and the pairs it checks.
     - Acceptance:
-      - Mermaid is not in the landing-page chunk (checked in the build output);
-      - the config is strict with HTML labels off;
-      - the text alternative is always present and linked as the description;
-      - "Diagram simplified for safety." is shown when `valid` is false;
-      - a render failure (mocked) shows the text and a notice.
-    - _Requirements: 5.1–5.6, 9.1_
-  - [ ] 9.3 Add the error, empty and stale states (ErrorPanel, EmptyState, the stale banner, and the "Clear previous result" and "Load an offline sample" actions)
-    - Acceptance (component tests):
-      - each error kind in Requirement 7 shows the right message and actions;
-      - `rate_limited` counts down from `Retry-After` and then re-enables the action;
-      - stale handling keeps the previous result;
-      - the empty state shows no numbers.
-    - _Requirements: 7.1–7.9_
-  - [ ] 9.4 Checkpoint: run F and P
-    - _Requirements: 1.3_
-
-- [ ] 10. Repricing
-  - [ ] 10.1 Add `useDebouncedValue` and `useReprice`, and wire the UsersControl on the results page
-    - Acceptance (tests with fake timers and a fetch mock):
-      - one `/api/costs` call 400 ms after the last change;
-      - superseded requests are aborted, and the latest wins;
-      - only `{usage, users}` is sent, with `usage` byte-identical to `audit.usage`;
-      - `/api/audits` is never called;
-      - the previous figures stay visible and are marked updating;
-      - on failure, the last good figures are marked as not matching;
-      - the baseline delta is fetched at most once per result and never for a 5,000-user result (D3);
-      - an increase is not styled as positive.
-    - _Requirements: 6.1–6.7_
-  - [ ] 10.2 Add the Playwright configuration and the end-to-end tests with mocked `/api/**` routes
-    - The tests cover:
-      - landing → planner;
-      - preset result;
-      - repricing (one request per settled value);
-      - a Gemini success with fallback notice;
-      - missing key;
-      - 429 countdown;
-      - quota with offline recovery;
-      - `client_network`;
-      - a 360 px layout with no page-level horizontal scroll;
-      - the diagram renders as SVG with real Mermaid in Chromium, and a forced render failure shows the text fallback.
-    - Acceptance: `npm run test:e2e` passes in Chromium. The Vite web server is started and stopped by Playwright, and no real API or Gemini call is made.
-    - _Requirements: 8.1–8.3, 11.3_
-  - [ ] 10.3 Checkpoint: run F (including end-to-end) and P
-    - _Requirements: 1.3_
-
-- [ ] 11. Accessibility
-  - [ ] 11.1 Add axe checks (`@axe-core/playwright`) for landing, planner (empty and error) and results, plus keyboard-only end-to-end paths (preset flow and repricing by keyboard)
-    - Acceptance: no serious or critical violations, every interactive element is reachable and operable by keyboard, focus moves to the error heading on error, and reduced motion disables transitions.
-    - _Requirements: 9.1–9.6_
-  - [ ] 11.2 Checkpoint: run F and P
-    - _Requirements: 1.3_
-
-- [ ] 12. Security sweep
-  - [ ] 12.1 Add tests:
-    - a lint test that `dangerouslySetInnerHTML` appears only in `DiagramView`;
-    - a build scan of `dist/` for the names `GEMINI_API_KEY` and `S2C_` and the Google key pattern `AIza[0-9A-Za-z_-]{35}` (it never reads `.env`);
-    - a check that the only `VITE_` variable used is `VITE_API_BASE_URL`;
-    - a check that no request contains fields beyond the documented ones (end-to-end request assertions);
-    - a check that no storage is written except the theme.
-    - Acceptance: all security tests pass.
-    - _Requirements: 10.1–10.7_
-  - [ ] 12.2 Checkpoint: run F and P
-    - _Requirements: 1.3_
-
-- [ ] 13. Integration smoke test and CSP verification (background processes only)
-  - [ ] 13.1 Start Uvicorn and `vite preview` (serving the production build with the `/api` proxy) in the background
-    - Open landing, then a preset result, then reprice (no Gemini call). Run the optional `@live` Playwright smoke test. Serve the build with the candidate CSP header and record any violations. Stop both processes.
+      - the table-driven test checks every Design_System section 10.1 text and background pair at 4.5:1 or more, and every control boundary, chart marker and focus ring pair at 3:1 or more, in light and dark;
+      - the six category tokens are checked on their grounds, and `selected` is asserted to be below 3:1 against `surface` (so it must be paired with a 2 px ink rule);
+      - no existing pair is removed and no threshold is lowered, and the number of test cases is not lower than the recorded count;
+      - a check that `--s2c-radius-control` is 2 px, `--s2c-radius-panel` is 4 px, and that the CSS contains no gradient, `backdrop-filter` or web-font `@font-face`;
+      - `npm run build` succeeds and the existing App smoke test passes.
+    - _Requirements: 13.1–13.9, 13.11_
+  - [x] 7.3 Add motion tokens, `src/lib/motion.ts` and the reduced-motion base rule
+    - Files: `frontend/src/styles/index.css` (`--s2c-dur-instant`, `-fast` 120 ms, `-base` 180 ms, `-slow` 260 ms, `-travel` and `-draw` at 400 ms, easing tokens, `--s2c-stagger` 40 ms, and a `@media (prefers-reduced-motion: reduce)` block that sets every duration to 0 ms and stops animations), `frontend/src/lib/motion.ts` (typed constants and `prefersReducedMotion()`), `frontend/src/lib/motion.test.ts`.
     - Acceptance:
-      - the real backend responses render;
-      - the minimal working CSP is documented, including whether Mermaid needs `style-src 'unsafe-inline'` (and that no `unsafe-eval` is needed);
-      - both processes are stopped and the ports are free.
+      - table-driven test: micro tokens are 100–180 ms, functional 180–300 ms, expressive tokens 300–500 ms;
+      - `prefersReducedMotion()` returns the mocked `matchMedia` value for both states;
+      - the CSS contains the reduced-motion block, and no `transition-all` and no transition or animation on `width`, `height`, `top` or `left`.
+    - _Requirements: 14.1–14.4, 14.7_
+  - [x] 7.4 Checkpoint: run F and P
+    - _Requirements: 1.2, 1.3_
+
+- [x] 8. Icon set and base UI primitives
+  - [x] 8.1 Add the inline SVG `Icon` set and the marker components
+    - Files: `frontend/src/components/ui/Icon.tsx`, `CategoryMarker.tsx`, `SeverityMarker.tsx`, `EvidenceMarker.tsx`, each with a `*.test.tsx`.
+    - Acceptance (Testing Library):
+      - icons use `currentColor`, are `aria-hidden` unless labelled, and no icon library is imported;
+      - category shapes: square, cylinder, stacked bars, diamond, shield, circle, and each is followed by its word (Requirement 17.12);
+      - severity: filled triangle for HIGH, filled circle for MEDIUM, open triangle for LOW, each followed by its word (Requirement 15.12);
+      - evidence: solid square, ring, dashed ring, dashed ring with slash, with the words of Requirement 15.7, for the four `LineStatus` values (table-driven).
+    - _Requirements: 13.11, 15.7, 15.12, 17.12, 9.2_
+  - [x] 8.2 Add the form and navigation primitives
+    - Files: `components/ui/Button.tsx`, `TextButton.tsx`, `Field.tsx` (input and textarea with label, hint, error, character count), `Slider.tsx` (with the number input as a pair), `Select.tsx` (styled native select), `SegmentedControl.tsx`, `Tabs.tsx`, with tests.
+    - Acceptance:
+      - Field: error text is linked with `aria-describedby`, the count updates;
+      - Slider: arrow keys step 100, Page Up and Page Down step 5,000, `aria-valuetext` reads "20,000 users", tick labels at 100, 5,000, 50,000 and 100,000, release fires a commit callback, and the typed field fires commit on Enter;
+      - SegmentedControl and Tabs: arrow-key roving focus, `aria-selected` or `aria-checked`, Home and End;
+      - every interactive target is at least 24 × 24 px (class assertion) and focus uses the focus token.
+    - _Requirements: 6.15, 6.16, 9.1, 9.4, 9.7, 9.9_
+  - [x] 8.3 Add the disclosure, overlay and feedback primitives
+    - Files: `components/ui/Disclosure.tsx`, `Badge.tsx` (outlined tag), `Tooltip.tsx`, `Popover.tsx`, `Drawer.tsx`, `Dialog.tsx`, `Skeleton.tsx`, `EmptyState.tsx`, `ErrorNote.tsx`, `components/layout/LiveRegion.tsx`, with tests.
+    - Acceptance:
+      - Disclosure toggles with Enter and Space and sets `aria-expanded`;
+      - Tooltip opens on focus and hover, closes with Esc, and its text is also in the reading order (Requirement 9.8);
+      - Popover and Drawer close with Esc, return focus to the opener and trap no keyboard;
+      - Skeleton keeps its given size; EmptyState shows no digits;
+      - ErrorNote uses `role="alert"` only when told it follows a user action, with a 2 px danger rule and a heading that can take focus;
+      - LiveRegion is a single polite region that announces a message once.
+    - _Requirements: 7.9, 9.3, 9.7, 9.8, 9.10, 14.9_
+  - [x] 8.4 Checkpoint: run F and P
+    - _Requirements: 1.3_
+
+- [ ] 9. App shell, theme and API status
+  - [ ] 9.1 Add `useTheme` and `ThemeToggle`
+    - Files: `frontend/src/hooks/useTheme.ts`, `components/layout/ThemeToggle.tsx`, tests.
+    - Acceptance:
+      - first load follows mocked `prefers-color-scheme` (light and dark);
+      - the toggle sets `data-theme` and writes only the theme choice to storage (a storage spy sees one key, nothing else);
+      - no audit, description or key is ever written (Requirement 10.7).
+    - _Requirements: 9.5, 10.7, 13.12_
+  - [ ] 9.2 Add `useHealth`, `AppShell`, `Header`, `Footer` and the skip link
+    - Files: `hooks/useHealth.ts`, `components/layout/AppShell.tsx`, `Header.tsx`, `Footer.tsx`, `src/App.tsx`, tests.
+    - Acceptance (fetch mock using the captured health shape):
+      - landmarks `header`, `nav`, `main`, `footer` exist and the skip link moves focus to `main`;
+      - the header shows API status words for ok, Gemini not configured, and unreachable, one `GET /api/health` per app load with an abort on unmount;
+      - the footer shows "Estimates only, not a quote", the price-list date when `pricing_last_verified` is present, and "Free tier is not guaranteed";
+      - each page has one `h1`.
+    - _Requirements: 2.13, 9.1, 9.11, 3.6_
+  - [ ] 9.3 Add the Playwright configuration and the shell end-to-end test
+    - Files: `frontend/playwright.config.ts` (Chromium, Vite web server started and stopped by Playwright, projects for 360 px and 1280 px), `frontend/tests/e2e/shell.spec.ts`, `frontend/tests/e2e/support/routes.ts` (route helper that serves captured fixtures from `tests/e2e/fixtures/`). A health fixture is captured read-only from the real backend the same way as task 5.3 if none exists.
+    - Acceptance:
+      - `npm run test:e2e` passes in Chromium with no real API or Gemini call;
+      - skip link, theme toggle and header status work at both widths;
+      - no page-level horizontal scroll at 360 px.
+    - _Requirements: 8.1, 11.3_
+  - [ ] 9.4 Checkpoint: run F (including `npm run test:e2e`) and P
+    - _Requirements: 1.3, 11.5_
+
+- [ ] 10. Planner input and hooks
+  - [ ] 10.1 Add `usePresets` and `usePlanner`
+    - Files: `hooks/usePresets.ts`, `hooks/usePlanner.ts`, tests.
+    - Acceptance (fetch mock, fake timers):
+      - reducer states `idle → loading → success | error`;
+      - a failure with a previous result sets `stale` and keeps the result;
+      - a new `AuditResponse` resets the Revision to 1 and signals a Selection clear;
+      - `aborted` is never exposed as an error;
+      - request bodies are exactly `{preset, users}` or `{description, users}`.
+    - _Requirements: 3.2, 3.4, 3.7, 7.8, 15.3, 18.9_
+  - [ ] 10.2 Add `PlannerForm`, `PresetPicker`, `DescriptionField` and `UsersControl`
+    - Files: `components/planner/*.tsx`, tests.
+    - Acceptance (component tests):
+      - Generate is enabled only for 15–4,000 trimmed characters, with a live count (`descriptionStatus`);
+      - users accepts whole numbers 100–100,000 from `isValidUsers`, an invalid value shows an inline error and sends no request;
+      - a preset card sends `{preset, users}` and never calls Gemini;
+      - while loading, inputs are disabled, the button reads "Generating..." with `aria-busy`, and "Generating your plan" is announced once;
+      - when `gemini_configured` is false, Generate is disabled with the explanation that presets still work.
+    - _Requirements: 3.1–3.6, 6.15, 9.4_
+  - [ ] 10.3 Add `PlannerPage` layout, the `?preset=` deep link and the empty frame
+    - Files: `pages/PlannerPage.tsx`, `components/results/TitleBlock.tsx` (empty-frame form only, extended in 11.1), tests.
+    - Acceptance:
+      - `?preset=<name>` that is in the preset list requests that preset once; an unknown or hostile value is ignored;
+      - with no result, the empty Title_Block shows dashes, the sentence "Pick an offline sample or describe your app, then Generate.", and no digit other than inside field names;
+      - at 1024 px and above the input panel is 360 px and sticky, below it stacks, and at 768–1023 px it collapses to a one-line summary with "Edit" once a result exists (class and DOM assertions).
+    - _Requirements: 3.8, 3.9, 8.2, 8.5_
+  - [ ] 10.4 Checkpoint: run F and P
+    - _Requirements: 1.3_
+
+- [ ] 11. Results workspace: title block and sheets S-01, S-04, S-05, S-06
+  - [ ] 11.1 Add the full `TitleBlock` with revision wording and signature
+    - Files: `components/results/TitleBlock.tsx`, `lib/revision.ts` (wording only, no money), tests.
+    - Acceptance (table-driven over the three preset fixtures at 5,000 and 20,000 users):
+      - 5,000 shows "At 5,000 users (baseline)"; other values show "At 20,000 users · Revision N" with the real numbers;
+      - Revision starts at 1 and a new Audit_Result resets it;
+      - signature line is "Gemini proposed the architecture. Python priced it." for `source: "gemini"` and "Illustrative sample, not Gemini output. Python priced it." for `source: "sample"`;
+      - attribution comes from `attribution()` and a blank `model_used` never renders blank;
+      - the price-list date and rate label are shown, and `rate.live` false shows the fallback-rate warning;
+      - the words "verified cost", "verified total" and "exact bill" appear nowhere.
+    - _Requirements: 4.1, 15.1–15.3, 15.6, 15.8, 15.9_
+  - [ ] 11.2 Add `ResultsWorkspace` and `SheetSummary` (S-01) with `InfoPopover`
+    - Files: `components/results/ResultsWorkspace.tsx`, `SheetSummary.tsx`, `InfoPopover.tsx`, tests.
+    - Acceptance (real fixtures, all three presets, Gemini-shaped fixtures):
+      - notices render as warnings;
+      - the PKR figure, USD secondary text and rate label come from `formatPkr`, `formatUsd`, `formatRate`, character-for-character (table-driven, at least 100 field combinations from fixtures and null cases);
+      - every `summaryLabel` branch shows its exact Streamlit text, and the partial-estimate notice names `coverage.unknown_services` (Lahore Food Rescue);
+      - the key-figure row has four figures, not equal-weight cards, and each `(i)` popover names the API field and the assumption, closes on Esc and returns focus;
+      - a null cost never renders `$0.00` or `Rs. 0` as a value;
+      - each sheet has one `h2` with its `S-0N` identifier, in the order of 4.13.
+    - _Requirements: 4.1–4.6, 4.13, 15.4, 15.7, 15.10, 15.11_
+  - [ ] 11.3 Add `SheetFreePath` (S-04), `SheetRisks` (S-05) and `SheetHiddenCosts` (S-06)
+    - Files: `components/results/SheetFreePath.tsx`, `SheetRisks.tsx`, `SheetHiddenCosts.tsx`, tests.
+    - Acceptance:
+      - S-04 shows Alternative, Eligibility, Region and Limits rows per step and ends with "Free allowances are not guaranteed zero-cost hosting. Usage beyond them is billed.";
+      - S-05 shows exactly three risks with marker and word, title, explanation and a monospace "Fix:" line, API order by default and `sortRisksBySeverity` after "Sort by severity";
+      - S-06 groups unknown lines, dropped keys, notes, assumptions and the fallback-rate warning in Disclosures with counts, built only from API fields;
+      - hostile strings (`<img onerror>`, `javascript:`, Markdown) in notes, dropped keys, assumptions and risks render literally and create no element or link.
+    - _Requirements: 4.9–4.11, 4.14, 10.2, 10.3, 15.12–15.14_
+  - [ ] 11.4 Add error, stale and empty states in the planner
+    - Files: `components/results/ErrorState.tsx`, `PlannerPage.tsx`, tests.
+    - Acceptance (one table-driven case per kind in `errorView`):
+      - `input`, `missing_key`, `invalid_key`, `quota`, `model_unavailable`, `network`, `bad_output`, `api_error`, `rate_limited`, `payload_too_large` show the backend message; `client_network`, `backend_unavailable`, `invalid_response` and `unexpected` show the fixed client text;
+      - `validation_error` marks the field named by `loc`;
+      - `rate_limited` shows `Retry-After` and re-enables the action only after it elapses (fake timers);
+      - `missing_key`, `invalid_key`, `quota`, `model_unavailable` offer "Load an offline sample";
+      - with no previous result the ErrorNote sits where S-01 would be; with one, the previous result stays, the Title_Block shows "Previous result: the latest request failed", and "Clear previous result" and "Load an offline sample" are offered;
+      - focus moves to the error heading, and no stack trace or raw response text is ever shown.
+    - _Requirements: 7.1–7.11_
+  - [ ] 11.5 Add the `SheetIndexRail`
+    - Files: `components/layout/SheetIndexRail.tsx`, tests.
+    - Acceptance: at 1440 px and above it lists S-01 to S-06 with a status word each and marks the current sheet with `aria-current` (IntersectionObserver mocked); below 1440 px it is not rendered; `scroll-padding-top` is at least the sticky header height.
+    - _Requirements: 8.4, 9.12_
+  - [ ] 11.6 Checkpoint: run F and P
+    - _Requirements: 1.3_
+
+- [ ] 12. Cost intelligence: composition bar, line items, repricing, baseline
+  - [ ] 12.1 Add the pure composition model and `CompositionBar`
+    - Files: `lib/composition.ts` (drawing ratios from API `net_cost_usd`, grouping, no printed derived numbers), `components/results/CompositionBar.tsx`, tests.
+    - Acceptance:
+      - table-driven property-style test with a hand-written deterministic generator (at least 100 cases, no new library): widths are monotone in `net_cost_usd`, null lines are always the fixed dashed outline and never a length;
+      - three views "Composition", "By line" and "Free vs paid" via SegmentedControl, with the group counts of 16.4;
+      - no `%`, no share and no computed subtotal is printed (text scan);
+      - all-free case shows only rings plus the 4.4 sentence; it is not a donut or pie;
+      - tooltip shows service, item, API amount and status words on hover and focus; Enter or Space selects the line;
+      - "Show as table" control and an `aria-describedby` summary sentence are present.
+    - _Requirements: 15.5, 16.1–16.9, 9.13, 10.4_
+  - [ ] 12.2 Add `SheetLineItems` (S-02)
+    - Files: `components/results/SheetLineItems.tsx`, tests.
+    - Acceptance:
+      - native table with the five columns, right-aligned figures, the status words of 4.7, and "unknown" for null costs;
+      - filter "All", "Paid", "Within free allowance", "Not priced" with counts; sort by After free tier and by service name with `aria-sort`;
+      - row expand shows monthly quantity, allowance, paid quantity, item label and the `audit.usage` assumptions whose `pricing_key` matches;
+      - the price-not-verified explanation and the dropped keys sit below the table;
+      - below 768 px rows become stacked cards that show all five values;
+      - S-06 unknown-line entries link to their S-02 row anchors.
+    - _Requirements: 4.7, 4.8, 8.6, 15.14, 16.10–16.15_
+  - [ ] 12.3 Add `useReprice` and wire the results users control
+    - Files: `hooks/useDebouncedValue.ts`, `hooks/useReprice.ts`, `components/planner/UsersControl.tsx` (results wiring), tests.
+    - Acceptance (fake timers, fetch mock):
+      - states `idle`, `pending`, `recalculating`, `updated`, `failed`;
+      - one `POST /api/costs` 400 ms after the last change, immediately on slider release or Enter, superseded requests aborted, latest wins;
+      - body is exactly `{usage: audit.usage, users}` and `/api/audits` is never called;
+      - pending shows "Showing N users. Will recalculate for M." with dimmed figures; recalculating shows "Recalculating for M users..." and `aria-busy` on S-01 and S-02;
+      - on response the figures replace, Revision increases by 1, and "Updated for M users" is announced once;
+      - on failure the old figures return to full opacity with "Still showing N users. The recalculation failed: <message>." and "Try again";
+      - returning to 5,000 reuses `audit.costs` with no request;
+      - no monetary figure changes without a completed response, and an invalid value sends nothing.
+    - _Requirements: 6.1–6.5, 6.7–6.16, 15.2_
+  - [ ] 12.4 Add `useBaseline` and `BulletGraph`
+    - Files: `hooks/useBaseline.ts`, `components/results/BulletGraph.tsx`, tests.
+    - Acceptance:
+      - table-driven over `compareToBaseline()` results: `compared` shows the bar, the 2 px baseline tick, both API values, the delta text and the percentage only when `percentText` exists, with `partialNote` when partial;
+      - `at_baseline` shows "This is the 5,000-user baseline" and no graph;
+      - `missing_baseline` shows "Fetching the 5,000-user baseline..." while one extra `POST /api/costs` at 5,000 runs, at most once per result and never for a 5,000-user result;
+      - `rate_mismatch` shows the exact "exchange rate changed" sentence;
+      - an increase is neutral ink with a plus sign, never green, and a decrease has a minus sign.
+    - _Requirements: 6.6, 19.1–19.7_
+  - [ ] 12.5 Add `MoneyFigure` with the crossfade
+    - Files: `components/results/MoneyFigure.tsx`, tests.
+    - Acceptance:
+      - on a new API value the DOM holds only the old and the new string during a 180 ms crossfade, never an intermediate value (observed with fake timers and a mutation observer);
+      - reduced motion (mocked) swaps instantly;
+      - a screen reader gets the new value once through the live region.
+    - _Requirements: 6.14, 14.8_
+  - [ ] 12.6 Checkpoint: run F and P
+    - _Requirements: 1.3_
+
+- [ ] 13. Architecture explorer
+  - [ ] 13.1 Add `parseSafeDiagram` with fail-closed tests
+    - Files: `lib/diagramGrammar.ts`, `lib/diagramGrammar.test.ts`, and the exported `FALLBACK_DIAGRAM` string copied from a captured fixture (not hand-typed).
+    - Acceptance (table-driven, deterministic generator, at least 100 generated valid diagrams):
+      - every `diagram.mermaid` in the captured fixtures and the safe fallback diagram parse, and the parsed node and edge sets equal those encoded (round trip);
+      - these fail closed with `{ok: false}` and never a partial graph: missing header, extra statements, a label with characters outside `[A-Za-z0-9 ./&+:,_()-]`, 16 nodes, 31 edges, malformed arrows, duplicate or reserved ids (the reserved list is read from `spec2cloud/mermaid.py` first, read-only), and injection-like input (`<script>`, `javascript:`, `click A callback`, `%%{init}`, `A["x"]:::cls`, `A["x"]-->B["y"]` on one line).
+    - _Requirements: 17.1, 17.3, 11.6_
+  - [ ] 13.2 Add `layoutDiagram`
+    - Files: `lib/diagramGrammar.ts`, tests.
+    - Acceptance: table-driven (at least 100 cases including cycles and isolated nodes): two runs give identical layer, order, x and y; every node appears exactly once; layers follow the longest path from a source; a cycle terminates by first appearance.
+    - _Requirements: 17.2_
+  - [ ] 13.3 Add `DiagramView` (Mermaid, tier A) and `ConnectionList`
+    - Files: `components/results/DiagramView.tsx` (the only file allowed to hold the Mermaid SVG insertion, matching the existing ESLint exception and so no config change), `components/architecture/ConnectionList.tsx`, tests. Before wiring `themeVariables`, read the installed `mermaid@12.4.0` typings and use only keys that exist.
+    - Acceptance (dynamic import mocked):
+      - `initialize` is called with `securityLevel: "strict"`, `startOnLoad: false`, `htmlLabels: false` and nothing else for security;
+      - Mermaid is imported only when a diagram is first shown;
+      - the input is `diagram.mermaid`, never `audit.mermaid_diagram`;
+      - `diagram.valid` false shows "Diagram simplified for safety."; a render error shows "The diagram could not be drawn here. Its connections are listed below." and the list stays visible;
+      - `ConnectionList` numbers `diagram.text`, is open by default on first visit and is the `aria-describedby` target;
+      - a lint test confirms `dangerouslySetInnerHTML` appears only in `DiagramView.tsx`.
+    - _Requirements: 5.1–5.9, 10.2, 10.8_
+  - [ ] 13.4 Add `DiagramExplorer` (tier B1) rendering and selection
+    - Files: `components/architecture/DiagramExplorer.tsx`, tests.
+    - Acceptance:
+      - nodes are `<g role="button" tabIndex>` with escaped React text labels and `aria-label` of the label plus incoming and outgoing counts; edges are paths;
+      - arrow keys move focus in layout order; click, Enter or Space selects, highlights the node and neighbours and dims others to 40%; Esc or activating empty frame clears;
+      - the detail shows "Receives from" and "Sends to" with edge labels and the sentence "Diagram labels come from the proposal; see Components for services and costs.";
+      - the detail never shows a service, category or cost for a node;
+      - hover and focus show a tooltip with the label and connection count.
+    - _Requirements: 17.2, 17.4, 17.7, 17.8, 17.10, 17.13, 9.7_
+  - [ ] 13.5 Add zoom, fallback and the `SheetArchitecture` (S-03) shell
+    - Files: `components/architecture/ZoomControls.tsx`, `components/results/SheetArchitecture.tsx`, tests.
+    - Acceptance:
+      - "+", "−" and "Fit" buttons and keys `+`, `-`, `0` work, and nothing needs drag or pinch;
+      - a parse failure, or more than 15 nodes or 30 edges, renders tier A plus `ConnectionList` and the notice, never a partial graph;
+      - a skeleton frame of the final aspect ratio shows while loading;
+      - at 1024 px and above the frame and component list sit side by side with the connection list in a Disclosure; below 768 px the component list comes first.
+    - _Requirements: 17.3, 17.14–17.16, 8.6, 5.8_
+  - [ ] 13.6 Add `ComponentList`, `ComponentDetailPanel` and the exact-match cost join
+    - Files: `lib/componentCosts.ts`, `components/results/ComponentList.tsx`, `ComponentDetailPanel.tsx`, tests.
+    - Acceptance:
+      - table-driven (at least 100 pairs): a line is attributed to a component only when `line.service_name === component.cloud_service`; case differences, trimmed or padded strings and substrings never match;
+      - a component with no matching line shows "No priced lines for this service";
+      - each component shows its category word with its marker shape, name, cloud service and purpose;
+      - below 768 px the detail opens in a Drawer;
+      - "Show cost in Line items" is rendered as a callback prop, wired in 14.2.
+    - _Requirements: 4.12, 8.7, 17.5, 17.6, 17.12_
+  - [ ] 13.7 Checkpoint: run F and P
+    - _Requirements: 1.3_
+
+- [ ] 14. Shared selection
+  - [ ] 14.1 Add the selection hash codec and `useSelection`
+    - Files: `lib/selection.ts`, `hooks/useSelection.ts`, tests.
+    - Acceptance (table-driven, at least 100 cases):
+      - encode then parse against the same result returns the same Selection for lines, services, components and nodes, with percent-encoded keys;
+      - a hash that does not match `#select=<kind>:<key>`, or names an absent item, or is hostile (`#select=line:<script>`), gives `null` and never throws;
+      - updates use `history.replaceState` (a spy confirms `pushState` is never called), and Esc clears the Selection and removes the hash;
+      - a new Audit_Result clears it, and a change is announced once ("Selected Cloud Run, 3 lines") with no scrolling.
+    - _Requirements: 18.1, 18.4–18.7, 18.9_
+  - [ ] 14.2 Wire the Selection into the bar, table, component list and explorer
+    - Files: `ResultsWorkspace.tsx`, `CompositionBar.tsx`, `SheetLineItems.tsx`, `ComponentList.tsx`, `ComponentDetailPanel.tsx`, `DiagramExplorer.tsx`, tests.
+    - Acceptance (matrix test from design.md):
+      - a line outlines its segment and highlights its row;
+      - a service or component outlines its segments, highlights its rows and opens the component whose `cloud_service` equals it exactly;
+      - a node highlights only in the explorer and leaves the cost views unchanged;
+      - "Show cost in Line items" and "Show in table" scroll to S-02 and filter or highlight, and nothing else scrolls;
+      - sorting the table reorders rows without a layout animation library.
+    - _Requirements: 16.8, 17.5, 17.8, 17.11, 18.2, 18.3, 18.8, 16.15_
+  - [ ] 14.3 Checkpoint: run F and P
+    - _Requirements: 1.3_
+
+- [ ] 15. Landing page
+  - [ ] 15.1 Add `HeroIllustration`
+    - Files: `components/landing/HeroIllustration.tsx`, tests.
+    - Acceptance: an inline SVG with `aria-hidden="true"`, a title-block corner "Illustration, not your app", no digit and no service name; the one-shot line drawing staggers by at most 120 ms and ends in the finished drawing, and with reduced motion (mocked) it starts finished.
+    - _Requirements: 2.14, 14.2, 14.3, 14.7_
+  - [ ] 15.2 Add `useSamplePreview`
+    - Files: `hooks/useSamplePreview.ts`, tests.
+    - Acceptance (IntersectionObserver and fetch mocked):
+      - no request at mount; the first intersection or focus loads `GET /api/presets` if needed and `POST /api/audits {"preset": name}`;
+      - results are cached per preset in memory for the visit, and nothing is written to storage;
+      - status `idle`, `loading`, `ready`, `error`.
+    - _Requirements: 2.6, 10.7_
+  - [ ] 15.3 Add `SamplePreview`
+    - Files: `components/landing/SamplePreview.tsx`, tests.
+    - Acceptance:
+      - three preset tabs and three view tabs (Architecture, Cost, Risks), reusing `TitleBlock`, `CompositionBar` and `SheetRisks` in their "preview" variant and `ComponentList` plus `ConnectionList` for Architecture;
+      - the Title_Block shows "Illustrative sample, not Gemini output" and every value comes from the fixture;
+      - "Open this sample in the planner" links to `/plan?preset=<name>`;
+      - a skeleton at the final size shows while loading;
+      - on API failure it shows the hero, "The live sample needs the Spec2Cloud server. Start it, or open the planner." and "Start planning", with no currency text;
+      - the test mocks the `mermaid` module and asserts it is never imported.
+    - _Requirements: 2.6–2.12, 5.6_
+  - [ ] 15.4 Assemble `LandingPage`
+    - Files: `pages/LandingPage.tsx`, `components/landing/HowItIsMade.tsx`, `HonestLimits.tsx`, tests.
+    - Acceptance:
+      - sections in order: hero, Sample_Preview, "how it is made" (Describe, Propose, Price), "what you get and the honest limits";
+      - the value proposition text of 2.1 and "Start planning" to `/plan`;
+      - a presets failure shows the non-blocking notice and still renders static content;
+      - a scan of landing text outside the Sample_Preview finds no price, quota, rate or statistic;
+      - navigation to the planner uses the View Transitions API only when present, and a plain navigation otherwise;
+      - below 768 px the order is headline, sentence, actions, Sample_Preview, with the hero illustration after the actions.
+    - _Requirements: 2.1–2.5, 2.13, 8.9, 14.2_
+  - [ ] 15.5 Checkpoint: run F and P
+    - _Requirements: 1.3_
+
+- [ ] 16. Motion pass
+  - [ ] 16.1 Implement the remaining named motions
+    - Files: `components/results/TitleBlock.tsx` (rule drawn once on a new Audit_Result), `components/ui/Skeleton.tsx` and the results reveal (opacity from 0.6, 40 ms stagger, at most 6 rows), bar `scaleX` from a fixed origin in `CompositionBar.tsx` and `BulletGraph.tsx`, the indeterminate progress indicator, the Explorer one-shot edge marker (CSS or Web Animations API), Disclosure, Drawer and Popover transitions, all using the 7.3 tokens.
+    - Acceptance: each motion uses only `opacity`, `transform` or colour, uses a token duration, and ends in a settled state with no looping animation (only the indeterminate progress indicator loops, and only while a request runs).
+    - _Requirements: 14.2–14.6, 14.9–14.11_
+  - [ ] 16.2 Add the motion tests
+    - Files: `src/lib/motion.audit.test.ts`, per-component tests.
+    - Acceptance:
+      - a source scan finds no `transition-all` and no animation of `width`, `height`, `top` or `left` in `src/**/*.{css,tsx}`;
+      - table-driven: each expressive duration used is 300–500 ms, staggers are at most 120 ms, transforms at most 8 px;
+      - one reduced-motion test per motion (`matchMedia` mocked): hero drawing, edge marker, Title_Block rule, view transition, money crossfade, bar scale, skeleton fade and stagger, indeterminate progress, Disclosure, Drawer, Popover and Tooltip, each becomes an instant change or static text with all functions still working;
+      - content is readable from the first frame (no opacity below 0.6 on content).
+    - _Requirements: 11.8, 14.1–14.11_
+  - [ ] 16.3 Checkpoint: run F and P
+    - _Requirements: 1.3_
+
+- [ ] 17. End-to-end, accessibility, security, bundle and final checks
+  - [ ] 17.1 Add the keyboard-only demo flow
+    - Files: `tests/e2e/demo.spec.ts`, using captured fixtures only.
+    - Acceptance: with the keyboard alone, in light and dark, at 360 px and 1280 px: landing, sample preview, planner, preset, Generate, read S-01 to S-06, move the users control (one `POST /api/costs` per settled value), select a line, Esc to clear. Every request goes to `/api/*` with exactly the documented fields, no request is made to any other origin, and the page has no horizontal scroll.
+    - _Requirements: 11.3, 11.7, 8.1, 8.8_
+  - [ ] 17.2 Add the error, explorer and landing end-to-end tests
+    - Files: `tests/e2e/errors.spec.ts`, `explorer.spec.ts`, `landing.spec.ts`. The oversized-diagram fixture is derived by a script from a captured fixture, never typed by hand.
+    - Acceptance:
+      - Gemini success with fallback notice, missing key (Generate disabled), 429 with countdown, quota with offline recovery, `client_network`;
+      - the sample preview with the API available and unavailable (no currency text when unavailable);
+      - the landing page makes no request for the Mermaid chunk;
+      - the Explorer keyboard walkthrough (node to node, select, Esc) and its fallback to Mermaid when the diagram exceeds the grammar;
+      - real Mermaid renders SVG in Chromium;
+      - the Selection round-trips through the URL hash and the Back button.
+    - _Requirements: 2.11, 5.5, 5.6, 7.1–7.8, 11.3, 11.7, 17.3, 18.4_
+  - [ ] 17.3 Add the axe checks
+    - Files: `tests/e2e/a11y.spec.ts`.
+    - Acceptance: no serious or critical axe violations on landing, planner (empty and error) and results (sample), in both themes.
+    - _Requirements: 9.6, 11.3_
+  - [ ] 17.4 Add the security and bundle checks
+    - Files: `src/test/security.test.ts`, `src/test/dist.test.ts` (the dist checks run when `S2C_CHECK_DIST=1` is set and fail with a clear message if `dist/` is missing), `tests/e2e/security.spec.ts`.
+    - Acceptance:
+      - source scan: `dangerouslySetInnerHTML`, `innerHTML` and `outerHTML` assignments appear only in `DiagramView.tsx`; Mermaid is initialised only with `securityLevel: "strict"`; no `click` directive; the only `VITE_` variable is `VITE_API_BASE_URL`;
+      - `dist/` contains none of `GEMINI_API_KEY`, `S2C_` or the pattern `AIza[0-9A-Za-z_-]{35}`; `.env` is never read;
+      - the Mermaid code is only in a dynamically imported chunk and not in the chunks the landing page loads;
+      - the gzip size of the entry JavaScript is recorded and compared with the 81.9 kB baseline, and the result is reported (no new dependency is allowed to explain an increase);
+      - end-to-end: storage holds only the theme key, and every request body matches the documented fields.
+    - _Requirements: 1.6, 5.2, 5.6, 10.1–10.8_
+  - [ ] 17.5 Add the live smoke test and verify the CSP (background processes only)
+    - Files: `tests/e2e/live.spec.ts` (tagged `@live`, excluded by default; presets and costs only, no Gemini).
+    - Acceptance: start Uvicorn and `vite preview` in the background, run the `@live` test, serve the build with the candidate CSP (`default-src 'self'`, `connect-src` set to the API origin) and record violations, document whether Mermaid needs `style-src 'unsafe-inline'` and that no `unsafe-eval` is needed, then stop both processes and confirm the ports are free.
     - _Requirements: 1.4, 10.6, 11.4_
-
-- [ ] 14. Documentation and final verification
-  - [ ] 14.1 Make the two approved README changes: a "Run the web app" section (dev, build, test and deployment notes) and a minimal `frontend/` entry in the existing project-structure section. Update `PROGRESS.md`.
-    - Acceptance: the README diff contains only those two changes, and `git diff --check` is clean.
+  - [ ] 17.6 Update the README and `PROGRESS.md`
+    - Files: `README.md` (a "Run the web app" section and a minimal `frontend/` entry in the existing project-structure section, nothing else), `PROGRESS.md`.
+    - Acceptance: the README diff has only those two changes and `git diff --check` is clean.
     - _Requirements: 12.3_
-  - [ ] 14.2 Final checkpoint: run F (including end-to-end) and P
-    - Report the frontend test counts per file, the bundle sizes (main chunk and lazy Mermaid chunk), the Python results by test name, the golden hashes and `git status`.
-    - Acceptance: every check passes.
-    - _Requirements: 1.2, 1.3, 11.1–11.5_
-  - [ ] 14.3 Final report, with no commit
-    - _Requirements: 12.4_
+  - [ ] 17.7 Final checkpoint: run F (including end-to-end, with `S2C_CHECK_DIST=1` after a build) and P
+    - Report frontend test counts per file, the main and Mermaid chunk sizes, the Python results by test name, the golden hashes and `git status`. Make no commit and no push.
+    - _Requirements: 1.2, 1.3, 11.1–11.5, 12.4_
 
 ## Optional future improvements (not part of Phase 3)
 
@@ -294,23 +543,56 @@ Sequential: each task starts only after the previous checkpoint passes. Tasks 2 
     { "id": 15, "tasks": ["7.1"] },
     { "id": 16, "tasks": ["7.2"] },
     { "id": 17, "tasks": ["7.3"] },
-    { "id": 18, "tasks": ["8.1"] },
-    { "id": 19, "tasks": ["8.2"] },
-    { "id": 20, "tasks": ["9.1"] },
-    { "id": 21, "tasks": ["9.2"] },
-    { "id": 22, "tasks": ["9.3"] },
-    { "id": 23, "tasks": ["9.4"] },
-    { "id": 24, "tasks": ["10.1"] },
-    { "id": 25, "tasks": ["10.2"] },
-    { "id": 26, "tasks": ["10.3"] },
-    { "id": 27, "tasks": ["11.1"] },
-    { "id": 28, "tasks": ["11.2"] },
-    { "id": 29, "tasks": ["12.1"] },
-    { "id": 30, "tasks": ["12.2"] },
-    { "id": 31, "tasks": ["13.1"] },
-    { "id": 32, "tasks": ["14.1"] },
-    { "id": 33, "tasks": ["14.2"] },
-    { "id": 34, "tasks": ["14.3"] }
+    { "id": 18, "tasks": ["7.4"] },
+    { "id": 19, "tasks": ["8.1"] },
+    { "id": 20, "tasks": ["8.2"] },
+    { "id": 21, "tasks": ["8.3"] },
+    { "id": 22, "tasks": ["8.4"] },
+    { "id": 23, "tasks": ["9.1"] },
+    { "id": 24, "tasks": ["9.2"] },
+    { "id": 25, "tasks": ["9.3"] },
+    { "id": 26, "tasks": ["9.4"] },
+    { "id": 27, "tasks": ["10.1"] },
+    { "id": 28, "tasks": ["10.2"] },
+    { "id": 29, "tasks": ["10.3"] },
+    { "id": 30, "tasks": ["10.4"] },
+    { "id": 31, "tasks": ["11.1"] },
+    { "id": 32, "tasks": ["11.2"] },
+    { "id": 33, "tasks": ["11.3"] },
+    { "id": 34, "tasks": ["11.4"] },
+    { "id": 35, "tasks": ["11.5"] },
+    { "id": 36, "tasks": ["11.6"] },
+    { "id": 37, "tasks": ["12.1"] },
+    { "id": 38, "tasks": ["12.2"] },
+    { "id": 39, "tasks": ["12.3"] },
+    { "id": 40, "tasks": ["12.4"] },
+    { "id": 41, "tasks": ["12.5"] },
+    { "id": 42, "tasks": ["12.6"] },
+    { "id": 43, "tasks": ["13.1"] },
+    { "id": 44, "tasks": ["13.2"] },
+    { "id": 45, "tasks": ["13.3"] },
+    { "id": 46, "tasks": ["13.4"] },
+    { "id": 47, "tasks": ["13.5"] },
+    { "id": 48, "tasks": ["13.6"] },
+    { "id": 49, "tasks": ["13.7"] },
+    { "id": 50, "tasks": ["14.1"] },
+    { "id": 51, "tasks": ["14.2"] },
+    { "id": 52, "tasks": ["14.3"] },
+    { "id": 53, "tasks": ["15.1"] },
+    { "id": 54, "tasks": ["15.2"] },
+    { "id": 55, "tasks": ["15.3"] },
+    { "id": 56, "tasks": ["15.4"] },
+    { "id": 57, "tasks": ["15.5"] },
+    { "id": 58, "tasks": ["16.1"] },
+    { "id": 59, "tasks": ["16.2"] },
+    { "id": 60, "tasks": ["16.3"] },
+    { "id": 61, "tasks": ["17.1"] },
+    { "id": 62, "tasks": ["17.2"] },
+    { "id": 63, "tasks": ["17.3"] },
+    { "id": 64, "tasks": ["17.4"] },
+    { "id": 65, "tasks": ["17.5"] },
+    { "id": 66, "tasks": ["17.6"] },
+    { "id": 67, "tasks": ["17.7"] }
   ]
 }
 ```
@@ -320,3 +602,11 @@ Sequential: each task starts only after the previous checkpoint passes. Tasks 2 
 - Each implementation task touches one concern and its tests. The number of files per task is larger than three because each component comes with its own test file, and approving this task list approves that.
 - Fixture numbers always come from the real backend. No number is typed by hand into a fixture or a component.
 - The decisions D1–D10 were approved on 2026-11-30. Each later task still starts only after the user reviews the previous one.
+
+## Plan notes
+
+- **What was replaced (2026-12-01):** the earlier unstarted Tasks 7 to 13 (landing, planner, results, repricing, accessibility, security sweep, integration smoke) and the old Task 14 (documentation and final verification). The reason is alignment with `docs/design/DESIGN-SYSTEM.md` and the approved decisions R1 to R7 (motion bands, purposeful motion, labelled landing preview, the Explorer, tokens, the task split, the pending and recalculating states). Documentation, the CSP check and the final report from the old Tasks 13 and 14 now sit in Tasks 17.5 to 17.7.
+- **Unchanged:** the completed Tasks 1 to 6 are unchanged, including checkboxes, deviation notes and dates. Only the F definition line changed from "From task 10 on" to "From task 9.4 on", because the Playwright configuration now arrives in Task 9.3, and the "run F and P" shorthand paragraph was added.
+- **Reconciliation, no approval needed:** design.md names the diagram component `DiagramMermaid`, but the existing ESLint exception from Task 4.1 allows raw HTML only in `src/components/results/DiagramView.tsx`. Task 13.3 keeps that file name so the lint config does not change.
+- **Stop points:** Task 7.1 applies steering edits only after the exact wording is approved (Requirement 12.1). No new dependency is planned. If a task needs one, it stops and asks.
+- **Decisions still requiring user approval:** none. The only gate is the steering wording in Task 7.1, which Requirement 12.1 already requires.
