@@ -248,8 +248,8 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 10.4 Checkpoint: run F and P
     - _Requirements: 1.3_
 
-- [ ] 11. Results workspace: title block and sheets S-01, S-04, S-05, S-06
-  - [ ] 11.1 Add the full `TitleBlock` with revision wording and signature
+- [x] 11. Results workspace: title block and sheets S-01, S-04, S-05, S-06
+  - [x] 11.1 Add the full `TitleBlock` with revision wording and signature
     - Files: `components/results/TitleBlock.tsx`, `lib/revision.ts` (wording only, no money), tests.
     - Acceptance (table-driven over the three preset fixtures at 5,000 and 20,000 users):
       - 5,000 shows "At 5,000 users (baseline)"; other values show "At 20,000 users · Revision N" with the real numbers;
@@ -259,7 +259,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - the price-list date and rate label are shown, and `rate.live` false shows the fallback-rate warning;
       - the words "verified cost", "verified total" and "exact bill" appear nowhere.
     - _Requirements: 4.1, 15.1–15.3, 15.6, 15.8, 15.9_
-  - [ ] 11.2 Add `ResultsWorkspace` and `SheetSummary` (S-01) with `InfoPopover`
+  - [x] 11.2 Add `ResultsWorkspace` and `SheetSummary` (S-01) with `InfoPopover`
     - Files: `components/results/ResultsWorkspace.tsx`, `SheetSummary.tsx`, `InfoPopover.tsx`, tests.
     - Acceptance (real fixtures, all three presets, Gemini-shaped fixtures):
       - notices render as warnings;
@@ -269,7 +269,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - a null cost never renders `$0.00` or `Rs. 0` as a value;
       - each sheet has one `h2` with its `S-0N` identifier, in the order of 4.13.
     - _Requirements: 4.1–4.6, 4.13, 15.4, 15.7, 15.10, 15.11_
-  - [ ] 11.3 Add `SheetFreePath` (S-04), `SheetRisks` (S-05) and `SheetHiddenCosts` (S-06)
+  - [x] 11.3 Add `SheetFreePath` (S-04), `SheetRisks` (S-05) and `SheetHiddenCosts` (S-06)
     - Files: `components/results/SheetFreePath.tsx`, `SheetRisks.tsx`, `SheetHiddenCosts.tsx`, tests.
     - Acceptance:
       - S-04 shows Alternative, Eligibility, Region and Limits rows per step and ends with "Free allowances are not guaranteed zero-cost hosting. Usage beyond them is billed.";
@@ -277,7 +277,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - S-06 groups unknown lines, dropped keys, notes, assumptions and the fallback-rate warning in Disclosures with counts, built only from API fields;
       - hostile strings (`<img onerror>`, `javascript:`, Markdown) in notes, dropped keys, assumptions and risks render literally and create no element or link.
     - _Requirements: 4.9–4.11, 4.14, 10.2, 10.3, 15.12–15.14_
-  - [ ] 11.4 Add error, stale and empty states in the planner
+  - [x] 11.4 Add error, stale and empty states in the planner
     - Files: `components/results/ErrorState.tsx`, `PlannerPage.tsx`, tests.
     - Acceptance (one table-driven case per kind in `errorView`):
       - `input`, `missing_key`, `invalid_key`, `quota`, `model_unavailable`, `network`, `bad_output`, `api_error`, `rate_limited`, `payload_too_large` show the backend message; `client_network`, `backend_unavailable`, `invalid_response` and `unexpected` show the fixed client text;
@@ -287,11 +287,11 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - with no previous result the ErrorNote sits where S-01 would be; with one, the previous result stays, the Title_Block shows "Previous result: the latest request failed", and "Clear previous result" and "Load an offline sample" are offered;
       - focus moves to the error heading, and no stack trace or raw response text is ever shown.
     - _Requirements: 7.1–7.11_
-  - [ ] 11.5 Add the `SheetIndexRail`
+  - [x] 11.5 Add the `SheetIndexRail`
     - Files: `components/layout/SheetIndexRail.tsx`, tests.
     - Acceptance: at 1440 px and above it lists S-01 to S-06 with a status word each and marks the current sheet with `aria-current` (IntersectionObserver mocked); below 1440 px it is not rendered; `scroll-padding-top` is at least the sticky header height.
     - _Requirements: 8.4, 9.12_
-  - [ ] 11.6 Checkpoint: run F and P
+  - [x] 11.6 Checkpoint: run F and P
     - _Requirements: 1.3_
 
 - [ ] 12. Cost intelligence: composition bar, line items, repricing, baseline

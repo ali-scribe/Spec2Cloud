@@ -6,25 +6,29 @@
  *   one-line summary with "Edit";
  * - `?preset=<name>` requests that preset once, only when the name is in the
  *   list from GET /api/presets; any other value is ignored.
- * Results sheets arrive in task 11; this page shows the title block, the
- * empty state and errors.
+ * - with a result, the title block and sheets S-01 to S-06; from 1440 px
+ *   a 160 px sheet index rail sits beside them.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { PlannerForm } from "../components/planner/PlannerForm";
 import { useAnnounce } from "../components/layout/LiveRegion";
+import { SheetIndexRail } from "../components/layout/SheetIndexRail";
+import { CLEAR_PREVIOUS_LABEL, ErrorState } from "../components/results/ErrorState";
+import { ResultsWorkspace } from "../components/results/ResultsWorkspace";
 import { EMPTY_SENTENCE, GENERATING_TEXT, TitleBlock } from "../components/results/TitleBlock";
+import { sheetStatuses } from "../components/results/sheets";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
-import { ErrorNote } from "../components/ui/ErrorNote";
 import { useHealthState } from "../hooks/useHealth";
 import { usePlanner } from "../hooks/usePlanner";
 import { usePresets } from "../hooks/usePresets";
+import { buildAuditView } from "../lib/audit";
 import { errorView, type RecoveryAction } from "../lib/errors";
 import { formatUsers } from "../lib/format";
 
-export const CLEAR_PREVIOUS_LABEL = "Clear previous result";
+export { CLEAR_PREVIOUS_LABEL };
 export const EDIT_LABEL = "Edit";
 
 export function readyText(projectName: string): string {
@@ -90,17 +94,17 @@ export function PlannerPage() {
     }
   }
 
-  // The stale case must also offer an offline sample (Requirement 7.8).
-  const noteView =
-    view && state.stale && !view.actions.includes("load_sample")
-      ? { ...view, actions: [...view.actions, "load_sample" as const] }
-      : view;
+  const errorState = view ? (
+    <ErrorState view={view} stale={state.stale} waiting={state.waiting} onAction={onAction} onClearPrevious={clearResult} />
+  ) : null;
+  const railStatuses = useMemo(() => (result ? sheetStatuses(buildAuditView(result)) : null), [result]);
+  const priceListDate = health.status === "ready" ? health.health.pricing_last_verified : null;
   const collapsed = result !== null && !editing;
 
   return (
     <div className="mx-auto max-w-content px-4 py-6 sm:px-6 lg:py-8">
       <h1 className="text-xl font-semibold">Planner</h1>
-      <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[22.5rem_minmax(0,55rem)] lg:items-start lg:gap-8">
+      <div className="mt-6 flex flex-col gap-6 lg:grid lg:grid-cols-[22.5rem_minmax(0,55rem)] lg:items-start lg:gap-8 2xl:grid-cols-[22.5rem_minmax(0,55rem)_10rem]">
         <div className="lg:sticky lg:top-4" data-input-panel="">
           {collapsed && result && (
             <div
@@ -141,33 +145,28 @@ export function PlannerPage() {
           </div>
         </div>
         <section aria-label="Results" aria-busy={loading || undefined} className="flex min-w-0 flex-col gap-4">
-          {noteView && !noteView.silent && (
-            <div className="flex flex-col gap-2">
-              <ErrorNote
-                view={noteView}
-                onAction={onAction}
-                afterUserAction
-                focusOnMount={!state.stale}
-                waiting={state.waiting}
-              />
-              {state.stale && (
-                <div>
-                  <Button variant="secondary" onClick={clearResult}>
-                    {CLEAR_PREVIOUS_LABEL}
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
           {result ? (
-            <TitleBlock variant="result" result={result} stale={state.stale} loading={loading} />
+            <ResultsWorkspace
+              result={result}
+              revision={state.revision}
+              priceListDate={priceListDate}
+              stale={state.stale}
+              loading={loading}
+              beforeSheets={errorState}
+            />
           ) : (
             <>
               <TitleBlock variant="empty" loading={loading} />
+              {errorState}
               {!loading && !view && <EmptyState message={EMPTY_SENTENCE} />}
             </>
           )}
         </section>
+        {railStatuses && (
+          <div className="hidden 2xl:block" data-rail-column="">
+            <SheetIndexRail statuses={railStatuses} />
+          </div>
+        )}
       </div>
     </div>
   );

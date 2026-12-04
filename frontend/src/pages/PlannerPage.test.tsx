@@ -58,7 +58,7 @@ describe("PlannerPage ?preset= deep link", () => {
     await waitFor(() => expect(auditCalls()).toHaveLength(1));
     const index = fetchMock.mock.calls.findIndex(([url]) => String(url) === "/api/audits");
     expect(bodyOf(fetchMock, index)).toStrictEqual({ preset: "Lahore Food Rescue", users: 5_000 });
-    await within(results()).findByText(/Illustrative sample, not Gemini output/);
+    await within(results()).findByText("Illustrative sample, not Gemini output");
     rerender(
       <MemoryRouter initialEntries={["/plan?preset=Lahore%20Food%20Rescue"]}>
         <HealthContext.Provider value={CONFIGURED}>
