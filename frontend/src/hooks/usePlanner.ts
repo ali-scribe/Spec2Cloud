@@ -49,7 +49,9 @@ type Action =
   | { type: "failure"; error: ApiError }
   | { type: "cancelled" }
   | { type: "clearResult" }
-  | { type: "waitOver" };
+  | { type: "waitOver" }
+  /** A reprice response for the shown result arrived (task 12): Revision + 1. */
+  | { type: "repriced"; resultId: number };
 
 export const INITIAL_PLANNER_STATE: PlannerState = {
   status: "idle",
@@ -94,6 +96,10 @@ export function plannerReducer(state: PlannerState, action: Action): PlannerStat
       return { ...state, result: null, stale: false, revision: 0 };
     case "waitOver":
       return { ...state, waiting: false };
+    case "repriced":
+      // Ignored when it belongs to an older result.
+      if (state.result === null || action.resultId !== state.resultId) return state;
+      return { ...state, revision: state.revision + 1 };
   }
 }
 
@@ -105,6 +111,8 @@ export interface Planner {
   retry: () => void;
   setUsers: (users: number) => void;
   clearResult: () => void;
+  /** Count one completed reprice of the result `resultId` in the Revision. */
+  markRepriced: (resultId: number) => void;
 }
 
 function withUsers(input: PlannerInput, users: number): AuditRequest {
@@ -173,6 +181,7 @@ export function usePlanner(): Planner {
 
   const setUsers = useCallback((users: number) => dispatch({ type: "setUsers", users }), []);
   const clearResult = useCallback(() => dispatch({ type: "clearResult" }), []);
+  const markRepriced = useCallback((resultId: number) => dispatch({ type: "repriced", resultId }), []);
 
-  return { state, submit, retry, setUsers, clearResult };
+  return { state, submit, retry, setUsers, clearResult, markRepriced };
 }

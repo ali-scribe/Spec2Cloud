@@ -69,3 +69,64 @@ test("an info popover opens from the keyboard and closes with Esc", async ({ pag
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(opener).toBeFocused();
 });
+
+test("repricing: Enter sends one /api/costs, figures and Revision update, nothing else is requested", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await serveFixture(page, "health-configured");
+  await serveFixture(page, "presets");
+  await serveFixture(page, "audit-preset-campus-carpool-fyp");
+  await serveFixture(page, "costs-campus-carpool-fyp-100000");
+  const calls: string[] = [];
+  page.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith("/api/") && r.method() === "POST") calls.push(path);
+  });
+  await page.goto("/plan?preset=Campus%20Carpool%20FYP");
+  const results = page.getByRole("region", { name: "Results" });
+  await expect(results).toContainText("At 5,000 users (baseline)");
+  await expect(results).toContainText("This is the 5,000-user baseline");
+
+  const users = page.getByRole("spinbutton", { name: "Or type a number of users" });
+  await users.fill("100000");
+  await expect(results).toContainText("Showing 5,000 users. Will recalculate for 100,000.");
+  const request = page.waitForRequest((r) => new URL(r.url()).pathname === "/api/costs");
+  await users.press("Enter");
+  expect((await request).postDataJSON()).toMatchObject({ users: 100000 });
+  await expect(results).toContainText("At 100,000 users \u00b7 Revision 2");
+  await expect(results).toContainText("Above the 5,000-user baseline");
+  await expect(page.getByRole("status")).toContainText("Updated for 100,000 users");
+  expect(calls).toEqual(["/api/audits", "/api/costs"]);
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("S-02 filters and sorts from the keyboard, and S-01 segments select with Enter", async ({ page }) => {
+  await openReport(page, "dark");
+  const s02 = page.getByRole("region", { name: "S-02 Line items" });
+  const notPriced = s02.getByRole("radio", { name: /^Not priced/ });
+  await notPriced.focus();
+  await page.keyboard.press("Space");
+  await expect(notPriced).toHaveAttribute("aria-checked", "true");
+  const rows = s02.locator('tbody tr[id^="line-"]');
+  for (const status of await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-status")))) {
+    expect(["unknown_price", "unknown_allowance"]).toContain(status);
+  }
+  const service = s02.getByRole("columnheader", { name: /Service and item/ });
+  await service.getByRole("button").focus();
+  await page.keyboard.press("Enter");
+  await expect(service).toHaveAttribute("aria-sort", "ascending");
+
+  const s01 = page.getByRole("region", { name: "S-01 Summary" });
+  await s01.getByRole("radio", { name: "Free vs paid" }).click();
+  await expect(s01.getByRole("region", { name: "Price not verified or allowance not applied" })).toBeVisible();
+  await s01.getByRole("radio", { name: "Composition" }).click();
+  const segment = s01.locator("[data-segment]").first();
+  await segment.focus();
+  await page.keyboard.press("Enter");
+  await expect(segment).toHaveAttribute("aria-pressed", "true");
+  await expect(s01.locator("[data-selected-line]")).toBeVisible();
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

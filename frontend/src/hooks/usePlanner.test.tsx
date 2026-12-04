@@ -178,3 +178,26 @@ describe("usePlanner", () => {
     expect(setItem).not.toHaveBeenCalled();
   });
 });
+
+describe("plannerReducer repriced (task 12)", () => {
+  const result = auditFixture("audit-preset-campus-carpool-fyp");
+
+  it("increases the Revision by exactly one per completed reprice of the shown result", () => {
+    const shown = plannerReducer(INITIAL_PLANNER_STATE, { type: "success", result });
+    const once = plannerReducer(shown, { type: "repriced", resultId: shown.resultId });
+    const twice = plannerReducer(once, { type: "repriced", resultId: shown.resultId });
+    expect([shown.revision, once.revision, twice.revision]).toEqual([1, 2, 3]);
+  });
+
+  it("ignores a reprice that belongs to an older result or arrives without a result", () => {
+    const shown = plannerReducer(INITIAL_PLANNER_STATE, { type: "success", result });
+    expect(plannerReducer(shown, { type: "repriced", resultId: shown.resultId - 1 })).toBe(shown);
+    expect(plannerReducer(INITIAL_PLANNER_STATE, { type: "repriced", resultId: 0 })).toBe(INITIAL_PLANNER_STATE);
+  });
+
+  it("a new result resets the Revision to 1 after reprices", () => {
+    const shown = plannerReducer(INITIAL_PLANNER_STATE, { type: "success", result });
+    const repriced = plannerReducer(shown, { type: "repriced", resultId: shown.resultId });
+    expect(plannerReducer(repriced, { type: "success", result }).revision).toBe(1);
+  });
+});

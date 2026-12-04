@@ -22,9 +22,11 @@ export interface TooltipProps {
   content: string;
   /** One focusable element (a button, a link, a focusable segment). */
   children: ReactElement<{ "aria-describedby"?: string }>;
+  /** Extra classes for the wrapper, for example "w-full" when the trigger must stretch. */
+  className?: string;
 }
 
-export function Tooltip({ content, children }: TooltipProps) {
+export function Tooltip({ content, children, className }: TooltipProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -49,7 +51,7 @@ export function Tooltip({ content, children }: TooltipProps) {
 
   return (
     <span
-      className="relative inline-flex"
+      className={cx("relative inline-flex", className)}
       onFocus={() => {
         clearTimer();
         setOpen(true);

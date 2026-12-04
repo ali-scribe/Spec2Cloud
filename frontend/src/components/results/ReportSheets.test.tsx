@@ -99,7 +99,7 @@ describe("S-06 Easy to miss", () => {
     const view = buildAuditView(result);
     render(
       <>
-        <SheetLineItems costs={view.costs} />
+        <SheetLineItems costs={result.costs} usage={result.audit.usage} />
         <SheetHiddenCosts traps={view.traps} />
       </>,
     );

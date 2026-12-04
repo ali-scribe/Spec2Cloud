@@ -295,7 +295,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
     - _Requirements: 1.3_
 
 - [ ] 12. Cost intelligence: composition bar, line items, repricing, baseline
-  - [ ] 12.1 Add the pure composition model and `CompositionBar`
+  - [x] 12.1 Add the pure composition model and `CompositionBar`
     - Files: `lib/composition.ts` (drawing ratios from API `net_cost_usd`, grouping, no printed derived numbers), `components/results/CompositionBar.tsx`, tests.
     - Acceptance:
       - table-driven property-style test with a hand-written deterministic generator (at least 100 cases, no new library): widths are monotone in `net_cost_usd`, null lines are always the fixed dashed outline and never a length;
@@ -305,7 +305,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - tooltip shows service, item, API amount and status words on hover and focus; Enter or Space selects the line;
       - "Show as table" control and an `aria-describedby` summary sentence are present.
     - _Requirements: 15.5, 16.1–16.9, 9.13, 10.4_
-  - [ ] 12.2 Add `SheetLineItems` (S-02)
+  - [x] 12.2 Add `SheetLineItems` (S-02)
     - Files: `components/results/SheetLineItems.tsx`, tests.
     - Acceptance:
       - native table with the five columns, right-aligned figures, the status words of 4.7, and "unknown" for null costs;
@@ -315,7 +315,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - below 768 px rows become stacked cards that show all five values;
       - S-06 unknown-line entries link to their S-02 row anchors.
     - _Requirements: 4.7, 4.8, 8.6, 15.14, 16.10–16.15_
-  - [ ] 12.3 Add `useReprice` and wire the results users control
+  - [x] 12.3 Add `useReprice` and wire the results users control
     - Files: `hooks/useDebouncedValue.ts`, `hooks/useReprice.ts`, `components/planner/UsersControl.tsx` (results wiring), tests.
     - Acceptance (fake timers, fetch mock):
       - states `idle`, `pending`, `recalculating`, `updated`, `failed`;
@@ -336,14 +336,14 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - `rate_mismatch` shows the exact "exchange rate changed" sentence;
       - an increase is neutral ink with a plus sign, never green, and a decrease has a minus sign.
     - _Requirements: 6.6, 19.1–19.7_
-  - [ ] 12.5 Add `MoneyFigure` with the crossfade
+  - [x] 12.5 Add `MoneyFigure` with the crossfade
     - Files: `components/results/MoneyFigure.tsx`, tests.
     - Acceptance:
       - on a new API value the DOM holds only the old and the new string during a 180 ms crossfade, never an intermediate value (observed with fake timers and a mutation observer);
       - reduced motion (mocked) swaps instantly;
       - a screen reader gets the new value once through the live region.
     - _Requirements: 6.14, 14.8_
-  - [ ] 12.6 Checkpoint: run F and P
+  - [x] 12.6 Checkpoint: run F and P
     - _Requirements: 1.3_
 
 - [ ] 13. Architecture explorer

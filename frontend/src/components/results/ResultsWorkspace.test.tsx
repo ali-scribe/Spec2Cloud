@@ -206,7 +206,8 @@ describe("no invented values", () => {
   it.each(AUDITS)("%s: S-02 shows every API line, in API order, with the API amounts", (name) => {
     const result = auditFixture(name);
     const { container } = renderWorkspace(result);
-    const rows = [...container.querySelectorAll("tbody tr")];
+    // The S-02 line rows only (not their detail rows or the composition bar's table view).
+    const rows = [...container.querySelectorAll('[data-sheet="S-02"] tbody tr[id^="line-"]')];
     expect(rows.map((r) => r.id)).toEqual(result.costs.summary.lines.map((l) => `line-${l.pricing_key}`));
     for (const [i, line] of result.costs.summary.lines.entries()) {
       const cells = rows[i]?.querySelectorAll("td") ?? [];

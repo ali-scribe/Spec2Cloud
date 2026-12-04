@@ -3,15 +3,20 @@
  * The PKR figure, its summary label and captions, the USD line with the rate
  * label, the partial-estimate notice, the fallback-rate warning and the four
  * key figures with their (i) popovers. Every string comes from buildCostView
- * or the audit; nothing is calculated here. The composition bar and the
- * baseline comparison are added in task 12.
+ * or the audit; nothing is calculated here. The composition bar (task 12.1)
+ * and the baseline comparison (task 12.4) follow the PKR figure.
  */
 import type { ReactNode } from "react";
 
+import type { CostResult } from "../../api";
+import type { BaselineState } from "../../hooks/useBaseline";
 import type { AuditView } from "../../lib/audit";
 import { Badge } from "../ui/Badge";
 import { SeverityMarker } from "../ui/SeverityMarker";
+import { BulletGraph } from "./BulletGraph";
+import { CompositionBar } from "./CompositionBar";
 import { InfoPopover } from "./InfoPopover";
+import { MoneyFigure } from "./MoneyFigure";
 import { JumpLink } from "./JumpLink";
 import { Sheet } from "./Sheet";
 import { sheetDomId } from "./sheets";
@@ -58,15 +63,28 @@ function Figure({
   );
 }
 
-export function SheetSummary({ view, busy }: { view: AuditView; busy?: boolean }) {
+export interface SheetSummaryProps {
+  view: AuditView;
+  /** The CostResult behind `view.costs` (for the bar and the baseline graph). */
+  costResult: CostResult;
+  baseline: BaselineState;
+  selectedKey: string | null;
+  onSelect: (pricingKey: string | null) => void;
+  busy?: boolean;
+  /** Figures are dimmed while a reprice is pending or running (Requirement 6.5). */
+  dimmed?: boolean;
+}
+
+export function SheetSummary({ view, costResult, baseline, selectedKey, onSelect, busy, dimmed = false }: SheetSummaryProps) {
   const { costs } = view;
   return (
     <Sheet id="S-01" busy={busy}>
+      <div className={dimmed ? "opacity-60" : undefined} data-dimmed={dimmed || undefined}>
       <p className="text-sm font-semibold" data-summary-label="">
         {costs.label}
       </p>
-      <p className="mt-1 font-mono text-figure tabular-nums" data-figure="pkr">
-        {costs.pkr}
+      <p className="mt-1 font-mono text-figure tabular-nums">
+        <MoneyFigure value={costs.pkr} name="pkr" />
       </p>
       <p className="mt-1 font-mono text-sm tabular-nums text-text-2" data-usd-caption="">
         {costs.usdCaption}
@@ -87,6 +105,10 @@ export function SheetSummary({ view, busy }: { view: AuditView; busy?: boolean }
           <span>The exchange rate is a fallback, not live. PKR figures use it.</span>
         </p>
       )}
+      <BulletGraph current={costResult} baseline={baseline} />
+      </div>
+      <CompositionBar costs={costResult} selectedKey={selectedKey} onSelect={onSelect} dimmed={dimmed} />
+      <div className={dimmed ? "opacity-60" : undefined}>
       <dl className="mt-4 grid grid-cols-1 divide-y divide-rule border-t border-rule sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <Figure figure={KEY_FIGURES.monthly}>
           <span className="font-mono tabular-nums">{costs.pkr}</span>
@@ -106,6 +128,7 @@ export function SheetSummary({ view, busy }: { view: AuditView; busy?: boolean }
           </span>
         </Figure>
       </dl>
+      </div>
     </Sheet>
   );
 }

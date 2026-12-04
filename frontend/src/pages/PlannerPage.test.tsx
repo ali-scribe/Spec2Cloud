@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { LiveRegionProvider } from "../components/layout/LiveRegion";
 import { EMPTY_SENTENCE, STALE_TEXT } from "../components/results/TitleBlock";
 import { HealthContext, type HealthState } from "../hooks/useHealth";
+import { formatPkr } from "../lib/format";
 import { bodyOf, deferred, mockApi, type RouteReply } from "../test/fetchMock";
 import { capturedReply, healthFixture } from "../test/fixtures";
 import { CLEAR_PREVIOUS_LABEL, EDIT_LABEL, PlannerPage } from "./PlannerPage";
@@ -248,5 +249,73 @@ describe("PlannerPage layout", () => {
     await user.click(within(row as HTMLElement).getByRole("button", { name: EDIT_LABEL }));
     expect(container.querySelector("[data-summary-row]")).toBeNull();
     expect(container.querySelector("[data-form-panel]")).not.toHaveClass("md:max-lg:hidden");
+  });
+});
+
+// ------------------------------------------------------------ task 12.3 ----
+describe("PlannerPage repricing", () => {
+  const AT_100K = capturedReply("costs-campus-carpool-fyp-100000");
+
+  async function openCarpool(costs: RouteReply[]) {
+    const fetchMock = mockApi({ "GET /api/presets": PRESETS, "POST /api/audits": [CARPOOL], "POST /api/costs": costs });
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/plan"]}>
+        <HealthContext.Provider value={CONFIGURED}>
+          <LiveRegionProvider>
+            <PlannerPage />
+          </LiveRegionProvider>
+        </HealthContext.Provider>
+      </MemoryRouter>,
+    );
+    await presetsReady();
+    await user.click(screen.getByRole("button", { name: /Campus Carpool FYP/ }));
+    await within(results()).findByText("At 5,000 users (baseline)");
+    const costsCalls = () => fetchMock.mock.calls.filter(([url]) => String(url) === "/api/costs");
+    return { user, fetchMock, costsCalls };
+  }
+
+  const usersField = () => screen.getByRole("spinbutton", { name: "Or type a number of users" });
+  const pkr = () => results().querySelector('[data-figure="pkr"] [data-money="current"]')?.textContent;
+
+  it("Enter reprices at once through /api/costs only, then updates figures, Revision and the live region", async () => {
+    const gate = deferred();
+    const { user, fetchMock, costsCalls } = await openCarpool([gate.promise]);
+    const before = pkr();
+    await user.clear(usersField());
+    await user.type(usersField(), "100000");
+    expect(results().querySelector('[data-reprice="pending"]')).toHaveTextContent("Showing 5,000 users. Will recalculate for 100,000.");
+    expect(results().querySelector('[data-sheet="S-01"] [data-dimmed]')).not.toBeNull();
+    await user.keyboard("{Enter}");
+    expect(costsCalls()).toHaveLength(1);
+    expect(await within(results()).findByText("Recalculating for 100,000 users...")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "S-01 Summary" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("region", { name: "S-02 Line items" })).toHaveAttribute("aria-busy", "true");
+    expect(pkr()).toBe(before);
+
+    await act(async () => gate.release(AT_100K));
+    await within(results()).findByText("At 100,000 users \u00b7 Revision 2");
+    const body = AT_100K.body as { summary: { net_known_pkr: number } };
+    expect(pkr()).toBe(formatPkr(body.summary.net_known_pkr));
+    await waitFor(() => expect(live()).toHaveTextContent("Updated for 100,000 users"));
+    expect(fetchMock.mock.calls.filter(([url]) => String(url) === "/api/audits")).toHaveLength(1);
+    expect(results().querySelector("[data-reprice]")).toBeNull();
+  });
+
+  it("a failed reprice keeps the old figures at full opacity with the inline note and Try again", async () => {
+    const { user, costsCalls } = await openCarpool([capturedReply("error-500-internal-error"), AT_100K]);
+    const before = pkr();
+    await user.clear(usersField());
+    await user.type(usersField(), "100000{Enter}");
+    const note = await within(results()).findByRole("alert");
+    expect(note).toHaveTextContent("Still showing 5,000 users. The recalculation failed: Something went wrong. Please try again.");
+    expect(pkr()).toBe(before);
+    expect(results().querySelector('[data-sheet="S-01"] [data-dimmed]')).toBeNull();
+    expect(within(results()).getByText("At 5,000 users (baseline)")).toBeInTheDocument();
+    expect(live()).not.toHaveTextContent("Updated for");
+
+    await user.click(within(note).getByRole("button", { name: "Try again" }));
+    await within(results()).findByText("At 100,000 users \u00b7 Revision 2");
+    expect(costsCalls()).toHaveLength(2);
   });
 });

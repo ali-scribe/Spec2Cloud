@@ -41,6 +41,8 @@ export interface PlannerFormProps {
   onDescriptionChange: (value: string) => void;
   users: number;
   onUsersChange: (users: number) => void;
+  /** Slider release or Enter in the number field: reprice now (task 12). */
+  onUsersCommit?: () => void;
   onGenerate: (description: string) => void;
   onPickPreset: (name: string) => void;
   loading: boolean;
@@ -79,6 +81,7 @@ export function PlannerForm({
   onDescriptionChange,
   users,
   onUsersChange,
+  onUsersCommit,
   onGenerate,
   onPickPreset,
   loading,
@@ -120,6 +123,7 @@ export function PlannerForm({
       <UsersControl
         value={users}
         onChange={onUsersChange}
+        onCommit={onUsersCommit}
         onValidityChange={setUsersValid}
         disabled={loading}
         serverError={joined(fieldErrors.users)}

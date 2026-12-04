@@ -7,9 +7,12 @@
  * - `?preset=<name>` requests that preset once, only when the name is in the
  *   list from GET /api/presets; any other value is ignored.
  * - with a result, the title block and sheets S-01 to S-06; from 1440 px
- *   a 160 px sheet index rail sits beside them.
+ *   a 160 px sheet index rail sits beside them;
+ * - changing the users value with a result reprices it through useReprice
+ *   (POST /api/costs only); each completed response increases the Revision
+ *   once and is announced once.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { PlannerForm } from "../components/planner/PlannerForm";
@@ -21,9 +24,11 @@ import { EMPTY_SENTENCE, GENERATING_TEXT, TitleBlock } from "../components/resul
 import { sheetStatuses } from "../components/results/sheets";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
+import { useBaseline } from "../hooks/useBaseline";
 import { useHealthState } from "../hooks/useHealth";
 import { usePlanner } from "../hooks/usePlanner";
 import { usePresets } from "../hooks/usePresets";
+import { useReprice } from "../hooks/useReprice";
 import { buildAuditView } from "../lib/audit";
 import { errorView, type RecoveryAction } from "../lib/errors";
 import { formatUsers } from "../lib/format";
@@ -38,7 +43,7 @@ export function readyText(projectName: string): string {
 export function PlannerPage() {
   const health = useHealthState();
   const presets = usePresets();
-  const { state, submit, retry, setUsers, clearResult } = usePlanner();
+  const { state, submit, retry, setUsers, clearResult, markRepriced } = usePlanner();
   const announce = useAnnounce();
   const [description, setDescription] = useState("");
   const [editing, setEditing] = useState(false);
@@ -66,6 +71,24 @@ export function PlannerPage() {
     // resultId changes once per new AuditResponse, so this announces each result once.
     if (resultId > 0 && projectName !== null) announce(readyText(projectName));
   }, [resultId, projectName, announce]);
+
+  // Repricing (task 12): the 5,000-user baseline and one state machine for the shown result.
+  const baseline = useBaseline(result);
+  const onRepriced = useCallback(
+    (id: number, users: number) => {
+      markRepriced(id);
+      announce(`Updated for ${formatUsers(users)} users`);
+    },
+    [markRepriced, announce],
+  );
+  const reprice = useReprice({
+    result,
+    resultId,
+    users: state.users,
+    held: baseline.status === "ready" ? [baseline.baseline] : [],
+    onUpdated: onRepriced,
+  });
+  const shownCosts = reprice.costs;
 
   // A new result collapses the panel again (768-1023 px only).
   const [seenResult, setSeenResult] = useState(0);
@@ -97,7 +120,10 @@ export function PlannerPage() {
   const errorState = view ? (
     <ErrorState view={view} stale={state.stale} waiting={state.waiting} onAction={onAction} onClearPrevious={clearResult} />
   ) : null;
-  const railStatuses = useMemo(() => (result ? sheetStatuses(buildAuditView(result)) : null), [result]);
+  const railStatuses = useMemo(
+    () => (result && shownCosts ? sheetStatuses(buildAuditView(result, shownCosts)) : null),
+    [result, shownCosts],
+  );
   const priceListDate = health.status === "ready" ? health.health.pricing_last_verified : null;
   const collapsed = result !== null && !editing;
 
@@ -112,7 +138,7 @@ export function PlannerPage() {
               data-summary-row=""
             >
               <p className="min-w-0 truncate text-sm">
-                {result.audit.project_name}, <span className="font-mono tabular-nums">{formatUsers(result.costs.summary.users)}</span> users
+                {result.audit.project_name}, <span className="font-mono tabular-nums">{formatUsers(shownCosts?.summary.users ?? result.costs.summary.users)}</span> users
               </p>
               <Button variant="secondary" onClick={() => setEditing(true)}>
                 {EDIT_LABEL}
@@ -131,6 +157,7 @@ export function PlannerPage() {
                 onDescriptionChange={setDescription}
                 users={state.users}
                 onUsersChange={setUsers}
+                onUsersCommit={reprice.commit}
                 onGenerate={(text) => submit({ description: text })}
                 onPickPreset={(name) => submit({ preset: name })}
                 loading={loading}
@@ -148,11 +175,24 @@ export function PlannerPage() {
           {result ? (
             <ResultsWorkspace
               result={result}
+              costs={shownCosts ?? undefined}
               revision={state.revision}
               priceListDate={priceListDate}
               stale={state.stale}
               loading={loading}
               beforeSheets={errorState}
+              baseline={baseline}
+              reprice={
+                reprice.shownUsers !== null
+                  ? {
+                      status: reprice.status,
+                      shownUsers: reprice.shownUsers,
+                      targetUsers: reprice.targetUsers,
+                      errorMessage: reprice.errorMessage,
+                      retry: reprice.retry,
+                    }
+                  : undefined
+              }
             />
           ) : (
             <>
