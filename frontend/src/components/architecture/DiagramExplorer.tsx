@@ -102,9 +102,13 @@ export interface DiagramExplorerProps {
   label: string;
   /** Id of the connection list that describes it. */
   describedBy: string;
+  /** Controlled: the selected node id from the shared Selection (null for any cost selection). */
+  selectedNodeId?: string | null;
+  /** Controlled: select a node, or clear with null. Without it the explorer keeps its own selection. */
+  onSelectNode?: (id: string | null) => void;
 }
 
-export function DiagramExplorer({ diagram, label, describedBy }: DiagramExplorerProps) {
+export function DiagramExplorer({ diagram, label, describedBy, selectedNodeId, onSelectNode }: DiagramExplorerProps) {
   const laid = useMemo(() => layoutDiagram(diagram), [diagram]);
   const order = useMemo(() => readingOrder(laid), [laid]);
   const byId = useMemo(() => new Map(laid.nodes.map((n) => [n.id, n])), [laid]);
@@ -119,7 +123,12 @@ export function DiagramExplorer({ diagram, label, describedBy }: DiagramExplorer
     return out;
   }, [laid]);
 
-  const [selected, setSelected] = useState<string | null>(null);
+  const [local, setLocal] = useState<string | null>(null);
+  const controlled = onSelectNode !== undefined;
+  const wanted = controlled ? (selectedNodeId ?? null) : local;
+  // Only an id that exists in this drawing is ever shown as selected.
+  const selected = wanted !== null && byId.has(wanted) ? wanted : null;
+  const setSelected = controlled ? onSelectNode : setLocal;
   const [preview, setPreview] = useState<string | null>(null);
   const [focusIndex, setFocusIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
@@ -179,8 +188,11 @@ export function DiagramExplorer({ diagram, label, describedBy }: DiagramExplorer
 
   function onFrameKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape") {
-      if (selected) event.stopPropagation();
-      setSelected(null);
+      // Only a node selection is the explorer's to clear; others reach the workspace's Esc.
+      if (selected) {
+        event.stopPropagation();
+        setSelected(null);
+      }
     } else if (event.key === "+" || event.key === "=") {
       event.preventDefault();
       setZoom((z) => clampZoom(z + 0.25));
@@ -228,7 +240,9 @@ export function DiagramExplorer({ diagram, label, describedBy }: DiagramExplorer
             width={drawingWidth}
             height={drawingHeight}
             fill="transparent"
-            onClick={() => setSelected(null)}
+            onClick={() => {
+              if (selected) setSelected(null);
+            }}
             data-canvas=""
           />
           {laid.edges.map((edge, i) => {

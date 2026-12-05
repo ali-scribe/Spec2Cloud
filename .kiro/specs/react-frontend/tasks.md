@@ -396,8 +396,8 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 13.7 Checkpoint: run F and P
     - _Requirements: 1.3_
 
-- [ ] 14. Shared selection
-  - [ ] 14.1 Add the selection hash codec and `useSelection`
+- [x] 14. Shared selection
+  - [x] 14.1 Add the selection hash codec and `useSelection`
     - Files: `lib/selection.ts`, `hooks/useSelection.ts`, tests.
     - Acceptance (table-driven, at least 100 cases):
       - encode then parse against the same result returns the same Selection for lines, services, components and nodes, with percent-encoded keys;
@@ -405,7 +405,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - updates use `history.replaceState` (a spy confirms `pushState` is never called), and Esc clears the Selection and removes the hash;
       - a new Audit_Result clears it, and a change is announced once ("Selected Cloud Run, 3 lines") with no scrolling.
     - _Requirements: 18.1, 18.4–18.7, 18.9_
-  - [ ] 14.2 Wire the Selection into the bar, table, component list and explorer
+  - [x] 14.2 Wire the Selection into the bar, table, component list and explorer
     - Files: `ResultsWorkspace.tsx`, `CompositionBar.tsx`, `SheetLineItems.tsx`, `ComponentList.tsx`, `ComponentDetailPanel.tsx`, `DiagramExplorer.tsx`, tests.
     - Acceptance (matrix test from design.md):
       - a line outlines its segment and highlights its row;
@@ -414,7 +414,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - "Show cost in Line items" and "Show in table" scroll to S-02 and filter or highlight, and nothing else scrolls;
       - sorting the table reorders rows without a layout animation library.
     - _Requirements: 16.8, 17.5, 17.8, 17.11, 18.2, 18.3, 18.8, 16.15_
-  - [ ] 14.3 Checkpoint: run F and P
+  - [x] 14.3 Checkpoint: run F and P
     - _Requirements: 1.3_
 
 - [ ] 15. Landing page

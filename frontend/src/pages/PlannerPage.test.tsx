@@ -1,7 +1,8 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { LiveRegionProvider } from "../components/layout/LiveRegion";
 import { EMPTY_SENTENCE, STALE_TEXT } from "../components/results/TitleBlock";
@@ -21,17 +22,19 @@ function renderPlanner({
   audits = [] as RouteReply[],
   presets = PRESETS as RouteReply,
   health = CONFIGURED,
+  strict = false,
 } = {}) {
   const fetchMock = mockApi({ "GET /api/presets": presets, "POST /api/audits": audits });
-  const view = render(
+  const tree = (
     <MemoryRouter initialEntries={[path]}>
       <HealthContext.Provider value={health}>
         <LiveRegionProvider>
           <PlannerPage />
         </LiveRegionProvider>
       </HealthContext.Provider>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+  const view = render(strict ? <StrictMode>{tree}</StrictMode> : tree);
   const audits_ = () => fetchMock.mock.calls.filter(([url]) => String(url) === "/api/audits");
   return { ...view, fetchMock, auditCalls: audits_ };
 }
@@ -89,6 +92,74 @@ describe("PlannerPage ?preset= deep link", () => {
     const { auditCalls } = renderPlanner({ path: "/plan?preset=Campus%20Carpool%20FYP", presets: new TypeError("x") });
     await screen.findByText(/offline samples need the Spec2Cloud server/);
     expect(auditCalls()).toHaveLength(0);
+  });
+});
+
+describe("PlannerPage announcement of a Selection restored from the hash", () => {
+  const CARPOOL_BODY = CARPOOL.body as { audit: { project_name: string }; costs: { summary: { lines: { pricing_key: string; service_name: string }[] } } };
+  const NAME = CARPOOL_BODY.audit.project_name;
+  const READS = CARPOOL_BODY.costs.summary.lines.find((l) => l.pricing_key === "firestore.reads");
+  const PRESET_PATH = "/plan?preset=Campus%20Carpool%20FYP";
+
+  /** Every non-empty text the live region shows, in order. */
+  function recordLive(): string[] {
+    const seen: string[] = [];
+    const region = live();
+    new MutationObserver(() => {
+      const text = region.textContent ?? "";
+      if (text !== "") seen.push(text);
+    }).observe(region, { childList: true, characterData: true, subtree: true });
+    return seen;
+  }
+
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("says the plan is ready, then the restored selection, in one message", async () => {
+    window.history.replaceState(null, "", "/plan#select=line:firestore.reads");
+    renderPlanner({ path: PRESET_PATH, audits: [CARPOOL] });
+    const seen = recordLive();
+    const expected = `Plan ready: ${NAME}. Selected ${READS?.service_name}, 1 line`;
+    await waitFor(() => expect(live()).toHaveTextContent(expected));
+    expect(seen.at(-1)).toBe(expected);
+    expect(expected.indexOf("Plan ready")).toBeLessThan(expected.indexOf("Selected"));
+    expect(seen.filter((m) => m.includes("Selected"))).toEqual([expected]);
+    expect(document.querySelector("#sheet-s-02 tr[data-highlighted]")?.id).toBe("line-firestore.reads");
+  });
+
+  it.each(["#select=line:%3Cscript%3E", "#select=service:Firestore", "#select=line:made_up.key", "#select=component:99"])(
+    "an ignored hash %s announces only the plan",
+    async (hash) => {
+      window.history.replaceState(null, "", `/plan${hash}`);
+      renderPlanner({ path: PRESET_PATH, audits: [CARPOOL] });
+      const seen = recordLive();
+      await waitFor(() => expect(live()).toHaveTextContent(`Plan ready: ${NAME}`));
+      await act(async () => {});
+      expect(seen.at(-1)).toBe(`Plan ready: ${NAME}`);
+      expect(seen.some((m) => m.includes("Selected"))).toBe(false);
+      expect(window.location.hash).toBe("");
+    },
+  );
+
+  it("under StrictMode the restored selection is announced exactly once", async () => {
+    window.history.replaceState(null, "", "/plan#select=line:firestore.reads");
+    renderPlanner({ path: PRESET_PATH, audits: [CARPOOL], strict: true });
+    const seen = recordLive();
+    const expected = `Plan ready: ${NAME}. Selected ${READS?.service_name}, 1 line`;
+    await waitFor(() => expect(live()).toHaveTextContent(expected));
+    await act(async () => {});
+    expect(seen.filter((m) => m.includes("Selected"))).toEqual([expected]);
+    expect(seen.filter((m) => m.startsWith("Plan ready"))).toEqual([expected]);
+  });
+
+  it("a later selection still announces on its own", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/plan#select=line:firestore.reads");
+    renderPlanner({ path: PRESET_PATH, audits: [CARPOOL] });
+    await waitFor(() => expect(live()).toHaveTextContent("Selected"));
+    await user.click(document.querySelector('[data-component="0"]') as HTMLElement);
+    await waitFor(() => expect(live().textContent).toMatch(/^Selected /));
   });
 });
 

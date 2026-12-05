@@ -70,12 +70,25 @@ export interface SheetSummaryProps {
   baseline: BaselineState;
   selectedKey: string | null;
   onSelect: (pricingKey: string | null) => void;
+  /** Segments outlined for a selected service or component. */
+  outlinedKeys?: ReadonlySet<string>;
+  onShowInTable?: (pricingKey: string) => void;
   busy?: boolean;
   /** Figures are dimmed while a reprice is pending or running (Requirement 6.5). */
   dimmed?: boolean;
 }
 
-export function SheetSummary({ view, costResult, baseline, selectedKey, onSelect, busy, dimmed = false }: SheetSummaryProps) {
+export function SheetSummary({
+  view,
+  costResult,
+  baseline,
+  selectedKey,
+  onSelect,
+  outlinedKeys,
+  onShowInTable,
+  busy,
+  dimmed = false,
+}: SheetSummaryProps) {
   const { costs } = view;
   return (
     <Sheet id="S-01" busy={busy}>
@@ -107,7 +120,14 @@ export function SheetSummary({ view, costResult, baseline, selectedKey, onSelect
       )}
       <BulletGraph current={costResult} baseline={baseline} />
       </div>
-      <CompositionBar costs={costResult} selectedKey={selectedKey} onSelect={onSelect} dimmed={dimmed} />
+      <CompositionBar
+        costs={costResult}
+        selectedKey={selectedKey}
+        onSelect={onSelect}
+        outlinedKeys={outlinedKeys}
+        onShowInTable={onShowInTable}
+        dimmed={dimmed}
+      />
       <div className={dimmed ? "opacity-60" : undefined}>
       <dl className="mt-4 grid grid-cols-1 divide-y divide-rule border-t border-rule sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <Figure figure={KEY_FIGURES.monthly}>

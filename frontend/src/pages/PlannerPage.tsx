@@ -67,9 +67,20 @@ export function PlannerPage() {
     if (status === "loading") announce(GENERATING_TEXT);
   }, [status, announce]);
   const projectName = result?.audit.project_name ?? null;
+  // A Selection restored from the hash hands its words here: the results' effects run
+  // before this page's in the same commit, so the ready message can include them, in
+  // order, as one announcement (the live region keeps only the latest message).
+  const restoredAnnouncement = useRef<string | null>(null);
+  const onRestoredSelection = useCallback((message: string) => {
+    restoredAnnouncement.current = message;
+  }, []);
   useEffect(() => {
     // resultId changes once per new AuditResponse, so this announces each result once.
-    if (resultId > 0 && projectName !== null) announce(readyText(projectName));
+    if (resultId > 0 && projectName !== null) {
+      const restored = restoredAnnouncement.current;
+      restoredAnnouncement.current = null;
+      announce(restored ? `${readyText(projectName)}. ${restored}` : readyText(projectName));
+    }
   }, [resultId, projectName, announce]);
 
   // Repricing (task 12): the 5,000-user baseline and one state machine for the shown result.
@@ -96,6 +107,10 @@ export function PlannerPage() {
     setSeenResult(resultId);
     setEditing(false);
   }
+
+  // A `#select=` hash is applied once, to the first result of this visit (Requirement 18.4, 18.9).
+  const [firstResultId, setFirstResultId] = useState<number | null>(null);
+  if (result !== null && firstResultId === null) setFirstResultId(resultId);
 
   const view = state.error ? errorView(state.error) : null;
   const lastPreset = state.lastRequest && "preset" in state.lastRequest ? (state.lastRequest.preset ?? null) : null;
@@ -182,6 +197,8 @@ export function PlannerPage() {
               loading={loading}
               beforeSheets={errorState}
               baseline={baseline}
+              restoreSelection={resultId === firstResultId}
+              onRestoredSelection={onRestoredSelection}
               reprice={
                 reprice.shownUsers !== null
                   ? {

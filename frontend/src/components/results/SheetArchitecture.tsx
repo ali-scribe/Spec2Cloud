@@ -40,11 +40,21 @@ export interface SheetArchitectureProps {
   notices: readonly string[];
   lines: readonly LineCost[];
   steps: readonly FreeTierStep[];
-  /** "Show cost in Line items" (wired in task 14.2). */
+  /** "Show cost in Line items": move to S-02 filtered to this exact service. */
   onShowCost?: (cloudService: string) => void;
+  /** Shared Selection, when wired by the workspace (Requirement 18). */
+  selection?: {
+    openComponent: number | null;
+    /** False for a service selection: its detail never opens the small-screen Drawer. */
+    openInDrawer: boolean;
+    linkedComponents: ReadonlySet<number>;
+    node: string | null;
+    onSelectComponent: (index: number | null) => void;
+    onSelectNode: (id: string | null) => void;
+  };
 }
 
-export function SheetArchitecture({ summary, components, diagram, notices, lines, steps, onShowCost }: SheetArchitectureProps) {
+export function SheetArchitecture({ summary, components, diagram, notices, lines, steps, onShowCost, selection }: SheetArchitectureProps) {
   const listId = useId();
   const parsed = useMemo(() => parseSafeDiagram(diagram.mermaid), [diagram.mermaid]);
   const simplified = !diagram.valid || diagramWasReplaced(notices);
@@ -65,7 +75,13 @@ export function SheetArchitecture({ summary, components, diagram, notices, lines
           )}
           {parsed.ok ? (
             <DiagramBoundary fallback={failed}>
-              <DiagramExplorer diagram={parsed.diagram} label={DIAGRAM_LABEL} describedBy={listId} />
+              <DiagramExplorer
+                diagram={parsed.diagram}
+                label={DIAGRAM_LABEL}
+                describedBy={listId}
+                selectedNodeId={selection?.node}
+                onSelectNode={selection?.onSelectNode}
+              />
             </DiagramBoundary>
           ) : (
             <div data-tier="mermaid">
@@ -75,7 +91,16 @@ export function SheetArchitecture({ summary, components, diagram, notices, lines
           <ConnectionList text={diagram.text} id={listId} />
         </div>
         <div className="min-w-0 max-md:order-first" data-component-column="">
-          <ComponentList components={components} lines={lines} steps={steps} onShowCost={onShowCost} />
+          <ComponentList
+            components={components}
+            lines={lines}
+            steps={steps}
+            onShowCost={onShowCost}
+            selectedIndex={selection?.openComponent}
+            highlighted={selection?.linkedComponents}
+            onSelect={selection?.onSelectComponent}
+            openInDrawer={selection?.openInDrawer}
+          />
         </div>
       </div>
     </Sheet>

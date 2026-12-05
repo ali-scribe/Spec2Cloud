@@ -11,6 +11,13 @@
  * allowance, the paid quantity, the item label and the audit.usage
  * assumptions for its pricing key. Below 768 px each row becomes a stacked
  * card with all five values. Row ids let S-06 point to a row.
+ *
+ * Shared Selection (Requirements 17.11, 18.2, 18.3): rows in
+ * `highlightedKeys` get the selected surface and a 2 px ink rule; a selection
+ * never filters. Only "Show cost in Line items" sets `serviceFilter`, which
+ * keeps the rows whose `service_name` equals it exactly, until "Show all
+ * lines" removes it. A new `revealSeq` resets the status filter to "All" so
+ * the row being shown is not hidden by it.
  */
 import { useId, useMemo, useState } from "react";
 
@@ -76,11 +83,37 @@ export interface SheetLineItemsProps {
   usage: readonly UsageItem[];
   busy?: boolean;
   dimmed?: boolean;
+  /** pricing_keys of the rows linked to the shared Selection. */
+  highlightedKeys?: ReadonlySet<string>;
+  /** Exact service_name filter from "Show cost in Line items", or null. */
+  serviceFilter?: string | null;
+  onClearServiceFilter?: () => void;
+  /** Changes each time the workspace asks to show rows (resets the status filter). */
+  revealSeq?: number;
 }
 
-export function SheetLineItems({ costs, usage, busy, dimmed = false }: SheetLineItemsProps) {
+export function serviceFilterText(service: string): string {
+  return `Showing lines for ${service}.`;
+}
+export const SHOW_ALL_LINES = "Show all lines";
+
+export function SheetLineItems({
+  costs,
+  usage,
+  busy,
+  dimmed = false,
+  highlightedKeys,
+  serviceFilter = null,
+  onClearServiceFilter,
+  revealSeq = 0,
+}: SheetLineItemsProps) {
   const lines = costs.summary.lines;
   const [filter, setFilter] = useState<LineFilter>("all");
+  const [seenReveal, setSeenReveal] = useState(revealSeq);
+  if (seenReveal !== revealSeq) {
+    setSeenReveal(revealSeq);
+    setFilter("all");
+  }
   const [sort, setSort] = useState<{ key: SortKey; direction: SortDirection } | null>(null);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const detailsPrefix = useId();
@@ -94,7 +127,9 @@ export function SheetLineItems({ costs, usage, busy, dimmed = false }: SheetLine
     value,
     label: `${FILTER_LABEL[value]} ${formatQuantity(counts[value])}`,
   }));
-  const rows = orderLines(lines, sort).filter((l) => FILTER_MATCH[filter](l.status));
+  const rows = orderLines(lines, sort).filter(
+    (l) => FILTER_MATCH[filter](l.status) && (serviceFilter === null || l.service_name === serviceFilter),
+  );
 
   function sortBy(key: SortKey) {
     setSort((current) =>
@@ -140,6 +175,12 @@ export function SheetLineItems({ costs, usage, busy, dimmed = false }: SheetLine
     <Sheet id="S-02" busy={busy}>
       <div className={dimmed ? "opacity-60" : undefined} data-dimmed={dimmed || undefined}>
         <SegmentedControl label="Show lines" value={filter} options={options} onChange={setFilter} />
+        {serviceFilter !== null && (
+          <p className="mt-3 flex flex-wrap items-center gap-2 border-l-2 border-ink pl-3 text-sm text-text" data-service-filter="">
+            {serviceFilterText(serviceFilter)}
+            {onClearServiceFilter && <TextButton onClick={onClearServiceFilter}>{SHOW_ALL_LINES}</TextButton>}
+          </p>
+        )}
         <div className="mt-3 md:overflow-x-auto">
           <table className="w-full border-collapse text-sm max-md:block md:min-w-[44rem]">
             <caption className="sr-only">Monthly cost per line, before and after free allowances, with its status</caption>
@@ -156,6 +197,7 @@ export function SheetLineItems({ costs, usage, busy, dimmed = false }: SheetLine
               {rows.map((line) => {
                 const view = costLineView(line);
                 const isOpen = open.has(line.pricing_key);
+                const highlighted = highlightedKeys?.has(line.pricing_key) ?? false;
                 const detailsId = `${detailsPrefix}-${line.pricing_key}`;
                 const assumptions = usage.filter((u) => u.pricing_key === line.pricing_key).map((u) => u.assumption);
                 return [
@@ -164,9 +206,16 @@ export function SheetLineItems({ costs, usage, busy, dimmed = false }: SheetLine
                     id={lineRowId(line.pricing_key)}
                     tabIndex={-1}
                     data-status={line.status}
-                    className="scroll-mt-4 focus:outline-2 focus:outline-focus max-md:block max-md:rounded-panel max-md:border max-md:border-rule max-md:p-3"
+                    data-highlighted={highlighted || undefined}
+                    className={cx(
+                      "scroll-mt-4 focus:outline-2 focus:outline-focus max-md:block max-md:rounded-panel max-md:border max-md:border-rule max-md:p-3",
+                      highlighted && "bg-selected max-md:border-l-2 max-md:border-l-ink",
+                    )}
                   >
-                    <th scope="row" className="px-3 py-2 text-left font-normal max-md:block max-md:px-0">
+                    <th
+                      scope="row"
+                      className={cx("px-3 py-2 text-left font-normal max-md:block max-md:px-0", highlighted && "md:border-l-2 md:border-ink")}
+                    >
                       <button
                         type="button"
                         aria-expanded={isOpen}
@@ -178,7 +227,7 @@ export function SheetLineItems({ costs, usage, busy, dimmed = false }: SheetLine
                         <span>
                           <span className="block font-semibold">{view.service}</span>
                           <span className="block text-text-2">{view.item}</span>
-                          <span className="sr-only">, details</span>
+                          <span className="sr-only">{highlighted ? ", selected, details" : ", details"}</span>
                         </span>
                       </button>
                     </th>
@@ -231,7 +280,7 @@ export function SheetLineItems({ costs, usage, busy, dimmed = false }: SheetLine
         {rows.length === 0 && (
           <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-text-2" data-no-match="">
             {NO_MATCH_TEXT}
-            {filter !== "all" && <TextButton onClick={() => setFilter("all")}>Show all lines</TextButton>}
+            {filter !== "all" && <TextButton onClick={() => setFilter("all")}>{SHOW_ALL_LINES}</TextButton>}
           </p>
         )}
       </div>

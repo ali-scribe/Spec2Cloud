@@ -19,7 +19,7 @@ export interface ComponentDetailPanelProps {
   component: Component;
   lines: readonly LineCost[];
   steps: readonly FreeTierStep[];
-  /** Scroll to S-02 filtered to this service (wired in task 14.2). Hidden when absent. */
+  /** Move to S-02 filtered to this exact service (the workspace wires it). Hidden when absent. */
   onShowCost?: (cloudService: string) => void;
   /** Whether the panel renders its own heading (false inside a Drawer, which has one). */
   withHeading?: boolean;

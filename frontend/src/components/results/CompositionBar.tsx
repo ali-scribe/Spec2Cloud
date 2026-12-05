@@ -8,8 +8,11 @@
  * Every printed figure is an API value or a count of lines. Bar lengths use
  * the drawing scale from lib/composition and are never printed. Not a donut.
  * Segments are buttons: focus or hover shows the tooltip, Enter or Space
- * selects the line, arrow keys move between segments. The selection is
- * local; task 14 lifts it into the shared Selection.
+ * selects the line, arrow keys move between segments. The selection is the
+ * shared Selection (Requirement 18): a selected line is outlined, and a
+ * selected service or component outlines its segments (`outlinedKeys`).
+ * "Show in table" asks the workspace to move to the line's S-02 row; nothing
+ * else here scrolls.
  */
 import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 
@@ -36,9 +39,15 @@ export interface CompositionBarProps {
   costs: CostResult;
   selectedKey: string | null;
   onSelect: (pricingKey: string | null) => void;
+  /** Segments outlined for a selected service or component (exact service_name match). */
+  outlinedKeys?: ReadonlySet<string>;
+  /** "Show in table" for the selected line; hidden when absent. */
+  onShowInTable?: (pricingKey: string) => void;
   /** Dims the drawing while a reprice is pending or running. */
   dimmed?: boolean;
 }
+
+export const SHOW_IN_TABLE_LABEL = "Show in table";
 
 function notPricedText(n: number): string {
   return `${formatQuantity(n)} line${n === 1 ? "" : "s"} not priced`;
@@ -76,7 +85,7 @@ function Segment({ line, selected, className, wrapperClassName, wrapperStyle, on
   );
 }
 
-export function CompositionBar({ costs, selectedKey, onSelect, dimmed = false }: CompositionBarProps) {
+export function CompositionBar({ costs, selectedKey, onSelect, outlinedKeys, onShowInTable, dimmed = false }: CompositionBarProps) {
   const model = useMemo(() => buildComposition(costs), [costs]);
   const [view, setView] = useState<CompositionView>("composition");
   const [asTable, setAsTable] = useState(false);
@@ -89,7 +98,7 @@ export function CompositionBar({ costs, selectedKey, onSelect, dimmed = false }:
       <Segment
         key={line.pricingKey}
         line={line}
-        selected={line.pricingKey === selectedKey}
+        selected={line.pricingKey === selectedKey || (outlinedKeys?.has(line.pricingKey) ?? false)}
         onToggle={() => onSelect(selectedKey === line.pricingKey ? null : line.pricingKey)}
         onKeyDown={(event) => {
           const next = rovingIndex(event.key, index, count);
@@ -215,6 +224,11 @@ export function CompositionBar({ costs, selectedKey, onSelect, dimmed = false }:
       {selected && (
         <p className="mt-3 border-l-2 border-ink pl-3 text-sm" data-selected-line="">
           Selected: {selected.service}, {selected.item}. {selected.amountText} ({selected.statusText}).{" "}
+          {onShowInTable && (
+            <>
+              <TextButton onClick={() => onShowInTable(selected.pricingKey)}>{SHOW_IN_TABLE_LABEL}</TextButton>{" "}
+            </>
+          )}
           <TextButton onClick={() => onSelect(null)}>Clear selection</TextButton>
         </p>
       )}
