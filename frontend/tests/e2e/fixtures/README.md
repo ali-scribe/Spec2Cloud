@@ -16,6 +16,7 @@ Preset audits and repricing are real core output. At capture time, their `costs.
 Gemini paths use `tests/compat_support.FakeClient`. Every Gemini fixture says this in its note:
 
 - `audit-gemini-success`, `audit-gemini-fallback`: the fake client returned the Campus Carpool preset audit. The model names are the core defaults. **This is not real Gemini output.**
+- `audit-gemini-invalid-diagram` (captured 2026-12-04 for task 13.1): the fake client returned the same audit with a `mermaid_diagram` that uses a dotted arrow, so the core replaced it with `FALLBACK_DIAGRAM` and added a notice. `diagram.valid` is `true`, because the service re-validates the replacement (`backend/services.py`); the replacement shows only in `notices`. **This is not real Gemini output.**
 - `error-429-quota`, `error-503-model-unavailable`, `error-502-*`, `error-500-unknown`: the fake client raised the error named in the file. The status, kind and message come from the real backend error mapping.
 - `error-500-internal-error`: `gemini_service.calculate_costs` was forced to raise, as in `tests/test_api_security.py`.
 - `error-429-rate-limited`: the audit limit was set to 1 per minute. This fixture is the second Gemini audit.

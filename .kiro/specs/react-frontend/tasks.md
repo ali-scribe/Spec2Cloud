@@ -346,18 +346,18 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 12.6 Checkpoint: run F and P
     - _Requirements: 1.3_
 
-- [ ] 13. Architecture explorer
-  - [ ] 13.1 Add `parseSafeDiagram` with fail-closed tests
+- [x] 13. Architecture explorer
+  - [x] 13.1 Add `parseSafeDiagram` with fail-closed tests
     - Files: `lib/diagramGrammar.ts`, `lib/diagramGrammar.test.ts`, and the exported `FALLBACK_DIAGRAM` string copied from a captured fixture (not hand-typed).
     - Acceptance (table-driven, deterministic generator, at least 100 generated valid diagrams):
       - every `diagram.mermaid` in the captured fixtures and the safe fallback diagram parse, and the parsed node and edge sets equal those encoded (round trip);
       - these fail closed with `{ok: false}` and never a partial graph: missing header, extra statements, a label with characters outside `[A-Za-z0-9 ./&+:,_()-]`, 16 nodes, 31 edges, malformed arrows, duplicate or reserved ids (the reserved list is read from `spec2cloud/mermaid.py` first, read-only), and injection-like input (`<script>`, `javascript:`, `click A callback`, `%%{init}`, `A["x"]:::cls`, `A["x"]-->B["y"]` on one line).
     - _Requirements: 17.1, 17.3, 11.6_
-  - [ ] 13.2 Add `layoutDiagram`
+  - [x] 13.2 Add `layoutDiagram`
     - Files: `lib/diagramGrammar.ts`, tests.
     - Acceptance: table-driven (at least 100 cases including cycles and isolated nodes): two runs give identical layer, order, x and y; every node appears exactly once; layers follow the longest path from a source; a cycle terminates by first appearance.
     - _Requirements: 17.2_
-  - [ ] 13.3 Add `DiagramView` (Mermaid, tier A) and `ConnectionList`
+  - [x] 13.3 Add `DiagramView` (Mermaid, tier A) and `ConnectionList`
     - Files: `components/results/DiagramView.tsx` (the only file allowed to hold the Mermaid SVG insertion, matching the existing ESLint exception and so no config change), `components/architecture/ConnectionList.tsx`, tests. Before wiring `themeVariables`, read the installed `mermaid@12.4.0` typings and use only keys that exist.
     - Acceptance (dynamic import mocked):
       - `initialize` is called with `securityLevel: "strict"`, `startOnLoad: false`, `htmlLabels: false` and nothing else for security;
@@ -367,7 +367,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - `ConnectionList` numbers `diagram.text`, is open by default on first visit and is the `aria-describedby` target;
       - a lint test confirms `dangerouslySetInnerHTML` appears only in `DiagramView.tsx`.
     - _Requirements: 5.1–5.9, 10.2, 10.8_
-  - [ ] 13.4 Add `DiagramExplorer` (tier B1) rendering and selection
+  - [x] 13.4 Add `DiagramExplorer` (tier B1) rendering and selection
     - Files: `components/architecture/DiagramExplorer.tsx`, tests.
     - Acceptance:
       - nodes are `<g role="button" tabIndex>` with escaped React text labels and `aria-label` of the label plus incoming and outgoing counts; edges are paths;
@@ -376,7 +376,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - the detail never shows a service, category or cost for a node;
       - hover and focus show a tooltip with the label and connection count.
     - _Requirements: 17.2, 17.4, 17.7, 17.8, 17.10, 17.13, 9.7_
-  - [ ] 13.5 Add zoom, fallback and the `SheetArchitecture` (S-03) shell
+  - [x] 13.5 Add zoom, fallback and the `SheetArchitecture` (S-03) shell
     - Files: `components/architecture/ZoomControls.tsx`, `components/results/SheetArchitecture.tsx`, tests.
     - Acceptance:
       - "+", "−" and "Fit" buttons and keys `+`, `-`, `0` work, and nothing needs drag or pinch;
@@ -384,7 +384,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - a skeleton frame of the final aspect ratio shows while loading;
       - at 1024 px and above the frame and component list sit side by side with the connection list in a Disclosure; below 768 px the component list comes first.
     - _Requirements: 17.3, 17.14–17.16, 8.6, 5.8_
-  - [ ] 13.6 Add `ComponentList`, `ComponentDetailPanel` and the exact-match cost join
+  - [x] 13.6 Add `ComponentList`, `ComponentDetailPanel` and the exact-match cost join
     - Files: `lib/componentCosts.ts`, `components/results/ComponentList.tsx`, `ComponentDetailPanel.tsx`, tests.
     - Acceptance:
       - table-driven (at least 100 pairs): a line is attributed to a component only when `line.service_name === component.cloud_service`; case differences, trimmed or padded strings and substrings never match;
@@ -393,7 +393,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - below 768 px the detail opens in a Drawer;
       - "Show cost in Line items" is rendered as a callback prop, wired in 14.2.
     - _Requirements: 4.12, 8.7, 17.5, 17.6, 17.12_
-  - [ ] 13.7 Checkpoint: run F and P
+  - [x] 13.7 Checkpoint: run F and P
     - _Requirements: 1.3_
 
 - [ ] 14. Shared selection

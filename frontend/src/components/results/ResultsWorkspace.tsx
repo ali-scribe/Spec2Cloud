@@ -7,7 +7,7 @@
  */
 import { memo, useMemo, useState, type ReactNode } from "react";
 
-import type { AuditResponse, CostResult, Risk, UsageItem } from "../../api";
+import type { AuditResponse, Component, CostResult, Diagram, FreeTierStep, Risk, UsageItem } from "../../api";
 import type { BaselineState } from "../../hooks/useBaseline";
 import type { RepriceStatus } from "../../hooks/useReprice";
 import { buildAuditView, type AuditView } from "../../lib/audit";
@@ -128,6 +128,9 @@ export function ResultsWorkspace({
         costs={shownCosts}
         usage={result.audit.usage}
         risks={result.audit.risks}
+        components={result.audit.components}
+        diagram={result.diagram}
+        steps={result.audit.free_tier_path}
         baseline={baseline}
         busy={loading || status === "recalculating"}
         dimmed={status === "pending" || status === "recalculating"}
@@ -141,13 +144,16 @@ interface SheetsProps {
   costs: CostResult;
   usage: readonly UsageItem[];
   risks: readonly Risk[];
+  components: readonly Component[];
+  diagram: Diagram;
+  steps: readonly FreeTierStep[];
   baseline: BaselineState;
   busy: boolean;
   dimmed: boolean;
 }
 
 /** The six sheets. Memoised: their props change only with a new result, costs or state. */
-const Sheets = memo(function Sheets({ view, costs, usage, risks, baseline, busy, dimmed }: SheetsProps) {
+const Sheets = memo(function Sheets({ view, costs, usage, risks, components, diagram, steps, baseline, busy, dimmed }: SheetsProps) {
   // Local line selection in S-01; task 14 replaces it with the shared Selection.
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const key = selectedKey !== null && costs.summary.lines.some((l) => l.pricing_key === selectedKey) ? selectedKey : null;
@@ -163,7 +169,14 @@ const Sheets = memo(function Sheets({ view, costs, usage, risks, baseline, busy,
         dimmed={dimmed}
       />
       <SheetLineItems costs={costs} usage={usage} busy={busy} dimmed={dimmed} />
-      <SheetArchitecture summary={view.projectSummary} components={view.components} diagram={view.diagram} />
+      <SheetArchitecture
+        summary={view.projectSummary}
+        components={components}
+        diagram={diagram}
+        notices={view.attribution.notices}
+        lines={costs.summary.lines}
+        steps={steps}
+      />
       <SheetFreePath steps={view.freeTierPath} />
       <SheetRisks risks={risks} />
       <SheetHiddenCosts traps={view.traps} />

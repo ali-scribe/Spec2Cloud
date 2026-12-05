@@ -1,12 +1,14 @@
 # Progress
 ## Works
-- Tasks 1-11, the Task 9 bug fix and the estimation roadmap committed (HEAD e2cf2b9, by the user).
-- Task 12 done except 12.4's delta text, uncommitted: composition bar (3 views), full S-02 table, useReprice (debounce, abort, stale-proof), useBaseline, BulletGraph, MoneyFigure, Revision via markRepriced.
-- Frontend: typecheck (3 projects), lint, 1,434 Vitest tests (58 files, two runs), 48 Playwright tests (axe, both themes, 360/1280 px; no proxy errors) and build (JS 106.62 kB gzip, CSS 6.83 kB) pass.
+- Tasks 1-12, the Task 9 bug fix and the estimation roadmap committed (HEAD 945492d, by the user).
+- Task 13 (architecture explorer) implemented and verified, uncommitted: typecheck, lint, 1,997 Vitest tests (64 files, twice), 56 Playwright tests and build (JS 113.07 kB gzip, CSS 7.20 kB; Mermaid lazy) passed.
+- "Diagram simplified for safety." shows from `diagram.valid` false or the core's exact replacement notice; a contract test pins the notice text to `spec2cloud/gemini.py`.
 - Python: 1,800 IDs identical; 1,790 passed, same 10 known failures; 94 golden pass, 25 hashes unchanged.
-- No dependencies added; nothing staged or committed by me.
+- No dependencies added; backend, API, pricing, Streamlit and existing fixtures unchanged; nothing staged or committed by me.
 ## In progress
-- Waiting for review of Task 12 before Task 13. Task 7.1 steering wording still needs approval.
+- Task 13 awaiting review and commit. Task 14 not started.
+- Task 7.1 steering wording still needs approval.
 ## Broken
-- 12.4 unticked: the baseline delta and percentage (Req 6.6, 19.3) are withheld because they would be browser arithmetic; needs a decision.
-- 12 of 15 `pricing.json` items have no verified price. Mermaid 12.4 theme variables unverified (Task 13). 10 known `tests/test_app.py` failures; Ruff not installed.
+- Task 12.4 unticked: baseline delta and percentage withheld (no browser money arithmetic); needs a decision.
+- Backend sends `diagram.valid` true for replaced Gemini diagrams (not changed; frontend relies on the notice text).
+- 12 of 15 `pricing.json` items have no verified price. 10 known `tests/test_app.py` failures; Ruff not installed.

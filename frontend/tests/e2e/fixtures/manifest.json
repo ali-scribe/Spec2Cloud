@@ -105,6 +105,14 @@
       "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated Gemini: tests/compat_support.FakeClient returned the Campus Carpool preset audit. Model names are the core defaults. Not real Gemini output. The primary model raised 429 first."
     },
     {
+      "file": "deterministic/audit-gemini-invalid-diagram.json",
+      "method": "POST",
+      "path": "/api/audits",
+      "status": 200,
+      "kind": null,
+      "note": "In-process TestClient; project .env not read; exchange rate is the labelled fallback (278). Simulated Gemini: tests/compat_support.FakeClient returned the Campus Carpool preset audit with an invalid mermaid_diagram (a dotted arrow), so the core replaced it with FALLBACK_DIAGRAM. diagram.valid is true because the service re-validates the replacement; the replacement is reported in notices. Model names are the core defaults. Not real Gemini output."
+    },
+    {
       "file": "deterministic/error-422-validation-users.json",
       "method": "POST",
       "path": "/api/costs",

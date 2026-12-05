@@ -1,59 +1,81 @@
 /**
- * S-03 Architecture, list form (Requirement 4.12; design.md tier A2):
- * the components from audit.components (name, category word and marker,
- * cloud service, purpose) and the connections from diagram.text, which is
- * also the diagram's text alternative. When diagram.valid is false the core
- * replaced Gemini's diagram, which is said in words. The rendered diagram and
- * the explorer are added in task 13.
+ * S-03 Architecture (Requirements 4.12, 5.1-5.9, 8.6, 17.1-17.16;
+ * DESIGN-SYSTEM.md 7.4).
+ *
+ * The drawing is chosen per diagram, always from `diagram.mermaid`:
+ * - parseSafeDiagram accepts it: the strict-grammar explorer (tier B1);
+ * - it is rejected (any line outside the grammar, more than 15 nodes or 30
+ *   edges): Mermaid in strict mode (tier A), loaded only then;
+ * - the explorer fails to render: the "could not be drawn" notice.
+ * The connection list (`diagram.text`) is always shown, open by default, and
+ * describes the drawing. "Diagram simplified for safety." shows above it when
+ * `diagram.valid` is false or when the API notices include the core's
+ * diagram-replacement notice (see lib/diagramNotices.ts: for Gemini results
+ * the backend re-validates the already-safe diagram, so `valid` stays true).
+ *
+ * Layout: from 1024 px the diagram (two thirds) and the component list (one
+ * third) sit side by side; below 768 px the component list comes first.
  */
-import type { ComponentView } from "../../lib/audit";
-import { CategoryMarker } from "../ui/CategoryMarker";
+import { useId, useMemo } from "react";
+
+import type { Component, Diagram, FreeTierStep, LineCost } from "../../api";
+import { parseSafeDiagram } from "../../lib/diagramGrammar";
+import { diagramWasReplaced } from "../../lib/diagramNotices";
+import { ConnectionList } from "../architecture/ConnectionList";
+import { DiagramBoundary } from "../architecture/DiagramBoundary";
+import { DiagramExplorer } from "../architecture/DiagramExplorer";
+import { ComponentList } from "./ComponentList";
+import { DiagramView, RENDER_FAILED_TEXT } from "./DiagramView";
 import { Sheet } from "./Sheet";
 
 export const DIAGRAM_SIMPLIFIED = "Diagram simplified for safety.";
+export const DIAGRAM_LABEL = "Architecture diagram";
 
 export interface SheetArchitectureProps {
   summary: string;
-  components: ComponentView[];
-  diagram: { text: string[]; valid: boolean };
+  components: readonly Component[];
+  /** The API's diagram: `mermaid` is the only source that is ever drawn. */
+  diagram: Diagram;
+  /** The API's `notices`, read only for the diagram-replacement notice. */
+  notices: readonly string[];
+  lines: readonly LineCost[];
+  steps: readonly FreeTierStep[];
+  /** "Show cost in Line items" (wired in task 14.2). */
+  onShowCost?: (cloudService: string) => void;
 }
 
-export function SheetArchitecture({ summary, components, diagram }: SheetArchitectureProps) {
+export function SheetArchitecture({ summary, components, diagram, notices, lines, steps, onShowCost }: SheetArchitectureProps) {
+  const listId = useId();
+  const parsed = useMemo(() => parseSafeDiagram(diagram.mermaid), [diagram.mermaid]);
+  const simplified = !diagram.valid || diagramWasReplaced(notices);
+  const failed = (
+    <p className="border-l-2 border-warn pl-3 text-sm text-text" data-diagram="failed">
+      {RENDER_FAILED_TEXT}
+    </p>
+  );
   return (
     <Sheet id="S-03">
       {summary && <p className="max-w-prose text-base text-text">{summary}</p>}
-      <div className="mt-4 grid gap-6 md:grid-cols-2">
-        <div>
-          <h3 className="text-sm font-semibold">Components</h3>
-          <ul className="mt-2 divide-y divide-rule">
-            {components.map((c, index) => (
-              <li key={`${c.name}-${index}`} className="py-2">
-                <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-semibold">{c.name}</span>
-                  <span className="text-sm text-text-2">{c.cloudService}</span>
-                </p>
-                <CategoryMarker category={c.category} className="mt-1 text-xs text-text-2" />
-                <p className="mt-1 text-sm text-text">{c.purpose}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3 className="text-sm font-semibold">Connections</h3>
-          {!diagram.valid && (
-            <p className="mt-2 border-l-2 border-warn pl-3 text-sm text-text" data-diagram-simplified="">
+      <div className="mt-4 flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-3" data-diagram-column="">
+          {simplified && (
+            <p className="border-l-2 border-warn pl-3 text-sm text-text" data-diagram-simplified="">
               {DIAGRAM_SIMPLIFIED}
             </p>
           )}
-          {diagram.text.length > 0 ? (
-            <ol className="mt-2 list-decimal space-y-1 pl-6 font-mono text-sm">
-              {diagram.text.map((line, index) => (
-                <li key={`${line}-${index}`}>{line}</li>
-              ))}
-            </ol>
+          {parsed.ok ? (
+            <DiagramBoundary fallback={failed}>
+              <DiagramExplorer diagram={parsed.diagram} label={DIAGRAM_LABEL} describedBy={listId} />
+            </DiagramBoundary>
           ) : (
-            <p className="mt-2 text-sm text-text-2">No connections were sent with this result.</p>
+            <div data-tier="mermaid">
+              <DiagramView mermaid={diagram.mermaid} describedBy={listId} label={DIAGRAM_LABEL} />
+            </div>
           )}
+          <ConnectionList text={diagram.text} id={listId} />
+        </div>
+        <div className="min-w-0 max-md:order-first" data-component-column="">
+          <ComponentList components={components} lines={lines} steps={steps} onShowCost={onShowCost} />
         </div>
       </div>
     </Sheet>
