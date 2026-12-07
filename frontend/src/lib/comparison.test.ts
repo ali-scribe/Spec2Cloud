@@ -22,8 +22,6 @@ describe("compareToBaseline", () => {
       direction: "increase",
       differencePkr: 1000,
       text: "+Rs. 1,000 vs 5,000-user baseline",
-      percent: expect.closeTo(200.08, 9),
-      percentText: "+200.1%",
       partial: false,
       partialNote: null,
     });
@@ -32,7 +30,7 @@ describe("compareToBaseline", () => {
   it("lower current cost uses a minus sign, never a plus", () => {
     const c = compareToBaseline(result(100, 12), result(5000, 512));
     expect(c).toMatchObject({ direction: "decrease", differencePkr: -500, text: "\u2212Rs. 500 vs 5,000-user baseline" });
-    expect(c.state === "compared" && c.percentText).toBe("\u221297.7%");
+    expect(c.state === "compared" && c.text.startsWith("+")).toBe(false);
   });
 
   it("equal cost", () => {
@@ -40,7 +38,6 @@ describe("compareToBaseline", () => {
       direction: "unchanged",
       differencePkr: 0,
       text: NO_CHANGE_TEXT,
-      percent: null,
     });
   });
 
@@ -52,9 +49,41 @@ describe("compareToBaseline", () => {
     expect(compareToBaseline(result(100, 101.5), result(5000, 100))).toMatchObject({ differencePkr: 2 });
   });
 
-  it("zero baseline gives no percentage (no Infinity or NaN)", () => {
+  it("a Rs. 0 baseline still gives a plain delta, with no Infinity or NaN", () => {
     const c = compareToBaseline(result(20_000, 617.16), result(5000, 0));
-    expect(c).toMatchObject({ direction: "increase", text: "+Rs. 617 vs 5,000-user baseline", percent: null, percentText: null });
+    expect(c).toMatchObject({ direction: "increase", differencePkr: 617, text: "+Rs. 617 vs 5,000-user baseline" });
+    expect(JSON.stringify(c)).not.toMatch(/Infinity|NaN/);
+  });
+
+  it.each<[number, number, "increase" | "decrease" | "unchanged"]>([
+    [100.5, 100, "unchanged"],
+    [100.4, 100, "unchanged"],
+    [100, 100.5, "unchanged"],
+    [101.5, 100, "increase"],
+    [100, 101.5, "decrease"],
+    [100.6, 100, "increase"],
+    [99.4, 100, "decrease"],
+  ])("direction comes from the rounded difference (%s vs %s is %s), so it always agrees with the text", (now, base, direction) => {
+    const c = compareToBaseline(result(20_000, now), result(5000, base));
+    expect(c).toMatchObject({ state: "compared", direction });
+    if (c.state !== "compared") return;
+    if (direction === "increase") expect(c.text.startsWith("+")).toBe(true);
+    if (direction === "decrease") expect(c.text.startsWith("\u2212")).toBe(true);
+    if (direction === "unchanged") expect(c.text).toBe(NO_CHANGE_TEXT);
+    expect(Math.sign(c.differencePkr)).toBe(direction === "increase" ? 1 : direction === "decrease" ? -1 : 0);
+  });
+
+  it("has no percentage, share or ratio field and never prints a percent sign", () => {
+    const cases = [
+      compareToBaseline(result(20_000, 1500.4), result(5000, 500)),
+      compareToBaseline(result(100, 12), result(5000, 512)),
+      compareToBaseline(auditFixture("audit-preset-e-commerce-mvp-20000").costs, auditFixture("audit-preset-e-commerce-mvp").costs),
+    ];
+    for (const c of cases) {
+      expect(c.state).toBe("compared");
+      expect(Object.keys(c).filter((k) => /percent|share|ratio/i.test(k))).toEqual([]);
+      expect(JSON.stringify(c)).not.toMatch(/%/);
+    }
   });
 
   it("floating-point noise in the totals does not show as a change", () => {
@@ -108,8 +137,7 @@ describe("compareToBaseline", () => {
       state: "compared",
       direction: "increase",
       differencePkr: 1896,
-      text: "+Rs. 1,896 vs 5,000-user baseline",
-      percent: null, // the 5,000-user known cost is Rs. 0
+      text: "+Rs. 1,896 vs 5,000-user baseline", // the 5,000-user known cost is Rs. 0
       partial: true,
     });
   });
@@ -117,11 +145,25 @@ describe("compareToBaseline", () => {
   it("captured fixtures: E-Commerce at 20,000 against its 5,000 audit", () => {
     const current = auditFixture("audit-preset-e-commerce-mvp-20000").costs;
     const baseline = auditFixture("audit-preset-e-commerce-mvp").costs;
-    // 6,054.84 − 258.54 = 5,796.30 → 5,796; 5,796.30 / 258.54 = 2,241.9%
+    // 6,054.84 − 258.54 = 5,796.30 → 5,796
     expect(compareToBaseline(current, baseline)).toMatchObject({
+      direction: "increase",
       differencePkr: 5796,
       text: "+Rs. 5,796 vs 5,000-user baseline",
-      percentText: "+2,241.9%",
+    });
+  });
+
+  it("captured fixtures: Lahore Food Rescue at 20,000 against its 5,000 audit", () => {
+    const current = auditFixture("audit-preset-lahore-food-rescue-20000").costs;
+    const baseline = auditFixture("audit-preset-lahore-food-rescue").costs;
+    // 617.16 − 0.0; Python round() gives 617 (app.py render_kpis). Both sides have unknown prices.
+    expect(compareToBaseline(current, baseline)).toMatchObject({
+      state: "compared",
+      direction: "increase",
+      differencePkr: 617,
+      text: "+Rs. 617 vs 5,000-user baseline",
+      partial: true,
+      partialNote: PARTIAL_COMPARISON_NOTE,
     });
   });
 

@@ -39,7 +39,7 @@ Light and dark palettes from `docs/design/DESIGN-SYSTEM.md` section 10. The Reac
 - Colour semantics: amber (`warn`) for partial or unknown values and warnings, danger for HIGH risk and errors, ink (drafting blue) for actions, links, focus and selection, green (`free`) for within-free-allowance lines, and category colours only on markers. Every coloured element also carries a word or sign.
 
 ## Layout
-- Landing (`/`): value proposition, "Start planning", value props, preset showcase from `/api/presets`, how it works. No number anywhere on `/` except inside the labelled Sample_Preview, which always shows 'Illustrative sample, not Gemini output'.
+- Landing (`/`): the product name, the value proposition and "Start planning", then the Sample_Preview (three presets from `/api/presets`, loaded only after user interaction), "How it is made" and "What you get, and the honest limits". No price, quota, rate or statistic anywhere on `/` except inside the labelled Sample_Preview, which always shows 'Illustrative sample, not Gemini output'. The product name and the footer's price-list date from `/api/health` are the only other digits.
 - Planner (`/plan`): from 1024 px, an input panel (360 px) beside the results; stacked below that width. Content width is capped at 1440 px.
 - Results order:
   1. header (project name, attribution, notices);

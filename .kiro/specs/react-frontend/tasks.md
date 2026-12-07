@@ -133,9 +133,9 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 6.2 Checkpoint: run F and P
     - _Requirements: 1.3_
 
-- [ ] 7. Steering alignment, design tokens and motion tokens
+- [x] 7. Steering alignment, design tokens and motion tokens
   - Replaces the earlier Tasks 7 to 13 (2026-12-01). Tasks 1 to 6 are unchanged. Steering edits need the exact wording approved first (Requirement 12.1); design.md "Steering and rule updates required" is the source.
-  - [ ] 7.1 Present the exact steering wording, then apply only the approved wording
+  - [x] 7.1 Present the exact steering wording, then apply only the approved wording
     - Files: `.kiro/steering/frontend-design.md` (palette table, radius and grid line, 150 ms cap, "no decorative motion", landing "No numbers", Diagram line), `.kiro/steering/tech-stack.md` (React Mermaid line), `.kiro/steering/security.md` (diagram line). `.kiro/steering/design.md` (Streamlit) is not touched.
     - Acceptance:
       - `git diff --stat` lists only those three steering files;
@@ -294,7 +294,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 11.6 Checkpoint: run F and P
     - _Requirements: 1.3_
 
-- [ ] 12. Cost intelligence: composition bar, line items, repricing, baseline
+- [x] 12. Cost intelligence: composition bar, line items, repricing, baseline
   - [x] 12.1 Add the pure composition model and `CompositionBar`
     - Files: `lib/composition.ts` (drawing ratios from API `net_cost_usd`, grouping, no printed derived numbers), `components/results/CompositionBar.tsx`, tests.
     - Acceptance:
@@ -327,10 +327,11 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - returning to 5,000 reuses `audit.costs` with no request;
       - no monetary figure changes without a completed response, and an invalid value sends nothing.
     - _Requirements: 6.1–6.5, 6.7–6.16, 15.2_
-  - [ ] 12.4 Add `useBaseline` and `BulletGraph`
+  - [x] 12.4 Add `useBaseline` and `BulletGraph`
     - Files: `hooks/useBaseline.ts`, `components/results/BulletGraph.tsx`, tests.
     - Acceptance:
-      - table-driven over `compareToBaseline()` results: `compared` shows the bar, the 2 px baseline tick, both API values, the delta text and the percentage only when `percentText` exists, with `partialNote` when partial;
+      - table-driven over `compareToBaseline()` results: `compared` shows the bar, the 2 px baseline tick, both API values and the delta text below the graph, with `partialNote` when partial; the direction words, `data-direction` and the delta all come from `compareToBaseline()` (the half-even rounded difference), so they always agree;
+      - no percentage is calculated or shown: `compareToBaseline()` has no percentage, share or ratio field, and no `%` is rendered;
       - `at_baseline` shows "This is the 5,000-user baseline" and no graph;
       - `missing_baseline` shows "Fetching the 5,000-user baseline..." while one extra `POST /api/costs` at 5,000 runs, at most once per result and never for a 5,000-user result;
       - `rate_mismatch` shows the exact "exchange rate changed" sentence;
@@ -417,19 +418,19 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 14.3 Checkpoint: run F and P
     - _Requirements: 1.3_
 
-- [ ] 15. Landing page
-  - [ ] 15.1 Add `HeroIllustration`
+- [x] 15. Landing page
+  - [x] 15.1 Add `HeroIllustration`
     - Files: `components/landing/HeroIllustration.tsx`, tests.
     - Acceptance: an inline SVG with `aria-hidden="true"`, a title-block corner "Illustration, not your app", no digit and no service name; the one-shot line drawing staggers by at most 120 ms and ends in the finished drawing, and with reduced motion (mocked) it starts finished.
     - _Requirements: 2.14, 14.2, 14.3, 14.7_
-  - [ ] 15.2 Add `useSamplePreview`
+  - [x] 15.2 Add `useSamplePreview`
     - Files: `hooks/useSamplePreview.ts`, tests.
     - Acceptance (IntersectionObserver and fetch mocked):
       - no request at mount; the first intersection or focus loads `GET /api/presets` if needed and `POST /api/audits {"preset": name}`;
       - results are cached per preset in memory for the visit, and nothing is written to storage;
       - status `idle`, `loading`, `ready`, `error`.
     - _Requirements: 2.6, 10.7_
-  - [ ] 15.3 Add `SamplePreview`
+  - [x] 15.3 Add `SamplePreview`
     - Files: `components/landing/SamplePreview.tsx`, tests.
     - Acceptance:
       - three preset tabs and three view tabs (Architecture, Cost, Risks), reusing `TitleBlock`, `CompositionBar` and `SheetRisks` in their "preview" variant and `ComponentList` plus `ConnectionList` for Architecture;
@@ -439,7 +440,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - on API failure it shows the hero, "The live sample needs the Spec2Cloud server. Start it, or open the planner." and "Start planning", with no currency text;
       - the test mocks the `mermaid` module and asserts it is never imported.
     - _Requirements: 2.6–2.12, 5.6_
-  - [ ] 15.4 Assemble `LandingPage`
+  - [x] 15.4 Assemble `LandingPage`
     - Files: `pages/LandingPage.tsx`, `components/landing/HowItIsMade.tsx`, `HonestLimits.tsx`, tests.
     - Acceptance:
       - sections in order: hero, Sample_Preview, "how it is made" (Describe, Propose, Price), "what you get and the honest limits";
@@ -449,7 +450,7 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - navigation to the planner uses the View Transitions API only when present, and a plain navigation otherwise;
       - below 768 px the order is headline, sentence, actions, Sample_Preview, with the hero illustration after the actions.
     - _Requirements: 2.1–2.5, 2.13, 8.9, 14.2_
-  - [ ] 15.5 Checkpoint: run F and P
+  - [x] 15.5 Checkpoint: run F and P
     - _Requirements: 1.3_
 
 - [ ] 16. Motion pass

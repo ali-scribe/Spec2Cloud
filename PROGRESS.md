@@ -1,14 +1,13 @@
 # Progress
 ## Works
-- Tasks 1-13, the Task 9 bug fix and the estimation roadmap committed (HEAD 2451ccd).
-- Task 14 (shared selection) implemented and verified, uncommitted: typecheck, lint, 2,212 Vitest tests (67 files), Playwright (70 before the announcement fix; selection/results/planner 44 after) and build (JS 115.36 kB gzip, CSS 7.23 kB; Mermaid lazy) passed.
-- A hash-restored selection is announced after "Plan ready" in one live-region message, once under StrictMode.
-- Hash `#select=line|component|node:<key>` via replaceState only; services never in the URL; read once for the first result; exact matches only.
-- Python: 1,800 IDs identical; 1,790 passed, same 10 known failures; 94 golden pass, 25 hashes unchanged.
-- No dependencies added; backend, API, pricing, Streamlit and fixtures unchanged; nothing staged or committed by me.
+- Tasks 1-14, the Task 9 bug fix and the estimation roadmap committed (HEAD 776c436).
+- Task 15 (landing page) implemented, uncommitted; Requirement 2.6 fixed: no sample request at load, loading only after a user scroll, focus into the preview or "Explore a sample".
+- After the 2.6 fix: typecheck, lint, 2,259 Vitest tests (72 files), landing E2E 22 and shell E2E 18 passed at 360 and 1280 px.
+- Before the fix: full Playwright 80 passed, build JS 119.54 kB gzip, CSS 7.34 kB; Python 1,790 passed, same 10 known failures, 94 golden, 25 hashes unchanged.
+- No dependencies added; backend, API, pricing, Streamlit, fixtures and ui components unchanged; nothing staged or committed by me.
 ## In progress
-- Task 14 awaiting review and commit. Task 15 not started.
-- Task 7.1 steering wording still needs approval.
+- Task 15 awaiting review and commit. Task 16 not started.
+- Task 7.1 closed: steering wording approved; landing line in `frontend-design.md` updated (one line), Tasks 7 and 7.1 ticked, uncommitted.
+- Task 12.4 done, uncommitted (Approach A): BulletGraph shows the API-based delta text, no percentage anywhere; Requirement 19.3 and the 12.4 acceptance updated; Tasks 12 and 12.4 ticked. Vitest 2,276 passed (72 files), typecheck, lint and results E2E 12 passed.
 ## Broken
-- Task 12.4 unticked: baseline delta and percentage withheld (no browser money arithmetic); needs a decision.
 - 12 of 15 `pricing.json` items have no verified price. 10 known `tests/test_app.py` failures; Ruff not installed.

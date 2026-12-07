@@ -6,11 +6,12 @@
  * tick on a drawing scale from 0 to the larger value. The scale is drawing
  * only and is never printed.
  *
- * Task 12 instruction: the browser computes no money, so this component
- * prints no difference and no percentage. It states the direction in words
- * (above, below or the same as the baseline), which is a comparison of two
- * API values, not a calculation. compareToBaseline() still decides which
- * state applies (at baseline, rate mismatch, partial).
+ * Below the graph it shows the delta text from compareToBaseline() ("+Rs. N
+ * vs 5,000-user baseline", "−Rs. N …" or "no change …"), the single delta
+ * subtraction Requirements 6.6 and 10.4 allow. No percentage is computed or
+ * shown (Requirement 19.3). compareToBaseline() is the only source of the
+ * direction, so the words, the delta and data-direction always agree. An
+ * increase is neutral ink with a plus sign, never green (19.7).
  */
 import type { CostResult } from "../../api";
 import type { BaselineState } from "../../hooks/useBaseline";
@@ -66,7 +67,7 @@ export function BulletGraph({ current, baseline }: BulletGraphProps) {
   // Drawing only (Requirement 19.2); neither ratio is printed.
   const barScale = max > 0 ? now / max : 0;
   const tickScale = max > 0 ? ref / max : 0;
-  const direction = now > ref ? "increase" : now < ref ? "decrease" : "unchanged";
+  const { direction } = comparison;
 
   return (
     <figure className="mt-3" data-baseline="compared" data-direction={direction}>
@@ -85,6 +86,9 @@ export function BulletGraph({ current, baseline }: BulletGraphProps) {
           <dd className="font-mono tabular-nums">{formatPkr(ref)}</dd>
         </div>
       </dl>
+      <p className="mt-2 font-mono text-sm tabular-nums text-text" data-delta="">
+        {comparison.text}
+      </p>
       {comparison.partialNote && <p className="mt-2 text-sm text-text">{comparison.partialNote}</p>}
     </figure>
   );

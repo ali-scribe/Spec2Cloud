@@ -1,14 +1,16 @@
 /**
- * The change against the 5,000-user baseline (Requirement 6.6, D3).
+ * The change against the 5,000-user baseline (Requirements 6.6, 10.4, 19.3; D3).
  *
  * Both totals come from the API: the current CostResult and a baseline
  * CostResult the caller already holds (the Audit_Result requested at 5,000,
  * or one POST /api/costs at 5,000). This module never calls the API and
- * never scales a cost by users: it only subtracts two server totals, rounds
- * half-even like app.py (round()), and labels the result.
+ * never scales a cost by users. Its only arithmetic is the single delta
+ * subtraction that Requirement 10.4 allows: it subtracts two server totals,
+ * rounds half-even like app.py (round()), and labels the result. It computes
+ * no percentage, share or ratio (Requirement 19.3).
  */
 import type { CostResult } from "../api/types";
-import { formatPercent, formatPkr, roundHalfEven } from "./format";
+import { formatPkr, roundHalfEven } from "./format";
 import { BASELINE_USERS } from "./limits";
 
 export const BASELINE_SUFFIX = "vs 5,000-user baseline";
@@ -41,15 +43,12 @@ export interface ComparisonCompared {
   state: "compared";
   currentUsers: number;
   baselineUsers: number;
+  /** From the rounded difference, so it always agrees with `text`. */
   direction: ComparisonDirection;
   /** Current minus baseline net_known_pkr, rounded half-even to whole rupees. */
   differencePkr: number;
   /** "+Rs. 1,896 vs 5,000-user baseline", "−Rs. 12 …" or "no change …". */
   text: string;
-  /** Change in percent of the baseline, or null when the baseline is Rs. 0 (not meaningful). */
-  percent: number | null;
-  /** "+12.5%", or null with `percent`. */
-  percentText: string | null;
   /** True when either result has unknown prices: only known costs are compared. */
   partial: boolean;
   partialNote: string | null;
@@ -80,7 +79,6 @@ export function compareToBaseline(
     direction === "unchanged"
       ? NO_CHANGE_TEXT
       : `${direction === "increase" ? "+" : MINUS}${formatPkr(Math.abs(differencePkr))} ${BASELINE_SUFFIX}`;
-  const percent = base > 0 ? ((now - base) / base) * 100 : null;
   const partial = current.summary.has_unknown || baseline.summary.has_unknown;
 
   return {
@@ -90,8 +88,6 @@ export function compareToBaseline(
     direction,
     differencePkr,
     text,
-    percent,
-    percentText: percent === null ? null : formatPercent(percent, 1, true),
     partial,
     partialNote: partial ? PARTIAL_COMPARISON_NOTE : null,
   };

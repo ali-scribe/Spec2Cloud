@@ -3,6 +3,9 @@
  * the audit's risk notes, each with its severity marker and word, title,
  * explanation and a monospace "Fix:" line. API order by default; "Sort by
  * severity" uses the existing sortRisksBySeverity helper.
+ *
+ * `variant="preview"` (landing Sample_Preview) renders the same list and
+ * toggle without the S-05 sheet frame and heading.
  */
 import { useState } from "react";
 
@@ -15,7 +18,7 @@ import { Sheet } from "./Sheet";
 
 export const SORT_LABEL = "Sort by severity";
 
-export function SheetRisks({ risks }: { risks: readonly Risk[] }) {
+export function SheetRisks({ risks, variant = "sheet" }: { risks: readonly Risk[]; variant?: "sheet" | "preview" }) {
   const [sorted, setSorted] = useState(false);
   const shown = (sorted ? sortRisksBySeverity(risks) : [...risks]).map(riskView);
   const toggle = (
@@ -33,8 +36,7 @@ export function SheetRisks({ risks }: { risks: readonly Risk[] }) {
       {SORT_LABEL}
     </button>
   );
-  return (
-    <Sheet id="S-05" actions={toggle}>
+  const list = (
       <ol className="flex flex-col gap-4">
         {shown.map((risk, index) => (
           <li key={`${risk.title}-${index}`} className="border-l-2 border-rule pl-4" data-risk-severity={risk.severity.level}>
@@ -50,6 +52,18 @@ export function SheetRisks({ risks }: { risks: readonly Risk[] }) {
           </li>
         ))}
       </ol>
+  );
+  if (variant === "preview") {
+    return (
+      <div className="flex flex-col gap-3" data-risks-preview="">
+        <div className="flex justify-end">{toggle}</div>
+        {list}
+      </div>
+    );
+  }
+  return (
+    <Sheet id="S-05" actions={toggle}>
+      {list}
     </Sheet>
   );
 }

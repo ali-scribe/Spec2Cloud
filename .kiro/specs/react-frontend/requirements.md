@@ -427,7 +427,7 @@ This document was updated to match the approved design system in `docs/design/DE
 
 1. WHEN the users value differs from 5,000, THE App SHALL show a bullet graph below the PKR figure with one bar for the current `net_known_pkr` and a 2 px tick for the baseline `net_known_pkr`, each labelled with its API value.
 2. THE bullet graph SHALL use a scale from 0 to the larger of the two API values, for drawing only.
-3. THE App SHALL show the text from `compareToBaseline()` below the graph, the percentage only when `percentText` exists, and `partialNote` when either side is partial.
+3. WHEN `compareToBaseline()` reports `compared`, THE App SHALL show its delta text below the graph ("+Rs. N vs 5,000-user baseline", "−Rs. N vs 5,000-user baseline" or "no change vs 5,000-user baseline", from the single delta subtraction of 6.6), with the direction taken only from `compareToBaseline()`, and `partialNote` when either side is partial. THE App SHALL NOT calculate or display a percentage change, share or ratio against the baseline (Requirement 10.4).
 4. WHERE `compareToBaseline()` reports `at_baseline`, THE App SHALL show "This is the 5,000-user baseline" and no graph.
 5. WHERE `compareToBaseline()` reports `unavailable` with reason `missing_baseline`, THE App SHALL show "Fetching the 5,000-user baseline..." while the extra request runs and then the graph.
 6. WHERE `compareToBaseline()` reports `unavailable` with reason `rate_mismatch`, THE App SHALL show "The exchange rate changed between the two results, so they are not compared. Recalculate to compare."
