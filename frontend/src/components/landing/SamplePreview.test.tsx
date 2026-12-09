@@ -13,6 +13,7 @@ import type { AuditResponse } from "../../api";
 import { HealthContext, type HealthState } from "../../hooks/useHealth";
 import { clearSamplePreviewCache, useSamplePreview } from "../../hooks/useSamplePreview";
 import { buildAuditView } from "../../lib/audit";
+import { recordAnimations, stubReducedMotion } from "../../test/animations";
 import { mockApi, type RouteReply } from "../../test/fetchMock";
 import { auditFixture, capturedReply, healthFixture } from "../../test/fixtures";
 import {
@@ -86,6 +87,36 @@ describe("SamplePreview loading", () => {
     });
     await waitFor(() => expect(region().querySelector("[data-preview-ready]")).not.toBeNull());
     expect(region().querySelector("[data-preview-ready]")).toHaveClass(size as string);
+  });
+});
+
+describe("SamplePreview reveal", () => {
+  it("ready content replaces the skeleton with rows fading from 0.6, 40 ms apart; none under reduced motion", async () => {
+    const rec = recordAnimations();
+    try {
+      stubReducedMotion(false);
+      const { region } = await openFirst();
+      const ready = region().querySelector("[data-preview-ready]") as HTMLElement;
+      const rows = rec.calls.filter((c) => c.target.parentElement === ready);
+      expect(rows).toHaveLength(ready.children.length);
+      rows.forEach((c, i) => {
+        expect(c.keyframes[0]).toEqual({ opacity: 0.6 });
+        expect(c.options).toMatchObject({ duration: 180, delay: Math.min(i, 5) * 40 });
+      });
+    } finally {
+      rec.restore();
+    }
+  });
+
+  it("reduced motion reveals at once", async () => {
+    const rec = recordAnimations();
+    try {
+      stubReducedMotion(true);
+      await openFirst();
+      expect(rec.calls.filter((c) => c.target.closest("[data-preview-ready]"))).toHaveLength(0);
+    } finally {
+      rec.restore();
+    }
   });
 });
 

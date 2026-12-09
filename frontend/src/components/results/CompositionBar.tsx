@@ -14,9 +14,10 @@
  * "Show in table" asks the workspace to move to the line's S-02 row; nothing
  * else here scrolls.
  */
-import { useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 
 import type { CostResult } from "../../api";
+import { MAX_FLIP_ITEMS, cancelAll, flipFrom, type Box } from "../../lib/animate";
 import {
   buildComposition,
   GROUP_LABELS,
@@ -63,11 +64,13 @@ interface SegmentProps {
   onToggle: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
   buttonRef: (element: HTMLButtonElement | null) => void;
+  /** FLIP key and kind: "strip" moves and scales, "line" scales from the left. */
+  flip: { key: string; kind: "strip" | "line" };
 }
 
-function Segment({ line, selected, className, wrapperClassName, wrapperStyle, onToggle, onKeyDown, buttonRef }: SegmentProps) {
+function Segment({ line, selected, className, wrapperClassName, wrapperStyle, onToggle, onKeyDown, buttonRef, flip }: SegmentProps) {
   return (
-    <span className={cx("flex", wrapperClassName)} style={wrapperStyle}>
+    <span className={cx("flex origin-left", wrapperClassName)} style={wrapperStyle} data-flip={flip.key} data-flip-kind={flip.kind}>
       <Tooltip content={line.tooltip} className="w-full">
         <button
           ref={buttonRef}
@@ -93,10 +96,17 @@ export function CompositionBar({ costs, selectedKey, onSelect, outlinedKeys, onS
   const tableId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  function segment(line: CompositionLine, index: number, count: number, rest: Pick<SegmentProps, "className" | "wrapperClassName" | "wrapperStyle">) {
+  function segment(
+    line: CompositionLine,
+    index: number,
+    count: number,
+    rest: Pick<SegmentProps, "className" | "wrapperClassName" | "wrapperStyle">,
+    kind: "strip" | "line" = "strip",
+  ) {
     return (
       <Segment
         key={line.pricingKey}
+        flip={{ key: `${kind}:${line.pricingKey}`, kind }}
         line={line}
         selected={line.pricingKey === selectedKey || (outlinedKeys?.has(line.pricingKey) ?? false)}
         onToggle={() => onSelect(selectedKey === line.pricingKey ? null : line.pricingKey)}
@@ -114,11 +124,38 @@ export function CompositionBar({ costs, selectedKey, onSelect, outlinedKeys, onS
     );
   }
 
+  // FLIP on new API values (a reprice), never on the first render or a view switch: each segment
+  // animates from its old box to its new one with transform only, over `slow`. At most 15 are measured.
+  const figure = useRef<HTMLElement>(null);
+  const boxes = useRef<Map<string, Box>>(new Map());
+  const shownCosts = useRef(costs);
+  useLayoutEffect(() => {
+    const root = figure.current;
+    if (!root) return;
+    const elements = [...root.querySelectorAll<HTMLElement>("[data-flip]")].slice(0, MAX_FLIP_ITEMS);
+    const next = new Map<string, Box>();
+    for (const el of elements) {
+      const r = el.getBoundingClientRect();
+      next.set(el.dataset.flip ?? "", { left: r.left, width: r.width });
+    }
+    const changed = shownCosts.current !== costs;
+    shownCosts.current = costs;
+    const before = boxes.current;
+    boxes.current = next;
+    if (!changed) return;
+    const running = elements.map((el) => {
+      const from = before.get(el.dataset.flip ?? "");
+      const to = next.get(el.dataset.flip ?? "");
+      return from && to ? flipFrom(el, from, to, el.dataset.flipKind === "strip") : null;
+    });
+    return () => cancelAll(running);
+  }, [costs, view]);
+
   const selected = model.lines.find((l) => l.pricingKey === selectedKey) ?? null;
   const strip = model.allFree ? model.free : [...model.paid, ...model.free];
 
   return (
-    <figure className={cx("mt-4", dimmed && "opacity-60")} aria-describedby={summaryId} data-composition="">
+    <figure ref={figure} className={cx("mt-4", dimmed && "opacity-60")} aria-describedby={summaryId} data-composition="">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SegmentedControl label="Cost view" value={view} options={VIEWS} onChange={setView} />
         <TextButton aria-expanded={asTable} aria-controls={tableId} onClick={() => setAsTable((v) => !v)}>
@@ -174,14 +211,14 @@ export function CompositionBar({ costs, selectedKey, onSelect, outlinedKeys, onS
                       wrapperClassName: "min-w-2",
                       // Drawing scale only (Requirement 15.5); never printed.
                       wrapperStyle: { width: `${line.scale * 100}%` },
-                    })
+                    }, "line")
                   : segment(line, i, model.byLine.length, {
                       className: cx(
                         "h-4 rounded-control border-2",
                         line.group === "free" ? "border-chart-free" : "border-dashed border-chart-unknown",
                       ),
                       wrapperClassName: "w-16 shrink-0",
-                    })}
+                    }, "line")}
               </span>
               <EvidenceMarker status={line.status} amountText={line.amountText} className="text-sm" />
             </li>

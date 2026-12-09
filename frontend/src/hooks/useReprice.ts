@@ -112,7 +112,9 @@ export function useReprice({ result, resultId, users, held = [], onUpdated }: Re
     updated: false,
     updates: 0,
   }));
-  const controller = useRef<AbortController | null>(null);
+  // The request in flight and the users value it asks for (set synchronously, so a second commit in
+  // the same tick still sees it).
+  const controller = useRef<{ abort: AbortController; users: number } | null>(null);
   const nextId = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shownUsers = state.shown?.summary.users ?? null;
@@ -131,7 +133,12 @@ export function useReprice({ result, resultId, users, held = [], onUpdated }: Re
     timer.current = null;
     const { result: audit, resultId: id, users: target, held: known, onUpdated: notify, shownUsers: now } = latest.current;
     if (!audit || !isValidUsers(target)) return;
-    controller.current?.abort();
+    // No duplicate: the same value is already being fetched, or is already shown with nothing in flight
+    // (for example the debounce fired and finished before Enter). Retry after a failure still runs,
+    // because a failed value is never the shown one.
+    if (controller.current?.users === target) return;
+    if (target === now && controller.current === null) return;
+    controller.current?.abort.abort();
     controller.current = null;
     const reuse = [audit.costs, ...known].find((c) => c && c.summary.users === target);
     if (reuse) {
@@ -140,7 +147,7 @@ export function useReprice({ result, resultId, users, held = [], onUpdated }: Re
     }
     const requestId = ++nextId.current;
     const current = new AbortController();
-    controller.current = current;
+    controller.current = { abort: current, users: target };
     dispatch({ type: "start", users: target, requestId });
     calculateCosts({ usage: audit.audit.usage, users: target }, { signal: current.signal }).then(
       (costs) => {
@@ -167,7 +174,7 @@ export function useReprice({ result, resultId, users, held = [], onUpdated }: Re
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     if (controller.current) {
-      controller.current.abort();
+      controller.current.abort.abort();
       controller.current = null;
     }
     if (!hasResult || users === shownUsers) return;
@@ -182,7 +189,7 @@ export function useReprice({ result, resultId, users, held = [], onUpdated }: Re
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current);
-      controller.current?.abort();
+      controller.current?.abort.abort();
     },
     [],
   );

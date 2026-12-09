@@ -453,20 +453,29 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
   - [x] 15.5 Checkpoint: run F and P
     - _Requirements: 1.3_
 
-- [ ] 16. Motion pass
-  - [ ] 16.1 Implement the remaining named motions
-    - Files: `components/results/TitleBlock.tsx` (rule drawn once on a new Audit_Result), `components/ui/Skeleton.tsx` and the results reveal (opacity from 0.6, 40 ms stagger, at most 6 rows), bar `scaleX` from a fixed origin in `CompositionBar.tsx` and `BulletGraph.tsx`, the indeterminate progress indicator, the Explorer one-shot edge marker (CSS or Web Animations API), Disclosure, Drawer and Popover transitions, all using the 7.3 tokens.
-    - Acceptance: each motion uses only `opacity`, `transform` or colour, uses a token duration, and ends in a settled state with no looping animation (only the indeterminate progress indicator loops, and only while a request runs).
+- [x] 16. Motion pass
+  - [x] 16.1 Implement the remaining named motions
+    - Files: `components/results/TitleBlock.tsx` (rule drawn once on a new Audit_Result), `components/ui/Skeleton.tsx` and the results reveal (opacity from 0.6, 40 ms stagger, at most 6 rows), bar `scaleX` from a fixed origin in `CompositionBar.tsx` and `BulletGraph.tsx`, the indeterminate progress indicator, the Explorer one-shot edge marker (CSS or Web Animations API), Disclosure, Drawer, Popover and Tooltip transitions, all using the 7.3 tokens.
+    - Done (approved decisions 1=B plus Tooltip, 2=A, 3=A), uncommitted:
+      - shared Web Animations helpers in `lib/animate.ts` (capability and reduced-motion guards, cancel on unmount); no CSS change;
+      - `IndeterminateProgress.tsx` (1,200 ms `scaleX` sweep, only while mounted) replaces both `animate-pulse` bars;
+      - the reveal lives where skeletons are replaced (`DiagramView.tsx`, `SamplePreview.tsx`); `Skeleton.tsx` itself is unchanged and no new skeletons were added;
+      - `CompositionBar` and `BulletGraph` use FLIP (`translateX` and `scaleX`, `slow`) only when API values change;
+      - Disclosure (`base`), Popover (`fast`, exit 100 ms), Drawer (`slow`, 8 px, exit 182 ms) and Tooltip (`fast`, no exit) enter from 0.6 opacity; closing overlays stay mounted and `inert` until the exit ends; `ComponentList` keeps the Drawer mounted for its exit;
+      - view transitions are timed at `expressive` (300 ms) on the root pseudo-elements.
+    - Acceptance: each motion uses only `opacity`, `transform` or colour, uses a token duration, and ends in a settled state with no looping animation (only the indeterminate progress indicator loops, and only while a request runs). One documented exception: the landing hero draws its connection lines with `stroke-dashoffset` (design.md "Landing page", Requirement 2.14), allowed in `HeroIllustration.tsx` only. The progress cycle (1,200 ms, `PROGRESS_CYCLE_MS` in `lib/motion.ts`) is a special indicator cycle, not an entrance or exit duration.
     - _Requirements: 14.2–14.6, 14.9–14.11_
-  - [ ] 16.2 Add the motion tests
+  - [x] 16.2 Add the motion tests
     - Files: `src/lib/motion.audit.test.ts`, per-component tests.
+    - Done, uncommitted: `motion.audit.test.ts` scans every non-test source under `src/` with documented allowlists (hero `stroke-dashoffset`, the one progress loop, the listed opacity fades, expressive-token users) and proves each rule fires on injected violations; reduced-motion tests added for Popover, the Mermaid drawing reveal and Disclosure opening; the CompositionBar strip FLIP is checked against cumulative fake layouts; progress cancellation is tested through TitleBlock `loading` and the ResultsWorkspace reprice states. `PROGRESS_CYCLE_MS` moved to `lib/motion.ts`.
     - Acceptance:
       - a source scan finds no `transition-all` and no animation of `width`, `height`, `top` or `left` in `src/**/*.{css,tsx}`;
-      - table-driven: each expressive duration used is 300–500 ms, staggers are at most 120 ms, transforms at most 8 px;
+      - table-driven: each expressive duration used is 300–500 ms, staggers are at most 120 ms, transforms at most 8 px (entrance and exit shifts; the FLIP bar and tick rescale follow API values and the hero and edge markers follow their paths, so they are checked for `transform` only, not for distance);
       - one reduced-motion test per motion (`matchMedia` mocked): hero drawing, edge marker, Title_Block rule, view transition, money crossfade, bar scale, skeleton fade and stagger, indeterminate progress, Disclosure, Drawer, Popover and Tooltip, each becomes an instant change or static text with all functions still working;
       - content is readable from the first frame (no opacity below 0.6 on content).
     - _Requirements: 11.8, 14.1–14.11_
-  - [ ] 16.3 Checkpoint: run F and P
+  - [x] 16.3 Checkpoint: run F and P
+    - Done 2026-12-09, uncommitted, each command run alone: typecheck, lint, Vitest 2,368 passed (77 files, motion audit included), build (JS 121.67 kB gzip, CSS 7.29 kB, no unused motion utilities, Mermaid lazy), Playwright 96 passed; Python 1,800 IDs identical, 1,790 passed, the same 10 `tests/test_app.py` failures, 0 skipped, 94 golden, 25 hashes unchanged; protected files unchanged against `fa5f85d`; `git diff --check` clean.
     - _Requirements: 1.3_
 
 - [ ] 17. End-to-end, accessibility, security, bundle and final checks

@@ -80,8 +80,15 @@ describe("reduced motion in index.css", () => {
     expect(reducedBlock).toContain("transition-duration: 0.01ms !important;");
   });
 
-  it("never uses transition-all or animates layout properties", () => {
-    expect(css).not.toMatch(/transition-all|transition:\s*all/);
+  // Tailwind scans test files for class names, so the forbidden utility is built from pieces here;
+  // written out in full it would put an unused rule in the production CSS.
+  const transitionAll = ["transition", "all"].join("-");
+
+  it("never transitions all properties or animates layout properties", () => {
+    expect(css).not.toMatch(new RegExp(`${transitionAll}|transition:\\s*all`));
+    // The check still fires on a deliberate violation.
+    expect(`.x { @apply ${transitionAll}; }`).toMatch(new RegExp(`${transitionAll}|transition:\\s*all`));
+    expect(".x { transition: all 200ms; }").toMatch(new RegExp(`${transitionAll}|transition:\\s*all`));
     expect(css).not.toMatch(/transition(-property)?:[^;]*\b(width|height|top|left)\b/);
     for (const block of css.matchAll(/@keyframes[^{]*\{([\s\S]*?)\n\}/g)) {
       expect(block[1]).not.toMatch(/\b(width|height|top|left)\s*:/);

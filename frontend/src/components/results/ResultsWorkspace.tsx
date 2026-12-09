@@ -22,6 +22,7 @@ import { SheetHiddenCosts } from "./SheetHiddenCosts";
 import { SheetLineItems } from "./SheetLineItems";
 import { SheetRisks } from "./SheetRisks";
 import { SheetSummary } from "./SheetSummary";
+import { IndeterminateProgress } from "./IndeterminateProgress";
 import { TitleBlock } from "./TitleBlock";
 import { lineRowId, sheetDomId } from "./sheets";
 
@@ -73,9 +74,7 @@ function RepriceNote({ reprice }: { reprice: RepriceView }) {
     return (
       <div className="border-l-2 border-ink bg-surface py-2 pl-3 pr-3 text-sm text-text" data-reprice="recalculating">
         <p>{recalculatingText(reprice.targetUsers)}</p>
-        <div role="progressbar" aria-label={recalculatingText(reprice.targetUsers)} className="mt-2 h-1 w-full overflow-hidden bg-surface-2">
-          <div className="h-full w-1/3 bg-ink motion-safe:animate-pulse" />
-        </div>
+        <IndeterminateProgress label={recalculatingText(reprice.targetUsers)} className="mt-2 bg-surface-2" />
       </div>
     );
   }

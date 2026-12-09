@@ -37,6 +37,14 @@ export const BAND_LIMITS: Readonly<Record<MotionBand, readonly [number, number]>
   expressive: [300, 500],
 };
 
+/**
+ * One cycle of the indeterminate progress line (DESIGN-SYSTEM.md 9.2). This is
+ * not an entrance or exit duration and sits outside the three bands: it is
+ * the only motion allowed to repeat, and only while a request is pending.
+ * Under reduced motion the line does not move at all.
+ */
+export const PROGRESS_CYCLE_MS = 1200;
+
 export const STAGGER_MS = 40;
 export const STAGGER_MAX_ITEMS = 6;
 export const EXPRESSIVE_STAGGER_MS = 120;

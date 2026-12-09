@@ -14,9 +14,12 @@
  * - Hover or focus shows a tooltip with the label and connection count.
  * - Zoom: "+", "−", "Fit" and the keys +, - and 0; the frame scrolls inside
  *   itself. Controls show only when the drawing is wider than the frame.
- * The one-shot edge marker (17.9) is added in task 16.
+ * - Selecting a node sends a one-shot marker along each of its edges (17.9).
  */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+
+import { MAX_MARKER_EDGES, cancelAll, travelAlong } from "../../lib/animate";
+import { STAGGER_MS } from "../../lib/motion";
 
 import {
   GAP_Y,
@@ -205,6 +208,20 @@ export function DiagramExplorer({ diagram, label, describedBy, selectedNodeId, o
     }
   }
 
+  // Edge marker (Requirement 17.9): when the selected node changes, a 6 px marker travels each of its
+  // edges once over `travel`, starting 40 ms apart, at most 30 edges. None under reduced motion.
+  const drawing = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    if (selected === null) return;
+    const groups = [...(drawing.current?.querySelectorAll<SVGGElement>("[data-edge]") ?? [])]
+      .filter((g) => g.querySelector("[data-edge-marker]"))
+      .slice(0, MAX_MARKER_EDGES);
+    const running = groups.map((g, index) =>
+      travelAlong(g.querySelector<SVGPathElement>('[data-edge-path="active"]'), g.querySelector("[data-edge-marker]"), index * STAGGER_MS),
+    );
+    return () => cancelAll(running);
+  }, [selected]);
+
   const shown = preview ? byId.get(preview) : undefined;
   const selectedNode = selected ? byId.get(selected) : undefined;
   const incoming = selected ? laid.edges.filter((e) => e.to === selected) : [];
@@ -220,6 +237,7 @@ export function DiagramExplorer({ diagram, label, describedBy, selectedNodeId, o
       )}
       <div ref={frame} className="relative max-h-[32rem] overflow-auto rounded-panel border border-rule bg-surface" onKeyDown={onFrameKeyDown} data-frame="">
         <svg
+          ref={drawing}
           width={drawingWidth * zoom}
           height={drawingHeight * zoom}
           viewBox={`${-PAD} ${-PAD} ${drawingWidth} ${drawingHeight}`}
@@ -253,7 +271,15 @@ export function DiagramExplorer({ diagram, label, describedBy, selectedNodeId, o
             const d = edgePath(from, to);
             return (
               <g key={`${edge.from}-${edge.to}-${i}`} className={cx(selected && !active ? "opacity-40" : undefined)} data-edge={`${edge.from}->${edge.to}`}>
-                <path d={d} fill="none" strokeWidth={active ? 2 : 1.5} className={active ? "stroke-ink" : "stroke-control"} markerEnd={`url(#${markerId})`} />
+                <path
+                  d={d}
+                  fill="none"
+                  strokeWidth={active ? 2 : 1.5}
+                  className={active ? "stroke-ink" : "stroke-control"}
+                  markerEnd={`url(#${markerId})`}
+                  data-edge-path={active ? "active" : undefined}
+                />
+                {active && <circle r={3} cx={0} cy={0} opacity={0} className="pointer-events-none fill-ink" aria-hidden="true" data-edge-marker="" />}
                 {edge.label && (
                   <text
                     x={(from.x + to.x) / 2 + NODE_WIDTH / 2 + 6}

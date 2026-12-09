@@ -17,9 +17,10 @@
  * size; on any failure the hero illustration, the server sentence and
  * "Start planning" replace it, with no monetary value.
  */
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import type { AuditResponse } from "../../api";
+import { revealChildren } from "../../lib/animate";
 import { useHealthState } from "../../hooks/useHealth";
 import type { SamplePreviewApi } from "../../hooks/useSamplePreview";
 import { buildAuditView } from "../../lib/audit";
@@ -91,6 +92,10 @@ function ArchitectureView({ result }: { result: AuditResponse }) {
 function PresetPanel({ preview, priceListDate }: { preview: SamplePreviewApi; priceListDate: string | null }) {
   const [view, setView] = useState<View>("architecture");
   const { result, status, selectedPreset } = preview;
+  // Ready content replaces the skeleton: rows fade 0.6 to 1, staggered 40 ms (instant under reduced motion).
+  const ready = useRef<HTMLDivElement>(null);
+  const shown = status === "ready" ? result : null;
+  useLayoutEffect(() => (shown ? revealChildren(ready.current) : undefined), [shown]);
   if (status !== "ready" || !result || !selectedPreset) {
     return <Skeleton width="100%" height="34rem" className={BODY_HEIGHT} />;
   }
@@ -107,7 +112,7 @@ function PresetPanel({ preview, priceListDate }: { preview: SamplePreviewApi; pr
       ),
   }));
   return (
-    <div className={`flex flex-col gap-4 ${BODY_HEIGHT}`} data-preview-ready="">
+    <div ref={ready} className={`flex flex-col gap-4 ${BODY_HEIGHT}`} data-preview-ready="">
       <TitleBlock variant="result" result={result} priceListDate={priceListDate} />
       <Tabs label="Sample view" value={view} items={items} onChange={setView} />
       <div>

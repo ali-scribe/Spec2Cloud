@@ -8,12 +8,17 @@
  * A value the server did not send is shown as "Not available", never guessed.
  * The empty frame shows field names and dashes only, never a number.
  */
+import { useLayoutEffect, useRef } from "react";
+
 import type { AuditResponse, CostResult } from "../../api";
+import { play } from "../../lib/animate";
+import { EASING, durationMs } from "../../lib/motion";
 import { formatRate, formatUsers } from "../../lib/format";
 import { attribution } from "../../lib/model";
 import { priceCheckedText, revisionText, signatureText } from "../../lib/revision";
 import { Badge } from "../ui/Badge";
 import { cx } from "../ui/styles";
+import { IndeterminateProgress } from "./IndeterminateProgress";
 
 export const EMPTY_VALUE = "\u2014";
 export const EMPTY_FIELDS = ["Project", "Source", "Users", "Exchange rate", "Price list", "Revision"] as const;
@@ -46,20 +51,6 @@ function Cell({ name, value, mono = false }: { name: string; value: string; mono
   );
 }
 
-function Progress() {
-  // Indeterminate: no value, so no invented percentage. It stops when the request ends.
-  return (
-    <div
-      role="progressbar"
-      aria-label={GENERATING_TEXT}
-      className="h-1 w-full overflow-hidden bg-surface"
-      data-progress="indeterminate"
-    >
-      <div className="h-full w-1/3 bg-ink motion-safe:animate-pulse" />
-    </div>
-  );
-}
-
 const GRID =
   "grid grid-cols-1 divide-y divide-rule sm:grid-cols-3 sm:divide-y-0 sm:[&>*:nth-child(n+4)]:border-t sm:[&>*:nth-child(n+4)]:border-rule";
 
@@ -80,9 +71,20 @@ function resultCells(props: ResultTitleBlockProps) {
 export function TitleBlock(props: TitleBlockProps) {
   const isResult = props.variant === "result";
   const costs = isResult ? (props.costs ?? props.result.costs) : null;
+  // The 2 px ink rule draws once per new Audit_Result (not per reprice); instant under reduced motion.
+  const rule = useRef<HTMLDivElement>(null);
+  const resultKey = isResult ? props.result : null;
+  useLayoutEffect(() => {
+    if (!resultKey) return;
+    const animation = play(rule.current, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
+      duration: durationMs("draw"),
+      easing: EASING.out,
+    });
+    return () => animation?.cancel();
+  }, [resultKey]);
   return (
     <div className="rounded-panel border-2 border-control bg-surface-2" data-title-block={props.variant}>
-      {props.loading && <Progress />}
+      {props.loading && <IndeterminateProgress label={GENERATING_TEXT} className="bg-surface" />}
       {isResult && props.stale && (
         <p className="border-b border-rule px-3 py-2 text-sm font-semibold text-warn" data-stale="">
           {STALE_TEXT}
@@ -93,8 +95,9 @@ export function TitleBlock(props: TitleBlockProps) {
           ? resultCells(props)
           : EMPTY_FIELDS.map((name) => <Cell key={name} name={name} value={EMPTY_VALUE} />)}
       </dl>
+      {isResult && <div ref={rule} aria-hidden="true" className="h-0.5 w-full origin-left bg-ink" data-title-rule="" />}
       {isResult && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
           <p className="text-sm text-text-2" data-signature="">
             {signatureText(props.result.source)}
           </p>

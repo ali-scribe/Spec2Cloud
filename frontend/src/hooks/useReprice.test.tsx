@@ -105,6 +105,111 @@ describe("useReprice states and debounce", () => {
   });
 });
 
+describe("useReprice commit never sends a duplicate (D-7)", () => {
+  it("the debounced request finished, then Enter with the same value: one request, Revision counted once", async () => {
+    const fetchMock = mockApi({ "POST /api/costs": ok(AT_100K()) });
+    const { result, setUsers, onUpdated } = setup(AUDIT());
+    setUsers(100_000);
+    await advance(400);
+    await settle();
+    expect(result.current.status).toBe("updated");
+    expect(result.current.shownUsers).toBe(100_000);
+    act(() => result.current.commit());
+    await settle();
+    expect(costsCalls(fetchMock)).toHaveLength(1);
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+    expect(result.current.status).toBe("updated");
+    expect(result.current.updates).toBe(1);
+  });
+
+  it("Enter while the same value is already being fetched: no second request, and it still applies", async () => {
+    const gate = deferred();
+    const fetchMock = mockApi({ "POST /api/costs": gate.promise });
+    const { result, setUsers, onUpdated } = setup(AUDIT());
+    setUsers(100_000);
+    await advance(400);
+    expect(costsCalls(fetchMock)).toHaveLength(1);
+    const signal = fetchMock.mock.calls[0]?.[1]?.signal as AbortSignal;
+    act(() => result.current.commit());
+    act(() => result.current.commit());
+    expect(costsCalls(fetchMock)).toHaveLength(1);
+    expect(signal.aborted).toBe(false);
+    expect(result.current.status).toBe("recalculating");
+    await act(async () => gate.release(ok(AT_100K())));
+    await settle();
+    expect(result.current.status).toBe("updated");
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+  });
+
+  it("two commits for a new value in the same tick send one request", () => {
+    const fetchMock = mockApi({ "POST /api/costs": "pending" });
+    const { result, setUsers } = setup(AUDIT());
+    setUsers(100_000);
+    act(() => {
+      result.current.commit();
+      result.current.commit();
+    });
+    expect(costsCalls(fetchMock)).toHaveLength(1);
+  });
+
+  it("Enter on the value that is already shown, before any change, sends nothing", async () => {
+    const fetchMock = mockApi({});
+    const { result } = setup(AUDIT());
+    act(() => result.current.commit());
+    await settle();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.current.status).toBe("idle");
+  });
+
+  it("a genuinely different value after an update is requested as before", async () => {
+    const fetchMock = mockApi({ "POST /api/costs": [ok(AT_100K()), ok(AT_100())] });
+    const { result, setUsers, onUpdated } = setup(AUDIT());
+    setUsers(100_000);
+    await advance(400);
+    await settle();
+    setUsers(100);
+    act(() => result.current.commit());
+    expect(costsCalls(fetchMock)).toHaveLength(2);
+    expect(bodyOf(fetchMock, fetchMock.mock.calls.findLastIndex(([url]) => String(url) === "/api/costs"))).toMatchObject({ users: 100 });
+    await settle();
+    expect(result.current.shownUsers).toBe(100);
+    expect(onUpdated).toHaveBeenCalledTimes(2);
+  });
+
+  it("a new value during an older pending request aborts it and only the latest applies", async () => {
+    const older = deferred();
+    const fetchMock = mockApi({ "POST /api/costs": [older.promise, ok(AT_100())] });
+    const { result, setUsers, onUpdated } = setup(AUDIT());
+    setUsers(100_000);
+    act(() => result.current.commit());
+    const first = fetchMock.mock.calls[0]?.[1]?.signal as AbortSignal;
+    setUsers(100);
+    act(() => result.current.commit());
+    expect(first.aborted).toBe(true);
+    expect(costsCalls(fetchMock)).toHaveLength(2);
+    await settle();
+    await act(async () => older.release(ok(AT_100K())));
+    await settle();
+    expect(result.current.shownUsers).toBe(100);
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+    expect(onUpdated).toHaveBeenCalledWith(1, 100);
+  });
+
+  it("after a failure, Enter on the same value retries", async () => {
+    const fetchMock = mockApi({ "POST /api/costs": [new TypeError("Failed to fetch"), ok(AT_100K())] });
+    const { result, setUsers, onUpdated } = setup(AUDIT());
+    setUsers(100_000);
+    await advance(400);
+    await settle();
+    expect(result.current.status).toBe("failed");
+    act(() => result.current.commit());
+    expect(costsCalls(fetchMock)).toHaveLength(2);
+    await settle();
+    expect(result.current.status).toBe("updated");
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("useReprice races", () => {
   it("aborts the request in flight as soon as the users value changes", async () => {
     const fetchMock = mockApi({ "POST /api/costs": ["pending", ok(AT_100())] });

@@ -15,8 +15,9 @@
  * nodeTextColor, textColor, edgeLabelBackground, fontFamily), filled from the
  * --s2c-* tokens of the current theme.
  */
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
+import { reveal } from "../../lib/animate";
 import { Skeleton } from "../ui/Skeleton";
 
 export const RENDER_FAILED_TEXT = "The diagram could not be drawn here. Its connections are listed below.";
@@ -83,6 +84,15 @@ export function DiagramView({ mermaid, describedBy, label }: DiagramViewProps) {
 
   const current: State = state && state.source === mermaid ? state.value : { status: "loading" };
 
+  // The drawing replaces its skeleton with a 0.6 to 1 fade over `base` (instant under reduced motion).
+  const drawn = useRef<HTMLDivElement>(null);
+  const readySvg = current.status === "ready" ? current.svg : null;
+  useLayoutEffect(() => {
+    if (readySvg === null) return;
+    const animation = reveal(drawn.current);
+    return () => animation?.cancel();
+  }, [readySvg]);
+
   if (current.status === "loading") {
     return (
       <div aria-busy="true" className="aspect-[4/3] w-full" data-diagram="loading">
@@ -99,6 +109,7 @@ export function DiagramView({ mermaid, describedBy, label }: DiagramViewProps) {
   }
   return (
     <div
+      ref={drawn}
       role="img"
       aria-label={label}
       aria-describedby={describedBy}

@@ -6,8 +6,17 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import { SHIFT_PX, enterKeyframes, exitKeyframes, useEnterExit, type EnterExitMotion } from "../../lib/animate";
 import { Icon } from "./Icon";
 import { FOCUS_RING, MIN_TARGET, cx } from "./styles";
+
+/** Enters over `fast` (fade from 0.6 and a 4 px rise); exits in about 100 ms, kept inert until then. */
+const MOTION: EnterExitMotion = {
+  enter: enterKeyframes("y", -SHIFT_PX),
+  exit: exitKeyframes("y", -SHIFT_PX),
+  enterToken: "fast",
+  exitToken: "fast",
+};
 
 export interface PopoverProps {
   /** Accessible name of the opener, for example "About the known monthly cost". */
@@ -22,6 +31,7 @@ export function Popover({ label, title, children }: PopoverProps) {
   const opener = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLSpanElement>(null);
+  const { present, closing } = useEnterExit(open, panel, MOTION);
 
   useEffect(() => {
     if (!open) return;
@@ -51,16 +61,17 @@ export function Popover({ label, title, children }: PopoverProps) {
       >
         <Icon name="info" />
       </button>
-      {open && (
+      {present && (
         <div
           ref={panel}
+          inert={closing || undefined}
           id={id}
           role="dialog"
           aria-modal="false"
           aria-labelledby={`${id}-title`}
           tabIndex={-1}
           onKeyDown={(event) => {
-            if (event.key === "Escape") {
+            if (event.key === "Escape" && !closing) {
               event.stopPropagation();
               close();
             }

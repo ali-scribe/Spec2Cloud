@@ -8,12 +8,15 @@ import {
   cloneElement,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactElement,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 
+import { SHIFT_PX, enterKeyframes, play } from "../../lib/animate";
+import { EASING, durationMs } from "../../lib/motion";
 import { cx } from "./styles";
 
 export const TOOLTIP_HOVER_DELAY_MS = 300;
@@ -30,6 +33,14 @@ export function Tooltip({ content, children, className }: TooltipProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
+
+  // Opening fades from 0.6 and rises 4 px over `fast`; closing is instant. None under reduced motion.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const animation = play(bubble.current, enterKeyframes("y", -SHIFT_PX), { duration: durationMs("fast"), easing: EASING.out });
+    return () => animation?.cancel();
+  }, [open]);
 
   function clearTimer() {
     if (timer.current) clearTimeout(timer.current);
@@ -72,6 +83,7 @@ export function Tooltip({ content, children, className }: TooltipProps) {
     >
       {trigger}
       <span
+        ref={bubble}
         role="tooltip"
         id={id}
         data-open={open}

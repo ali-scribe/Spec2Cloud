@@ -2,11 +2,22 @@
  * Drawer (DESIGN-SYSTEM.md section 11): a side panel for the component detail
  * on small screens. Not modal and does not trap the keyboard; Esc or the close
  * button closes it and focus returns to the element that opened it.
+ * Motion: enters over `slow` (opacity from 0.6, 8 px from the right) and
+ * exits in about 180 ms while inert; instant under reduced motion.
  */
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { DRAWER_SHIFT_PX, enterKeyframes, exitKeyframes, useEnterExit, type EnterExitMotion } from "../../lib/animate";
 import { Icon } from "./Icon";
 import { FOCUS_RING, MIN_TARGET, cx } from "./styles";
+
+/** Enters over `slow` (fade from 0.6 and 8 px from the right); exits in about 180 ms, inert meanwhile. */
+const MOTION: EnterExitMotion = {
+  enter: enterKeyframes("x", DRAWER_SHIFT_PX),
+  exit: exitKeyframes("x", DRAWER_SHIFT_PX),
+  enterToken: "slow",
+  exitToken: "slow",
+};
 
 export interface DrawerProps {
   open: boolean;
@@ -19,6 +30,8 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const returnTo = useRef<Element | null>(null);
+  const panel = useRef<HTMLElement>(null);
+  const { present, closing } = useEnterExit(open, panel, MOTION);
 
   useEffect(() => {
     if (!open) return;
@@ -30,14 +43,17 @@ export function Drawer({ open, onClose, title, children }: DrawerProps) {
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!present) return null;
   return (
     <aside
+      ref={panel}
+      // While it animates out it can no longer be used, and focus has already returned.
+      inert={closing || undefined}
       role="dialog"
       aria-modal="false"
       aria-labelledby={id}
       onKeyDown={(event) => {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && !closing) {
           event.stopPropagation();
           onClose();
         }

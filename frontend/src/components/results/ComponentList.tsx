@@ -4,7 +4,8 @@
  * cloud service and purpose. A row is a button: hover or focus shows a
  * tooltip with the name and category; click or Enter selects it. The selected
  * row gets the selected surface and a 2 px rule. Below 768 px the detail
- * opens in a Drawer; from 768 px it sits below the list. With `onSelect`
+ * opens in a Drawer (kept mounted, showing the last component while it
+ * animates out); from 768 px it sits below the list. With `onSelect`
  * the open row comes from the shared Selection (`selectedIndex`), and rows in
  * `highlighted` (exact `cloud_service` matches of a selected line or service)
  * get the selected surface without opening; without it the list keeps its
@@ -64,6 +65,9 @@ export function ComponentList({
   const setSelected = controlled ? onSelect : setLocal;
   const small = useSmallScreen();
   const current = selected !== null ? components[selected] : undefined;
+  // The Drawer keeps showing the last component while it animates out after the selection clears.
+  const [drawerItem, setDrawerItem] = useState<Component | undefined>(current);
+  if (current && current !== drawerItem) setDrawerItem(current);
 
   if (components.length === 0) return <p className="text-sm text-text-2">No components were sent with this result.</p>;
 
@@ -106,9 +110,12 @@ export function ComponentList({
           <ComponentDetailPanel component={current} lines={lines} steps={steps} onShowCost={onShowCost} />
         </section>
       )}
-      {current && small && openInDrawer && (
-        <Drawer open onClose={() => setSelected(null)} title={current.name}>
-          <ComponentDetailPanel component={current} lines={lines} steps={steps} onShowCost={onShowCost} withHeading={false} />
+      {small && (
+        // Always mounted below 768 px, so opening plays its entrance and closing its exit.
+        <Drawer open={Boolean(current) && openInDrawer} onClose={() => setSelected(null)} title={drawerItem?.name ?? ""}>
+          {drawerItem && (
+            <ComponentDetailPanel component={drawerItem} lines={lines} steps={steps} onShowCost={onShowCost} withHeading={false} />
+          )}
         </Drawer>
       )}
     </div>

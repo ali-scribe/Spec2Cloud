@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { REDUCED_MOTION_QUERY } from "./motion";
+import { DURATION_MS, EASING, REDUCED_MOTION_QUERY } from "./motion";
 import { canUseViewTransition, navigateWithTransition } from "./viewTransition";
 
 function fakeDoc(start?: (update: () => void) => unknown): Document {
@@ -29,6 +29,30 @@ describe("navigateWithTransition", () => {
     navigateWithTransition(navigate, "/plan?preset=A%20B", fakeDoc(start));
     expect(start).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith("/plan?preset=A%20B");
+  });
+
+  it("times the root crossfade at 300 ms with the standard easing once the transition is ready", async () => {
+    stubReduced(false);
+    const animate = vi.fn();
+    const ready = Promise.resolve();
+    const doc = {
+      documentElement: { animate },
+      startViewTransition: (update: () => void) => {
+        update();
+        return { ready };
+      },
+    } as unknown as Document;
+    navigateWithTransition(vi.fn(), "/plan", doc);
+    await ready;
+    await Promise.resolve();
+    expect(animate).toHaveBeenCalledTimes(2);
+    const pseudo = animate.mock.calls.map((c) => (c[1] as { pseudoElement: string }).pseudoElement);
+    expect(pseudo).toEqual(["::view-transition-old(root)", "::view-transition-new(root)"]);
+    for (const [frames, options] of animate.mock.calls as [Keyframe[], KeyframeAnimationOptions][]) {
+      expect(options).toMatchObject({ duration: DURATION_MS.expressive, easing: EASING.standard });
+      for (const k of frames) expect(Object.keys(k)).toEqual(["opacity"]);
+    }
+    expect((animate.mock.calls[1]?.[0] as Keyframe[])[0]).toEqual({ opacity: 0.6 });
   });
 
   it("skips the transition under reduced motion", () => {
