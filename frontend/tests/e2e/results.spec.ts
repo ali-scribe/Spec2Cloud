@@ -71,6 +71,9 @@ test("an info popover opens from the keyboard and closes with Esc", async ({ pag
 });
 
 test("repricing: Enter sends one /api/costs, figures and Revision update, nothing else is requested", async ({ page }) => {
+  // The page's timers follow Playwright's clock, so the 400 ms reprice debounce cannot fire on its own
+  // under load before the pending text is checked; Enter is the only thing that starts the request.
+  await page.clock.install();
   await page.emulateMedia({ colorScheme: "light" });
   await serveFixture(page, "health-configured");
   await serveFixture(page, "presets");

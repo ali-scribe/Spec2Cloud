@@ -47,6 +47,44 @@ test("a #select= hash restores on the first result, never adds history entries, 
   expect(await page.evaluate(() => history.length)).toBe(length);
 });
 
+test("the Selection round-trips through the URL hash and the Back and Forward buttons", async ({ page }) => {
+  // The approved policy (Task 14): a selection replaces the hash and never adds a history entry,
+  // so Back leaves the planner instead of stepping through selections, and Forward restores the last one.
+  await page.emulateMedia({ colorScheme: "light" });
+  await serveFixture(page, "health-configured");
+  await serveFixture(page, "presets");
+  await serveFixture(page, "audit-preset-campus-carpool-fyp");
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Spec2Cloud" })).toBeVisible();
+  await page.goto(`${PRESET_URL}#select=line:firestore.reads`);
+  await expect(highlighted(page)).toHaveAttribute("id", "line-firestore.reads");
+  const length = await page.evaluate(() => history.length);
+
+  // Out: a new selection is written to the hash, in place.
+  const s03 = page.getByRole("region", { name: "S-03 Architecture" });
+  const component = s03.locator("[data-component]", { hasText: "Cloud Run" }).first();
+  await component.click();
+  const selected = await hash(page);
+  expect(selected).toMatch(/^#select=component:\d+$/);
+  expect(await page.evaluate(() => history.length)).toBe(length);
+
+  // Back: one step leaves the planner for the landing page; no selection steps in between.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Spec2Cloud" })).toBeVisible();
+
+  // Forward: the planner comes back with the last selection, restored from the hash.
+  await page.goForward();
+  // `selected` is "#select=component:<n>", which has no regex special characters.
+  await expect(page).toHaveURL(new RegExp(`/plan\\?preset=Campus%20Carpool%20FYP${selected}$`));
+  await expect(page.getByRole("region", { name: "S-03 Architecture" }).locator("[data-component]", { hasText: "Cloud Run" }).first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(highlighted(page)).not.toHaveCount(0);
+  expect(await hash(page)).toBe(selected);
+});
+
 test.describe("ignored hashes select nothing", () => {
   for (const bad of ["#select=service:Cloud%20Run", "#select=line:%3Cscript%3E", "#select=component:99", "#select=bogus"]) {
     test(bad, async ({ page }) => {

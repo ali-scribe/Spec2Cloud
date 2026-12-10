@@ -61,6 +61,7 @@ spec2cloud/          core logic, no Streamlit dependency
   settings.py        model IDs, input limits, .env and environment reading
   gemini.py          prompt, Gemini call, single fallback, error messages
 pricing.json         prices and free allowances (null = not verified), sources, recorded check date
+frontend/            React + TypeScript web app (Vite) over the API; see "Run the web app"
 requirements.txt     runtime dependencies
 .streamlit/config.toml   Dark and Light themes
 tests/               pytest and Streamlit AppTest checks
@@ -122,6 +123,30 @@ Interactive docs are at `/docs`. Errors always have the shape `{"error": {"kind"
 - The server reads `GEMINI_API_KEY`, `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL` from the environment or `.env`. Clients cannot send a key, a model, a price, a rate or a total; unknown fields are rejected.
 - Optional settings: `S2C_MAX_BODY_BYTES` (16384), `S2C_RATE_LIMIT_REQUESTS` (60 per minute), `S2C_RATE_LIMIT_AUDITS` (5 Gemini plans per minute), `S2C_RATE_LIMIT_WINDOW_S` (60), `S2C_TRUST_PROXY` (off) and `S2C_CORS_ORIGINS` (empty, so no CORS; exact origins only, never `*`).
 - **Rate limits are in memory.** They apply per process and reset on restart, so run one Uvicorn worker. Behind a proxy, every user shares the proxy's address unless `S2C_TRUST_PROXY` is on, and only enable that behind a proxy that overwrites `X-Forwarded-For`.
+
+## Run the web app
+
+`frontend/` is a React web app for the same API. It only displays what the API returns: Python still does all pricing, and the browser never holds the Gemini key. The Streamlit app is unchanged and is still the only one with the `cloud-audit.md` download.
+
+Requires Node 24.15 or newer. Start the API on port 8000 first (see above), then:
+
+```powershell
+cd frontend
+npm ci
+npm run dev    # http://127.0.0.1:5173; /api is forwarded to 127.0.0.1:8000
+```
+
+Checks, run one at a time:
+
+```powershell
+npm run check                    # typecheck, lint, unit tests, production build
+npx playwright install chromium  # once, before the first end-to-end run
+npm run test:e2e                 # browser tests against recorded API responses; starts its own server on 5174
+```
+
+`npx playwright test -c playwright.live.config.ts --workers=1`, run after `npm run build`, starts the real API and `vite preview` (ports 8000 and 4173 must be free). It checks the presets and repricing end to end, with Gemini switched off.
+
+To serve the build from another origin, set `VITE_API_BASE_URL` when building, and `S2C_CORS_ORIGINS` to the exact web origin on the API. A Content-Security-Policy of `default-src 'self'` works for the tested paths, except that the Mermaid fallback diagram also needs `style-src 'self' 'unsafe-inline'`. No `unsafe-eval` is needed.
 
 ## Limitations and pricing assumptions
 

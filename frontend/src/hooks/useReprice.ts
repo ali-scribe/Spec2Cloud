@@ -112,8 +112,12 @@ export function useReprice({ result, resultId, users, held = [], onUpdated }: Re
     updated: false,
     updates: 0,
   }));
-  // The request in flight and the users value it asks for (set synchronously, so a second commit in
-  // the same tick still sees it).
+  // The latest request and the users value it asks for. Set synchronously when it starts, so a second
+  // commit in the same tick still sees it. Kept after a successful response until that response has
+  // rendered: the debounce effect then runs for the new shown value and clears it (abort() on a
+  // finished request does nothing). Until then the shown users value read by `start` is still the old
+  // one, so this entry is what stops a same-value commit in that gap. Cleared at once on failure, so
+  // Try again still runs, and replaced or aborted when a different value starts or the value changes.
   const controller = useRef<{ abort: AbortController; users: number } | null>(null);
   const nextId = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -152,7 +156,6 @@ export function useReprice({ result, resultId, users, held = [], onUpdated }: Re
     calculateCosts({ usage: audit.audit.usage, users: target }, { signal: current.signal }).then(
       (costs) => {
         if (current.signal.aborted) return;
-        controller.current = null;
         dispatch({ type: "success", requestId, costs });
         notify?.(id, costs.summary.users);
       },

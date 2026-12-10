@@ -13,6 +13,8 @@ const BASE_URL = `http://127.0.0.1:${PORT}`;
 export default defineConfig({
   testDir: "tests/e2e",
   testMatch: "**/*.spec.ts",
+  // The @live smoke test needs real servers; it runs only with playwright.live.config.ts.
+  testIgnore: "**/live.spec.ts",
   fullyParallel: true,
   retries: 0,
   reporter: [["list"]],

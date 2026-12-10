@@ -382,3 +382,134 @@ describe("useReprice failure, retry and held costs", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * The gap between a reprice response and its render: the response handler has
+ * run (onUpdated was called) but React has not rendered the new costs yet.
+ * Everything inside one act() callback stays unrendered until the callback
+ * returns, so `inGap` releases the response, lets its promise chain finish
+ * and then runs `during` while `result.current` still shows the old costs.
+ */
+describe("useReprice in the gap between a response and its render", () => {
+  async function inGap(
+    release: () => void,
+    done: () => boolean,
+    during: () => void,
+    stillShown: () => number | null,
+  ): Promise<void> {
+    await act(async () => {
+      release();
+      for (let i = 0; i < 50 && !done(); i += 1) await vi.advanceTimersByTimeAsync(0);
+      expect(done()).toBe(true);
+      // Proof that this is the gap: the hook has not rendered the response.
+      expect(stillShown()).toBe(5_000);
+      during();
+    });
+  }
+
+  it("Enter for the same value after the response but before its render: one request, revision counted once", async () => {
+    const gate = deferred();
+    const fetchMock = mockApi({ "POST /api/costs": gate.promise });
+    const { result, setUsers, onUpdated } = setup(AUDIT());
+    setUsers(100_000);
+    await advance(400);
+    expect(costsCalls(fetchMock)).toHaveLength(1);
+    await inGap(
+      () => gate.release(ok(AT_100K())),
+      () => onUpdated.mock.calls.length === 1,
+      () => result.current.commit(),
+      () => result.current.shownUsers,
+    );
+    await settle();
+    await advance(1_000);
+    expect(costsCalls(fetchMock)).toHaveLength(1);
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+    expect(result.current.status).toBe("updated");
+    expect(result.current.shownUsers).toBe(100_000);
+  });
+
+  it("a new value right after the gap is still requested, and both responses count once each", async () => {
+    const gate = deferred();
+    const fetchMock = mockApi({ "POST /api/costs": [gate.promise, ok(AT_100())] });
+    const { result, setUsers, onUpdated } = setup(AUDIT());
+    setUsers(100_000);
+    await advance(400);
+    await inGap(
+      () => gate.release(ok(AT_100K())),
+      () => onUpdated.mock.calls.length === 1,
+      () => {},
+      () => result.current.shownUsers,
+    );
+    setUsers(100);
+    act(() => result.current.commit());
+    expect(costsCalls(fetchMock)).toHaveLength(2);
+    expect(bodyOf(fetchMock, fetchMock.mock.calls.findLastIndex(([url]) => String(url) === "/api/costs"))).toMatchObject({ users: 100 });
+    await settle();
+    expect(result.current.shownUsers).toBe(100);
+    expect(onUpdated.mock.calls).toEqual([
+      [1, 100_000],
+      [1, 100],
+    ]);
+  });
+
+  it("after a failure, Enter for the same value in the same gap still retries", async () => {
+    const gate = deferred();
+    const fetchMock = mockApi({ "POST /api/costs": [gate.promise, ok(AT_100K())] });
+    const { result, setUsers, onUpdated } = setup(AUDIT());
+    setUsers(100_000);
+    await advance(400);
+    let settled = 0;
+    await act(async () => {
+      gate.release(new TypeError("Failed to fetch"));
+      // The failure handler leaves no trace before the render, so give its promise chain ample turns.
+      for (settled = 0; settled < 50; settled += 1) await vi.advanceTimersByTimeAsync(0);
+      expect(result.current.shownUsers).toBe(5_000);
+      result.current.commit();
+    });
+    expect(settled).toBe(50);
+    expect(costsCalls(fetchMock)).toHaveLength(2);
+    await settle();
+    expect(result.current.status).toBe("updated");
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+  });
+
+  it("once rendered, leaving and returning to the shown value sends nothing; a new value sends one request", async () => {
+    const fetchMock = mockApi({ "POST /api/costs": [ok(AT_100K()), ok(AT_100())] });
+    const { result, setUsers } = setup(AUDIT());
+    setUsers(100_000);
+    await advance(400);
+    await settle();
+    expect(result.current.shownUsers).toBe(100_000);
+    setUsers(90_000);
+    await advance(200);
+    setUsers(100_000);
+    await advance(1_000);
+    expect(costsCalls(fetchMock)).toHaveLength(1);
+    act(() => result.current.commit());
+    expect(costsCalls(fetchMock)).toHaveLength(1);
+    setUsers(100);
+    await advance(400);
+    await settle();
+    expect(costsCalls(fetchMock)).toHaveLength(2);
+    expect(result.current.shownUsers).toBe(100);
+  });
+
+  it("unmounting in the gap raises no error and sends or announces nothing more", async () => {
+    const errors = vi.spyOn(console, "error");
+    const gate = deferred();
+    const fetchMock = mockApi({ "POST /api/costs": gate.promise });
+    const { result, setUsers, onUpdated, unmount } = setup(AUDIT());
+    setUsers(100_000);
+    await advance(400);
+    await inGap(
+      () => gate.release(ok(AT_100K())),
+      () => onUpdated.mock.calls.length === 1,
+      () => unmount(),
+      () => result.current.shownUsers,
+    );
+    await advance(1_000);
+    expect(costsCalls(fetchMock)).toHaveLength(1);
+    expect(onUpdated).toHaveBeenCalledTimes(1);
+    expect(errors).not.toHaveBeenCalled();
+  });
+});

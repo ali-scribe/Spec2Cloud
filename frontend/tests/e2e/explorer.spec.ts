@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { blockApi, serveFixture } from "./support/routes";
+import { blockApi, loadFixture, serveFixture } from "./support/routes";
 
 async function openCarpool(page: Page, scheme: "light" | "dark" = "light") {
   await page.emulateMedia({ colorScheme: scheme });
@@ -83,6 +83,65 @@ test('a Gemini diagram the core replaced shows "Diagram simplified for safety.";
   const axe = await new AxeBuilder({ page }).include('[data-sheet="S-03"]').analyze();
   const serious = axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious.map((v) => v.id)).toEqual([]);
+});
+
+/**
+ * A diagram past the Explorer's grammar limit (more than 15 nodes), derived from the captured
+ * Campus Carpool fixture: its own nodes and edges are kept, and copies of its node labels are
+ * chained on until there are 16 nodes. diagram.text is extended in the core's "A → B" form.
+ */
+async function serveOversizedDiagram(page: Page) {
+  const fixture = await loadFixture("audit-preset-campus-carpool-fyp");
+  const body = structuredClone(fixture.response.body) as { diagram: { mermaid: string; text: string[] } };
+  const lines = body.diagram.mermaid.split("\n");
+  const nodes = lines.flatMap((line) => {
+    const m = /^([A-Za-z]\w*)\["([^"]+)"\]$/.exec(line.trim());
+    return m ? [{ id: m[1] as string, label: m[2] as string }] : [];
+  });
+  const extra: string[] = [];
+  const text = [...body.diagram.text];
+  let previous = nodes[nodes.length - 1] as { id: string; label: string };
+  for (let i = nodes.length; i < 16; i += 1) {
+    const source = nodes[i % nodes.length] as { id: string; label: string };
+    const node = { id: `X${i}`, label: `${source.label} copy ${i}` };
+    extra.push(`${node.id}["${node.label}"]`, `${previous.id} --> ${node.id}`);
+    text.push(`${previous.label} \u2192 ${node.label}`);
+    previous = node;
+  }
+  body.diagram.mermaid = [...lines, ...extra].join("\n");
+  body.diagram.text = text;
+  expect(nodes.length + extra.length / 2).toBe(16);
+  await page.route(
+    (url) => url.pathname === "/api/audits",
+    (route) => route.fulfill({ status: fixture.response.status, headers: fixture.response.headers, body: JSON.stringify(body) }),
+  );
+  return text;
+}
+
+test("a diagram past the grammar limit falls back to real Mermaid, which draws an SVG in Chromium", async ({ page }) => {
+  const mermaidRequests: string[] = [];
+  page.on("request", (r) => {
+    if (/mermaid/i.test(new URL(r.url()).pathname)) mermaidRequests.push(r.url());
+  });
+  await serveFixture(page, "health-configured");
+  await serveFixture(page, "presets");
+  const text = await serveOversizedDiagram(page);
+  await page.goto("/plan?preset=Campus%20Carpool%20FYP");
+  const s03 = page.getByRole("region", { name: "S-03 Architecture" });
+  const drawing = s03.locator('[data-tier="mermaid"] [data-diagram="mermaid"]');
+  await expect(drawing).toBeVisible({ timeout: 20_000 });
+  await expect(s03.getByRole("img", { name: "Architecture diagram" })).toBeVisible();
+  // A real SVG from Mermaid (strict mode), with nodes drawn, and no Explorer.
+  const svg = drawing.locator("svg");
+  await expect(svg).toHaveCount(1);
+  expect(await svg.locator("g.node").count()).toBe(16);
+  await expect(s03.locator("[data-explorer]")).toHaveCount(0);
+  await expect(s03.locator('[data-diagram="failed"]')).toHaveCount(0);
+  // The connection list stays visible and lists every edge.
+  await expect(s03.locator("[data-connection-list] li")).toHaveCount(text.length);
+  expect(mermaidRequests.length).toBeGreaterThan(0);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test("layout: components beside the diagram from 1024 px, before it below 768 px", async ({ page }) => {

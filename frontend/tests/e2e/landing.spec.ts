@@ -146,6 +146,7 @@ test("Open this sample in the planner opens /plan?preset= with that preset", asy
 
 test("an unreachable server shows the hero, the server sentence and Start planning, with no money", async ({ page }) => {
   await serveFixture(page, "health-configured");
+  const seen = track(page);
   await page.goto("/");
   const preview = page.getByRole("region", { name: PREVIEW });
   await page.getByRole("button", { name: "Explore a sample" }).click();
@@ -155,6 +156,8 @@ test("an unreachable server shows the hero, the server sentence and Start planni
   const text = (await preview.textContent()) ?? "";
   expect(text.replaceAll("Spec2Cloud", "")).not.toMatch(/Rs\.|\$|PKR|USD|\d/);
   await expect(page.getByRole("heading", { name: "How it is made" })).toBeVisible();
+  // No Mermaid chunk is requested on the landing page, in the failure state either.
+  expect(seen.mermaid).toEqual([]);
   await preview.getByRole("link", { name: "Start planning" }).click();
   await expect(page).toHaveURL(/\/plan$/);
 });

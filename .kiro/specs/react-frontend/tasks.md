@@ -478,13 +478,20 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
     - Done 2026-12-09, uncommitted, each command run alone: typecheck, lint, Vitest 2,368 passed (77 files, motion audit included), build (JS 121.67 kB gzip, CSS 7.29 kB, no unused motion utilities, Mermaid lazy), Playwright 96 passed; Python 1,800 IDs identical, 1,790 passed, the same 10 `tests/test_app.py` failures, 0 skipped, 94 golden, 25 hashes unchanged; protected files unchanged against `fa5f85d`; `git diff --check` clean.
     - _Requirements: 1.3_
 
-- [ ] 17. End-to-end, accessibility, security, bundle and final checks
-  - [ ] 17.1 Add the keyboard-only demo flow
+- [x] 17. End-to-end, accessibility, security, bundle and final checks
+  - [x] 17.1 Add the keyboard-only demo flow
     - Files: `tests/e2e/demo.spec.ts`, using captured fixtures only.
+    - Done 2026-12-09, uncommitted. Approved readings: "read S-01 to S-06" means the six sheets are in order and Tab focus reaches every sheet that holds a control with a visible focus indicator (S-04 Free path has no control and is checked as text in order); "preset, Generate" means the preset comes from the landing sample, then Generate runs with a typed description. The landing preview's `{"preset"}` body (Requirement 2.6) is accepted as documented.
     - Acceptance: with the keyboard alone, in light and dark, at 360 px and 1280 px: landing, sample preview, planner, preset, Generate, read S-01 to S-06, move the users control (one `POST /api/costs` per settled value), select a line, Esc to clear. Every request goes to `/api/*` with exactly the documented fields, no request is made to any other origin, and the page has no horizontal scroll.
     - _Requirements: 11.3, 11.7, 8.1, 8.8_
-  - [ ] 17.2 Add the error, explorer and landing end-to-end tests
+  - [x] 17.2 Add the error, explorer and landing end-to-end tests
     - Files: `tests/e2e/errors.spec.ts`, `explorer.spec.ts`, `landing.spec.ts`. The oversized-diagram fixture is derived by a script from a captured fixture, never typed by hand.
+    - Done 2026-12-09, uncommitted:
+      - new `errors.spec.ts`: fallback-model success with its notice, missing key (Generate disabled; the server's 503 offers an offline sample), 429 (Generate and Try again stay off until the 60 s Retry-After has elapsed, checked with Playwright's clock), quota with offline recovery, `client_network` with Try again;
+      - `explorer.spec.ts`: a 16-node diagram derived in the test from the captured Campus fixture falls back to real Mermaid, which draws an SVG with 16 nodes in Chromium (no new fixture file);
+      - `landing.spec.ts`: no Mermaid request in the failure state too (the available state and no-currency checks already existed);
+      - `selection.spec.ts`: hash round trip with Back and Forward. Under the approved `replaceState` policy (Task 14), Back leaves the planner in one step and Forward restores the last selection from the hash.
+    - The keyboard walkthrough (node to node, select, Esc) was already in `explorer.spec.ts`.
     - Acceptance:
       - Gemini success with fallback notice, missing key (Generate disabled), 429 with countdown, quota with offline recovery, `client_network`;
       - the sample preview with the API available and unavailable (no currency text when unavailable);
@@ -493,12 +500,17 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - real Mermaid renders SVG in Chromium;
       - the Selection round-trips through the URL hash and the Back button.
     - _Requirements: 2.11, 5.5, 5.6, 7.1–7.8, 11.3, 11.7, 17.3, 18.4_
-  - [ ] 17.3 Add the axe checks
+  - [x] 17.3 Add the axe checks
     - Files: `tests/e2e/a11y.spec.ts`.
+    - Done 2026-12-09, uncommitted: whole-page axe scans of 9 states (landing idle and sample loaded; planner empty, Gemini not configured, and the `client_network`, `rate_limited`, `quota` and `missing_key` alerts; results for the Lahore sample), each in light and dark via `emulateMedia`, at 360 and 1280 px through the two projects (36 runs). Default motion; each scan waits for the state's settled marker and for running animations to end. No rule disabled or excluded. Approved decisions 1=a, 2=a, 3=a.
     - Acceptance: no serious or critical axe violations on landing, planner (empty and error) and results (sample), in both themes.
     - _Requirements: 9.6, 11.3_
-  - [ ] 17.4 Add the security and bundle checks
+  - [x] 17.4 Add the security and bundle checks
     - Files: `src/test/security.test.ts`, `src/test/dist.test.ts` (the dist checks run when `S2C_CHECK_DIST=1` is set and fail with a clear message if `dist/` is missing), `tests/e2e/security.spec.ts`.
+    - Done 2026-12-09, uncommitted. Decisions: size reported only (no budget); 81.9 kB labelled an undocumented pre-redesign design-doc reference; no historical rebuild.
+      - the entry chunk is read from `dist/index.html`; `/` loads 1 chunk; Mermaid is reached only by dynamic `import()`; dependencies are the four approved packages;
+      - bundle (Node zlib gzip, after the reprice fix): entry 120.54 kB (Vite log 121.67 kB), +38.64 kB against 81.9 kB; lazy `mermaid.core` 162.13 kB, `mermaid-parser.core` 129.6 kB; 76 lazy chunks 1,548.83 kB. Run: `npm run build`, then `set S2C_CHECK_DIST=1 && npx vitest run src/test/dist.test.ts --silent=false`;
+      - the full E2E runs exposed a reprice race: Enter after a response arrived but before it rendered sent a second `/api/costs` for the same value. Fixed (approved) in `useReprice.ts`: the request entry is kept until the success render. 5 regression tests in `useReprice.test.tsx` (the first failed with 2 requests before the fix); `results.spec.ts` reprice test now installs Playwright's clock before navigation.
     - Acceptance:
       - source scan: `dangerouslySetInnerHTML`, `innerHTML` and `outerHTML` assignments appear only in `DiagramView.tsx`; Mermaid is initialised only with `securityLevel: "strict"`; no `click` directive; the only `VITE_` variable is `VITE_API_BASE_URL`;
       - `dist/` contains none of `GEMINI_API_KEY`, `S2C_` or the pattern `AIza[0-9A-Za-z_-]{35}`; `.env` is never read;
@@ -506,16 +518,30 @@ If a check fails, stop, report, and fix the frontend. Never change the backend, 
       - the gzip size of the entry JavaScript is recorded and compared with the 81.9 kB baseline, and the result is reported (no new dependency is allowed to explain an increase);
       - end-to-end: storage holds only the theme key, and every request body matches the documented fields.
     - _Requirements: 1.6, 5.2, 5.6, 10.1–10.8_
-  - [ ] 17.5 Add the live smoke test and verify the CSP (background processes only)
+  - [x] 17.5 Add the live smoke test and verify the CSP (background processes only)
     - Files: `tests/e2e/live.spec.ts` (tagged `@live`, excluded by default; presets and costs only, no Gemini).
+    - Done 2026-12-10, uncommitted. Decisions 1A (CSP added as an HTTP header via `route.fetch()`/`route.fulfill()` on documents), 2A (`playwright.live.config.ts` starts Uvicorn and `vite preview` as Playwright web servers, strict ports, `reuseExistingServer: false`, one worker), 3A (the live audit's diagram is rewritten to 16 nodes to force Mermaid; nothing else is mocked).
+      - also changed: `playwright.config.ts` (`testIgnore: "**/live.spec.ts"`; default suite still 156 tests), `tsconfig.e2e.json` (includes the live config);
+      - Gemini off without reading `.env`: Uvicorn gets `GEMINI_API_KEY=""` (the loader never overrides a set variable); `/api/health` reports `gemini_configured: false`; no description is sent;
+      - test-only override: `S2C_RATE_LIMIT_REQUESTS=600` for the live Uvicorn only, because repeated runs exceeded the default 60/min and got 429 on `GET /api/presets`; backend default and production configuration unchanged;
+      - live USD lines and totals from the real server equal the captured fixtures at 5,000 and 100,000 users (PKR not compared: the rate may be live);
+      - CSP findings: the strict policy `default-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'` gives 0 violations without Mermaid (landing, sample preview, planner, reprice). With the Mermaid fallback it gives 194, all inline styles: `style-src-elem` 2 (Mermaid's `<style>` element in `mermaid.core`; the same element in the SVG string `DiagramView` inserts, from the entry chunk) and `style-src-attr` 192 (98 from d3 in `mermaid.core`, 94 from the inserted SVG). No script, connect or image violation. Adding `style-src 'self' 'unsafe-inline'` gives 0 violations and the 16-node SVG renders. So Mermaid needs `style-src 'unsafe-inline'`; the Explorer does not;
+      - no `unsafe-eval` needed: no eval violation from the app or Mermaid; a deliberate `eval` and `new Function` (run from a page timer, since `page.evaluate` is exempt from CSP) throw `EvalError` and are reported as 2 `script-src` `eval` violations under both policies;
+      - verified, each run alone: live suite 6/6, then 18/18 with `--repeat-each=3 --workers=1`; ports 8000 and 4173 free before and after; typecheck and lint pass; default `npm run test:e2e` 156/156 (`live.spec.ts` not collected). An earlier default run was invalid because the machine slept during it.
     - Acceptance: start Uvicorn and `vite preview` in the background, run the `@live` test, serve the build with the candidate CSP (`default-src 'self'`, `connect-src` set to the API origin) and record violations, document whether Mermaid needs `style-src 'unsafe-inline'` and that no `unsafe-eval` is needed, then stop both processes and confirm the ports are free.
     - _Requirements: 1.4, 10.6, 11.4_
-  - [ ] 17.6 Update the README and `PROGRESS.md`
+  - [x] 17.6 Update the README and `PROGRESS.md`
     - Files: `README.md` (a "Run the web app" section and a minimal `frontend/` entry in the existing project-structure section, nothing else), `PROGRESS.md`.
+    - Done 2026-12-10, uncommitted. README: one `frontend/` line in the project-structure block, and a "Run the web app" section between "Run the API" and "Limitations" (Node 24.15+, `npm ci` and `npm run dev` on 5173 with `/api` forwarded to 8000, `npm run check`, `npm run test:e2e` on 5174, the opt-in live suite on 8000 and 4173, `VITE_API_BASE_URL` and `S2C_CORS_ORIGINS` for another origin, and the 17.5 CSP finding). `git diff -U0 README.md` shows exactly two hunks, 25 added lines and 0 removed; CRLF kept; commands and ports checked against `package.json`, `vite.config.ts` and both Playwright configs. Out-of-date README lines outside these two changes (for example "the future React frontend", the tech-stack list) stay as they are under Requirement 12.3. `PROGRESS.md` rewritten in the Stop-hook format.
     - Acceptance: the README diff has only those two changes and `git diff --check` is clean.
     - _Requirements: 12.3_
-  - [ ] 17.7 Final checkpoint: run F (including end-to-end, with `S2C_CHECK_DIST=1` after a build) and P
+  - [x] 17.7 Final checkpoint: run F (including end-to-end, with `S2C_CHECK_DIST=1` after a build) and P
     - Report frontend test counts per file, the main and Mermaid chunk sizes, the Python results by test name, the golden hashes and `git status`. Make no commit and no push.
+    - Done 2026-12-10, uncommitted, each command run alone (decisions Q1=A JSON reporters, Q2=A one Vitest run with the flag after the build, Q3=A live suite not rerun, Q4=B money-arithmetic scan):
+      - F: typecheck, lint and build pass; Vitest with `S2C_CHECK_DIST=1` 79 files, 2,387 passed, 0 skipped; `npm run test:e2e` (JSON reporter) 156 passed in 11 spec files, `live.spec.ts` not collected, no sleep during the run. Per-file counts from `%TEMP%\s2c-vitest.json` and `%TEMP%\s2c-e2e.json`;
+      - sizes (gzip): Vite log entry 121.67 kB, `mermaid.core` 165.59 kB, `mermaid-parser.core` 130.56 kB, CSS 7.29 kB; Node zlib entry 120.54 kB (+38.64 kB against the 81.9 kB historical reference, reported only), core 162.13 kB, parser 129.6 kB, 76 lazy chunks 1,548.83 kB; `/` loads 1 chunk;
+      - P: 1,800 IDs identical to the task 1 list (no frontend test collected); 1,790 passed, the same 10 `tests/test_app.py` failures, 0 skipped, identical to the baseline by test name, 0 lost passes, 0 new failures, 94 golden; 25 golden hashes, 0 changed; protected-file diff against `fa5f85d` empty;
+      - money audit (read-only): the only arithmetic on API money values is the permitted delta `roundHalfEven(now - base)` in `lib/comparison.ts`; bar lengths in `lib/composition.ts`, `CompositionBar.tsx` and `BulletGraph.tsx` are drawing-only ratios; `lib/format.ts` rounds for display only. This is a pattern search, not a proof.
     - _Requirements: 1.2, 1.3, 11.1–11.5, 12.4_
 
 ## Optional future improvements (not part of Phase 3)
