@@ -92,6 +92,16 @@ The three test files named by the maintainer are located at `frontend/src/styles
 7. THE `.kiro/steering/frontend-design.md` SHALL keep the rule that the browser does no money arithmetic, apart from the one baseline delta subtraction, and that money never animates through values the API did not send.
 8. THE `.kiro/steering/frontend-design.md` SHALL keep WCAG 2.2 AA in both themes as a requirement.
 9. THE `.kiro/steering/frontend-design.md` SHALL describe "known cost only" as a first-class state of the Cost hero, in which unknown values are never shown as zero.
+10. THE `.kiro/steering/frontend-design.md` SHALL require every chapter status word to come from API fields only, shown as sent or as the length of an API list, with no browser-side arithmetic:
+    - Cost: `costs.coverage.priced_services`, `costs.coverage.total_services` and `costs.summary.has_unknown`;
+    - Architecture: `diagram.valid`, the `notices` list and `audit.components`;
+    - Free path: `audit.free_tier_path`;
+    - Risks and assumptions: `highest_severity`.
+11. THE `.kiro/steering/frontend-design.md` SHALL state that, before any result exists, the chapter strip shows the four chapter names as plain text with the status "No result yet", and no figure, count or severity.
+12. THE `.kiro/steering/frontend-design.md` SHALL require each chapter section to have a `scroll-margin-top` equal to the sticky strip's height plus any other sticky layer above it, from one shared CSS custom property, so a focused heading is never obscured (WCAG 2.2 2.4.11).
+13. THE `.kiro/steering/frontend-design.md` SHALL require chapter scrolling to be instant under `prefers-reduced-motion`, and smooth only otherwise.
+14. THE `.kiro/steering/frontend-design.md` SHALL require the blank quotation's dashes to be hidden from assistive technology, with one line exposed to it, "No sample loaded yet", while the quotation is blank.
+15. THE field names in criterion 10 SHALL match `frontend/src/api/types.ts` and `frontend/src/api/openapi.snapshot.json`.
 
 ### Requirement 4: Font rule
 

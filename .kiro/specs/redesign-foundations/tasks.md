@@ -12,7 +12,13 @@ Every steering and document change is shown to the Maintainer as its Proposal_Di
 
 ## Tasks
 
-- [ ] 1. Record the starting state
+- [x] 1. Record the starting state
+  - Done 2026-12-11, each command run alone:
+    - HEAD is `8a5a4be` ("redesign brainstorms and Stage 0 spec"); `git status --short` and `git diff --stat` are empty;
+    - typecheck and lint pass;
+    - Vitest 2,381 passed and 1 skipped in 79 files (`tokens.test.ts` 202, `motion.audit.test.ts` 34, `dist.test.ts` 1 skipped);
+    - Playwright 156 passed in 11 files, in 4.3 min; `live.spec.ts` not collected; no sleep during the run; port 5174 free afterwards.
+  - Per-file baseline saved outside the repository at `%TEMP%\stage0-baseline.txt` (from `%TEMP%\s2c-vitest.json` and `%TEMP%\s2c-e2e.json`).
   - Run each of these alone in `frontend/`: `npm run typecheck`, `npm run lint`, `npm run test` (Vitest), `npm run test:e2e` (Playwright).
   - Record:
     - the totals and per-file counts (JSON reporters writing to `%TEMP%`);
@@ -22,7 +28,8 @@ Every steering and document change is shown to the Maintainer as its Proposal_Di
   - _Requirements: 12.1, 12.2, 12.3_
 
 - [ ] 2. Update steering
-  - [ ] 2.1 Apply the `frontend-design.md` Proposal_Diff
+  - [x] 2.1 Apply the `frontend-design.md` Proposal_Diff
+    - Done 2026-12-11. Applied the revised diff the Maintainer approved. Every status-word field name and path was checked against `src/api/types.ts` and `openapi.snapshot.json`: all names matched, and one value was corrected, since `highest_severity` is `"High"`, `"Medium"` or `"Low"`. `design.md` §1 now holds the applied `git diff -U0`, and Requirement 3 gained criteria 3.10–3.15.
     - Show design §1's diff. On approval, apply it exactly. Its content:
       - "The Estimate" direction and the known-cost-only state;
       - the font rule: Source Serif 4 only, `tnum` and `lnum`, 60 kB, `font-display: optional`, one preload, a `local()`-only metric-tuned fallback face, the fallback stack;

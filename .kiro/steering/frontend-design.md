@@ -4,7 +4,9 @@ fileMatchPattern: "frontend/**"
 ---
 # Frontend design: Spec2Cloud web app (React)
 
-Precision Engineering + Interactive Cloud Intelligence (`docs/design/DESIGN-SYSTEM.md`): a technical, trustworthy developer tool with high interaction intensity, where every interaction explains something (what a part is, what it costs, what changes with more users, what can go wrong). The PKR bill and the architecture diagram are the visual focus. Every number shown comes from the API (`/api/*`). The web app never invents prices, quotas, rates or statistics, and never shows placeholder numbers.
+**The Estimate** (`docs/design/DESIGN-SYSTEM.md` §20): the report reads like a printed quotation. One dominant PKR figure, ruled rows and whitespace instead of bordered boxes, every interaction explaining something (what a part is, what it costs, what changes with more users, what can go wrong). It builds on the Precision Engineering tokens below. Every number shown comes from the API (`/api/*`). The web app never invents prices, quotas, rates or statistics, and never shows placeholder numbers.
+
+**Known cost only is a first-class state.** A result is partial whenever any usage item lacks a verified price. The Cost hero states what the figure covers and what it leaves out in the same view. Unknown is a word in the amount column, on a dashed rule, and never looks like zero.
 
 ## Themes
 Light and dark palettes from `docs/design/DESIGN-SYSTEM.md` section 10. The React tokens in `frontend/src/styles/index.css` (checked by `tokens.test.ts`) are the authority for the React frontend. The Streamlit appearance (`design.md`, `.streamlit/config.toml`) stays unchanged. Theme follows `prefers-color-scheme`, with a header toggle. The toggle choice is the only value the app stores.
@@ -32,23 +34,45 @@ Light and dark palettes from `docs/design/DESIGN-SYSTEM.md` section 10. The Reac
 
 `focus` = `ink`. Chart tokens: `chart-known` = `ink`, `chart-free` = `free`, `chart-unknown` = `warn`, `chart-baseline` = `text`.
 
-- Fonts: system sans and monospace stacks only, with no web-font download, so the offline demo works. Monospace is for numbers, units, pricing keys and "Fix:" lines.
+- Fonts: system sans and monospace stacks everywhere, except one approved display family:
+  - **Source Serif 4** (SIL OFL 1.1), only for the PKR figure and chapter titles;
+  - **status:** not yet added. Approval is conditional on the Task 5 measurement of the redesign-foundations spec (see `tech-stack.md`, Approved assets);
+  - self-hosted from the app's own origin as one subsetted WOFF2 file, never from a CDN or any other origin;
+  - the subset keeps the OpenType features `tnum` and `lnum` (tabular lining figures);
+  - measured in a scratch folder outside the repository at 60 kB or less before it is added;
+  - fallback stack `"Source Serif 4 Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif`, so the offline demo still works without it;
+  - loading:
+    - `font-display: optional`. The browser uses the font only if it arrives within about 100 ms; otherwise the fallback stays for that page view. So the PKR figure never changes face while it is being read;
+    - exactly one `<link rel="preload" as="font" type="font/woff2" crossorigin>` in `index.html`, for the one file;
+    - a metric-tuned fallback face, `"Source Serif 4 Fallback"`, declared with `local()` sources only and `size-adjust`, `ascent-override`, `descent-override` and `line-gap-override` computed from the real font. The PKR figure then keeps its box size whether or not the font loads.
+  Monospace is for numbers, units, pricing keys and "Fix:" lines.
 - 2 px controls, 4 px panels, flat surfaces, `shadow-float` only on floating layers (tooltip, popover, drawer, dialog). A 4 px spacing grid. No gradients, glow or glass.
 - Motion bands: micro-interactions 100–180 ms, functional transitions 180–300 ms, expressive transitions about 300–500 ms per element, one-shot and used selectively (the landing hero drawing, the explorer edge marker, the first-result title-block rule and the landing-to-planner transition). No purposeless motion: nothing loops after it settles, except an indeterminate progress indicator while a request runs. Money never animates through values the API did not send. With `prefers-reduced-motion` every duration is 0 and all functionality stays available.
 - Borders: `rule` is only for subtle decorative separation (sheets, dividers) and is below 3:1 by design. Interactive control boundaries (inputs, slider track, toggles) use `control`, which is at least 3:1 on page, surface and surface-2 in both themes. `selected` is below 3:1 against `surface`, so a selected item always adds a 2 px `ink` rule or outline.
 - Colour semantics: amber (`warn`) for partial or unknown values and warnings, danger for HIGH risk and errors, ink (drafting blue) for actions, links, focus and selection, green (`free`) for within-free-allowance lines, and category colours only on markers. Every coloured element also carries a word or sign.
 
 ## Layout
-- Landing (`/`): the product name, the value proposition and "Start planning", then the Sample_Preview (three presets from `/api/presets`, loaded only after user interaction), "How it is made" and "What you get, and the honest limits". No price, quota, rate or statistic anywhere on `/` except inside the labelled Sample_Preview, which always shows 'Illustrative sample, not Gemini output'. The product name and the footer's price-list date from `/api/health` are the only other digits.
+- Landing (`/`): the product name, the value proposition and "Start planning", next to a **blank quotation**: the quotation's field names and ruled rows with dashes in every amount. It fills with a real labelled sample (`/api/presets`, then `POST /api/audits {preset}`) **only after user interaction**.
+  - The dashes are hidden from assistive technology (`aria-hidden="true"`). While the quotation is blank, one line exposed to assistive technology reads "No sample loaded yet".
+  - Then "How it is made" and "What you get, and the honest limits".
+  - No price, quota, rate or statistic anywhere on `/` except inside the filled, labelled sample, which always shows 'Illustrative sample, not Gemini output'. The product name and the footer's price-list date from `/api/health` are the only other digits.
 - Planner (`/plan`): from 1024 px, an input panel (360 px) beside the results; stacked below that width. Content width is capped at 1440 px.
-- Results order:
-  1. header (project name, attribution, notices);
-  2. cost summary;
-  3. cost table at full width;
-  4. architecture and components;
-  5. free-tier path;
-  6. three risks;
-  7. hidden cost traps.
+- Report: one route holds four **chapters**, in this order, after the header (project name, attribution, notices):
+  1. **Cost**: S-01 Summary (the statement-style hero) and S-02 Line items at full width;
+  2. **Architecture**: S-03;
+  3. **Free path**: S-04;
+  4. **Risks and assumptions**: S-05 Watch out for and S-06 Easy to miss.
+
+  The six sheets stay as sub-sections with their ids and headings.
+- Chapter bar: a sticky **status strip** at every width, listing the four chapters, each with its status word, and marking the current one with `aria-current` and a 2 px `ink` rule. It is in-page navigation (`<nav>` with links), not a tablist: every chapter stays rendered, for print and shared selection. **It never writes the URL hash**, which is reserved for `#select=`.
+  - **Status words come from API fields only, with no browser-side arithmetic.** Each is an API value shown as sent, or the length of an API list:
+    - Cost: `costs.coverage.priced_services` "of" `costs.coverage.total_services` "services priced", plus "partial" when `costs.summary.has_unknown` is true;
+    - Architecture: "diagram simplified for safety" when `diagram.valid` is false or a `notices` entry reports a replaced diagram, otherwise the number of entries in `audit.components`;
+    - Free path: the number of entries in `audit.free_tier_path`;
+    - Risks and assumptions: the `highest_severity` value (`"High"`, `"Medium"` or `"Low"`), shown as its severity word under the existing wording rule (HIGH, MEDIUM or LOW).
+  - **Before any result exists**, the strip shows the four chapter names as plain text, not links, each with the status "No result yet". No figure, count or severity appears until an API result arrives.
+  - **Activating a chapter** moves focus to its heading and scrolls to it. Scrolling is instant under `prefers-reduced-motion`, and smooth only otherwise.
+  - **Each chapter section has `scroll-margin-top`** equal to the sticky strip's height, plus any other sticky layer above it, so a focused heading is never hidden behind it (WCAG 2.2 2.4.11 Focus Not Obscured). The height is one CSS custom property, so the margin and the strip cannot drift apart.
 
 ## Wording (same rules as Streamlit `app.py`)
 - PKR is the primary figure ("Rs. 12,345", half-even rounding). USD is secondary.
