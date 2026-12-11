@@ -1,0 +1,154 @@
+# Implementation Plan: redesign-foundations (Stage 0)
+
+## Overview
+
+Stage 0 changes steering, design documents, one README sentence and two test files:
+- `frontend/src/styles/tokens.test.ts`;
+- `frontend/src/test/dist.test.ts`.
+
+It adds no component, page, stylesheet, font file or package, and it does not change `frontend/src/lib/motion.audit.test.ts`.
+
+Every steering and document change is shown to the Maintainer as its Proposal_Diff from `design.md` and is applied only in the approved form (Requirement 2). Every check runs alone, never two suites at once. Nothing is committed or pushed.
+
+## Tasks
+
+- [ ] 1. Record the starting state
+  - Run each of these alone in `frontend/`: `npm run typecheck`, `npm run lint`, `npm run test` (Vitest), `npm run test:e2e` (Playwright).
+  - Record:
+    - the totals and per-file counts (JSON reporters writing to `%TEMP%`);
+    - `git status --short`;
+    - `git diff --stat`.
+  - Confirm the Baseline_Results: Vitest 2,381 passed and 1 skipped in 79 files; Playwright 156 passed in 11 files.
+  - _Requirements: 12.1, 12.2, 12.3_
+
+- [ ] 2. Update steering
+  - [ ] 2.1 Apply the `frontend-design.md` Proposal_Diff
+    - Show design §1's diff. On approval, apply it exactly. Its content:
+      - "The Estimate" direction and the known-cost-only state;
+      - the font rule: Source Serif 4 only, `tnum` and `lnum`, 60 kB, `font-display: optional`, one preload, a `local()`-only metric-tuned fallback face, the fallback stack;
+      - the blank-quotation landing;
+      - the four chapters, with S-01 to S-06 as sub-sections;
+      - the status-strip chapter bar that never writes the hash.
+    - Confirm that the wording, diagram, money-arithmetic and WCAG 2.2 AA rules are unchanged, by diffing the lines below "Layout".
+    - _Requirements: 2.1, 2.2, 2.3, 3.1–3.9, 4.1–4.4, 4.7, 4.13–4.15_
+  - [ ] 2.2 Apply the `tech-stack.md` Proposal_Diff
+    - Show design §2's diff and its "rules tightened" table. On approval, apply it exactly. Its content:
+      - "no library approved";
+      - the dated "Approved assets" table holding Source Serif 4 (SIL OFL 1.1);
+      - the adoption gate, including the production-tree advisory rule;
+      - the Motion trigger.
+    - _Requirements: 2.1, 2.3, 4.5, 5.2–5.13_
+  - [ ] 2.3 Apply the `vibe-rules.md` Proposal_Diff
+    - Replace the blanket dependency rule with the gate reference (design §3).
+    - _Requirements: 2.1, 2.3, 5.1_
+  - [ ] 2.4 Leave `security.md` and `structure.md` unchanged
+    - Run `git diff --stat` on both files, which must be empty. Record the reasons from design §4 in this task's completion note.
+    - _Requirements: 11.1, 11.2, 11.3_
+
+- [ ] 3. Update the design documents and README
+  - [ ] 3.1 Revise `docs/design/DESIGN-SYSTEM.md`
+    - Show the changes from design §5 as a Proposal_Diff. On approval, apply:
+      - the status line;
+      - the §2 note;
+      - the §6.2 chapter column;
+      - the planned §9.3 rows;
+      - the §10.2 `font-display` row;
+      - the §13 note;
+      - the line 617 bundle text.
+    - Add the new §20:
+      - 20.1 direction and the known-cost-only state;
+      - 20.2 chapters;
+      - 20.3 the status strip;
+      - 20.4 motion moments and the three Planned_Test_Changes, with their deliberate-violation cases;
+      - 20.5 the font rule, linking this spec's Font_Measurement;
+      - 20.6 scroll-driven animation support, with the sources and the progressive-enhancement statement from design §10.
+    - Leave the §17 R1 history row unchanged.
+    - _Requirements: 2.1, 4.6, 6.1, 6.2, 6.3, 6.5, 6.8, 6.9, 8.2–8.9, 10.1, 10.2, 10.3_
+  - [ ] 3.2 Revise `docs/design/RESOURCE-MAP.md`
+    - Show and apply design §6:
+      - replace line 50 (motion bands, no library approved, the measured bundle with its date and method);
+      - add the "Approved assets" section;
+      - correct authority-order item 2.
+    - _Requirements: 2.1, 6.4, 6.5, 6.6, 6.8_
+  - [ ] 3.3 Update the `docs/design/DESIGN-DIRECTIONS.md` status line
+    - Apply design §7's one-line diff. No other line changes.
+    - _Requirements: 2.1, 6.2, 6.8_
+  - [ ] 3.4 Correct the README "future React frontend" sentence
+    - Apply design §7's one-line diff to `README.md` line 106. Confirm that `git diff -U0 README.md` shows exactly one changed line.
+    - _Requirements: 2.1, 6.7, 6.8_
+
+- [ ] 4. Change the two named tests
+  - [ ] 4.1 Replace the font assertion in `frontend/src/styles/tokens.test.ts`
+    - Replace only line 201 (`expect(css).not.toMatch(/@font-face/i);`) with `expect(fontFaceProblems(css)).toEqual([]);`.
+    - Add `APPROVED_FONT_FAMILY`, `FALLBACK_FAMILY` and `fontFaceProblems()` exactly as in design §8.
+    - Rename that test as design §8 states, and keep its other four expectations and the "uses system font stacks only" test unchanged.
+    - Add a `describe` block with the positive cases P1–P5 (each `[]`) and the negative cases N1–N9 (each with its exact problems).
+    - Run `npx vitest run src/styles/tokens.test.ts` alone. It must pass against today's `index.css`.
+    - _Requirements: 7.1–7.9_
+  - [ ] 4.2 Add the adoption-gate failure message in `frontend/src/test/dist.test.ts`
+    - Add only the message on line 165, as in design §9. `APPROVED_DEPENDENCIES` stays the same four packages, and the size report stays report-only.
+    - Run `npm run build`, then `S2C_CHECK_DIST=1` Vitest on this file alone: 6 passed.
+    - _Requirements: 9.1, 9.2, 9.3_
+
+- [ ] 5. Measure the Source Serif 4 subset outside the repository
+  - Create `%TEMP%\s2c-font` and a Python virtual environment inside it (`python -m venv %TEMP%\s2c-font\.venv`). Run every download and every install there only: nothing global, nothing in the repository.
+  - Follow design §11 in that folder:
+    1. download the release and record its version and licence;
+    2. install `fonttools` and `brotli` into that virtual environment;
+    3. make subset candidates (a) static Semibold and (b) variable roman 400–700, with `kern,tnum,lnum`, as WOFF2;
+    4. read each subset's `GSUB` feature list for `tnum` and `lnum`;
+    5. record each size in bytes against 60 kB;
+    6. compute the fallback overrides against Georgia and Noto Serif.
+  - Fill the Font_Measurement table in `design.md` §11. Record missing features or an over-budget size truthfully, without changing the rule.
+  - The Source Serif 4 row in `tech-stack.md`'s "Approved assets" table, added in Task 2.2, is **conditional**. It stands only if all of these pass:
+    - `tnum` and `lnum` are present in the subset's own `GSUB` feature list;
+    - the size is under 60 kB with those features included;
+    - the fallback metrics against Georgia and Noto Serif are computed.
+
+    If any condition fails, show a Proposal_Diff that withdraws the row and states why, apply it once approved, and do not loosen any font rule (budget, features, family or loading rules).
+  - Delete the scratch folder, including its virtual environment, and confirm that `Test-Path %TEMP%\s2c-font` is false.
+  - Confirm that `git status --short` shows no font file or tool in the repository, and that `git diff --stat -- frontend/package.json frontend/package-lock.json` is empty.
+  - _Requirements: 1.3, 1.4, 1.6, 4.8–4.12, 4.16–4.19, 5.13_
+
+- [ ] 6. Checkpoint: verify Stage 0 changed no behaviour
+  - Run each check alone in `frontend/`:
+    - `npm run typecheck` and `npm run lint` pass;
+    - `npm run test` equals the baseline from Task 1 plus exactly the 14 new font cases;
+    - `npm run test:e2e` passes 156 tests in 11 files.
+  - Confirm `motion.audit.test.ts` is unchanged and its 34 cases pass.
+  - Confirm `git diff --stat -- frontend/package.json frontend/package-lock.json` is empty, and that the scratch folder `%TEMP%\s2c-font` no longer exists.
+  - Confirm the Source Serif 4 approved-assets row matches the Font_Measurement result: it is kept only if every condition passed, otherwise it is withdrawn with its reason.
+  - Confirm that `git diff --stat` lists only:
+    - `.kiro/steering/frontend-design.md`, `tech-stack.md`, `vibe-rules.md`;
+    - `docs/design/DESIGN-SYSTEM.md`, `RESOURCE-MAP.md`, `DESIGN-DIRECTIONS.md`;
+    - `README.md`, `PROGRESS.md`;
+    - `.kiro/specs/redesign-foundations/*`;
+    - `frontend/src/styles/tokens.test.ts`, `frontend/src/test/dist.test.ts`.
+
+    Run `git status --short` and confirm there are no new untracked files outside the spec folder.
+  - The report must:
+    - list every changed test by file and test name: one renamed test, 14 added cases, one changed assertion message;
+    - state that no test was deleted or weakened;
+    - record the README exception to react-frontend Requirement 12.3.
+  - Update `PROGRESS.md`. Do not commit or push.
+  - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 4.17, 4.18, 12.1–12.7_
+
+## Notes
+
+- Tasks 2.1–3.4 each stop for the Maintainer's approval of their Proposal_Diff before applying it.
+- Task 5 needs network access to download the font and `fonttools`, and runs only in the scratch folder.
+- No task changes `motion.audit.test.ts`. Its exceptions land with the stages that build each hook (design §5, §20.4).
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1"] },
+    { "id": 1, "tasks": ["2.1", "2.2", "2.3", "2.4"] },
+    { "id": 2, "tasks": ["3.1", "3.2", "3.3", "3.4"] },
+    { "id": 3, "tasks": ["4.1", "4.2", "5"] },
+    { "id": 4, "tasks": ["6"] }
+  ]
+}
+```

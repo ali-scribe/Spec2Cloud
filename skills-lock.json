@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "kesai": {
+      "commit": "52fe82adbf3dd90ebdd197ac5a8ee7a7971210d8",
+      "computedHash": "933e85ec606277c58df0350760a292ef7582b751a0d330380369754d655036ca",
+      "installMode": "copy",
+      "skillPath": "skills/kesai/SKILL.md",
+      "source": "saisharan221/kesai",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

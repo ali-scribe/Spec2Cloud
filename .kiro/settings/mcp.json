@@ -1,0 +1,4 @@
+{
+  "mcpServers": {"kesai": { "type": "http", "url": "https://mcp.kesai.dev/mcp" }
+}
+}

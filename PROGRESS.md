@@ -1,12 +1,12 @@
 # Progress
 ## Works
-- Tasks 1-16 committed (HEAD 17ed37c). Task 17 (17.1-17.7) done, uncommitted; all react-frontend tasks ticked.
-- Final F: typecheck, lint, build pass; Vitest 2,387 passed in 79 files with S2C_CHECK_DIST=1; Playwright 156 passed in 11 files.
-- Final P: 1,800 IDs and results identical to the baseline by test name (1,790 passed, the 10 known test_app failures); 94 golden; 25 hashes unchanged; protected files unchanged against fa5f85d.
-- Entry JS 121.67 kB gzip (Vite); Mermaid only in lazy chunks; the only browser money arithmetic is the delta in lib/comparison.ts.
+- HEAD 7c47538 on main, equal to origin/main; all react-frontend tasks 1-17 ticked. Last verified: Vitest 2,387, Playwright 156, Python baseline unchanged.
+- Redesign brainstorms written: docs/design/redesign/BRAINSTORM-01.md and BRAINSTORM-02.md.
+- Spec redesign-foundations (Stage 0) written and approved: requirements, design, tasks in .kiro/specs/redesign-foundations/; all pass format validation.
+- Scroll-driven animations verified via caniuse and web.dev: Chrome 115+, Firefox 159+, Safari 26+; planned as optional enhancement.
 ## In progress
-- Nothing. All Phase 3 work awaits review and commit.
+- redesign-foundations tasks 1-6 not started. No steering, doc, test, font or package changed yet.
+- Source Serif 4 approval conditional on measurement (tnum/lnum, under 60 kB, fallback metrics).
 ## Broken
-- `docs/design/RESOURCE-MAP.md` is out of date: it still cites the 150 ms transition cap and the 81.9 kB bundle (now 121.67 kB).
-- Vitest and Playwright time out when run at the same time; run one at a time.
-- 12 of 15 `pricing.json` items have no verified price. Ruff not installed.
+- Stale docs pending Stage 0: RESOURCE-MAP.md (150 ms, 81.9 kB), DESIGN-SYSTEM.md status line, README "future React frontend".
+- pricing.json prices only 3 of 14 usage items. Ruff not installed.
