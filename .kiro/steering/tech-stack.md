@@ -22,7 +22,39 @@ inclusion: always
 - Use `from google import genai`. Never `google.generativeai`: it is deprecated.
 - Backend (Phase 2, `requirements-backend.txt`): FastAPI 0.165.x and Uvicorn 0.54–0.55. Tests use FastAPI's `TestClient`, which needs the already-installed `httpx`.
 - Frontend (Phase 3, `frontend/package.json`): React 19.3, React Router 8.5, Vite 8.4, Tailwind CSS 4.3, TypeScript 6.0 (not 7: typescript-eslint supports <6.1), Mermaid 12.4 (lazy-loaded). Tests: Vitest 5, React Testing Library 16, Playwright 1.65 with axe. Node 24.15+ (jsdom needs ^24.15).
-- Do not add other packages without asking. Reason: a 2.5-hour solo build cannot absorb dependency problems.
+- **No library is approved beyond the packages above.** Any addition passes the adoption gate below first.
+
+## Approved assets (separate from package approvals)
+| Asset | Kind | Licence | Approved | Scope | Status |
+|---|---|---|---|---|---|
+| Source Serif 4 (Adobe, https://github.com/adobe-fonts/source-serif) | Font | SIL Open Font License 1.1 | 2026-12-11, by the maintainer (redesign-foundations spec), **conditional** | PKR figure and chapter titles only; one subsetted WOFF2 with `tnum` and `lnum`, at most 60 kB, self-hosted; rules in `frontend-design.md` | Conditional on the Font_Measurement passing: `tnum` and `lnum` present in the subset's own feature list, size under 60 kB with them, fallback metrics computed. If any fails, this row is withdrawn with the reason. File not yet added |
+
+An asset approval is not a package approval. A new asset gets its own dated row here, and a package never appears in this table.
+
+## Dependency adoption gate (frontend)
+A new npm package (runtime **or dev**), copied third-party source, or bundled asset (font, icon set) is added only after all of these are written in the task and approved by the maintainer, with the date:
+1. **Need.** The user-visible problem, and why the project's own code and the web platform (WAAPI, View Transitions, Popover API, `<dialog>`, CSS scroll-driven animation, IntersectionObserver) cannot solve it in one time-boxed prototype. **Time-boxed means half a day of work at most.**
+2. **Licence.** OSI-approved (MIT, Apache-2.0, BSD, ISC) for code, SIL OFL for fonts, for the package and every transitive package. No Commons Clause, custom or "non-commercial" terms.
+3. **Measured cost.** For code shipped to the browser: the gzip size of the entry chunk and the lazy chunks, reported separately, measured in a scratch folder outside the repository with the exact imports we would use. Catalogue or registry figures are a starting point, not the measurement. The entry chunk grows by at most 10 kB gzip per adoption unless the maintainer approves more. Code used only by the report loads lazily with it. Dev-only packages ship nothing to the browser: report their install size instead. Fonts use the font rule's own budget in `frontend-design.md`.
+4. **Footprint.** The number of transitive packages; no high or critical advisories in the package's own dependency tree; a release within the last 12 months; and a pinned `~x.y.z` range. To check advisories, install the package in the scratch folder as a regular dependency and run `npm audit --omit=dev`, so its own tree is audited whether we would use it as a runtime or a dev dependency.
+5. **Accessibility.** The keyboard model and screen-reader behaviour checked against WAI-ARIA, and no regression in the axe and keyboard end-to-end tests in both themes.
+6. **Motion.** Animations:
+   - use the motion tokens in `frontend/src/lib/motion.ts` (`DURATION_MS`, `EASING`, which mirror the `--s2c-dur-*` and `--s2c-ease-*` custom properties in `frontend/src/styles/index.css`) and the helpers in `frontend/src/lib/animate.ts`;
+   - animate only `opacity` and `transform` (plus documented exceptions);
+   - honour `prefers-reduced-motion`;
+   - never loop after settling;
+   - never animate a money value through values the API did not send.
+
+   `frontend/src/lib/motion.audit.test.ts` is extended in the same task, so the new mechanism is checked, not ignored.
+7. **Honesty and security.** API text rendered as text, no `dangerouslySetInnerHTML` outside `DiagramView.tsx`, no network request to another origin, nothing stored, and it works under `default-src 'self'`.
+8. **Exit plan.** What would replace it and which files it touches, so it can be removed in one task.
+9. **One at a time.** One adoption per task, so it can be reviewed and reverted on its own.
+
+No registry installer (`npx shadcn …`) and no project initialisation for a registry. Copied source keeps its licence header and is listed in `THIRD_PARTY_NOTICES.md`. Requirement 1.6 of the react-frontend spec and `APPROVED_DEPENDENCIES` in `src/test/dist.test.ts` change in the same task as the adoption.
+
+**Motion (MIT) is a conditional fallback, not approved.** It may be brought to the gate only if:
+- a time-boxed `useFlipList` prototype, of half a day at most, built on the helpers in `frontend/src/lib/animate.ts`, **fails**. Failure means that, in a manual check of the line-items table after filtering and after sorting, rows visibly jump, flicker or end in the wrong order in Chromium, Firefox or WebKit; or
+- a later approved design needs shared-element transitions between views.
 
 ## File responsibilities
 - `app.py`: Streamlit UI, presets, KPIs, diagram, cost view, risks. No pricing math here.

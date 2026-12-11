@@ -38,7 +38,14 @@ Every steering and document change is shown to the Maintainer as its Proposal_Di
       - the status-strip chapter bar that never writes the hash.
     - Confirm that the wording, diagram, money-arithmetic and WCAG 2.2 AA rules are unchanged, by diffing the lines below "Layout".
     - _Requirements: 2.1, 2.2, 2.3, 3.1–3.9, 4.1–4.4, 4.7, 4.13–4.15_
-  - [ ] 2.2 Apply the `tech-stack.md` Proposal_Diff
+  - [x] 2.2 Apply the `tech-stack.md` Proposal_Diff
+    - Done 2026-12-11. Applied the diff the Maintainer approved, with these changes from the draft:
+      - item 1 and the Motion trigger define "time-boxed" as half a day, and the trigger's failure as rows that jump, flicker or end in the wrong order;
+      - item 3 has cost rules for dev packages and fonts;
+      - item 4 audits the package's own tree;
+      - item 6 names the real files. `frontend/src/lib/motion.ts` exists; `index.css`, `animate.ts` and `motion.audit.test.ts` are now named alongside it.
+
+      `design.md` §2 holds the applied diff, with its tightening table updated; Requirements 5.11 and 5.12 were reworded.
     - Show design §2's diff and its "rules tightened" table. On approval, apply it exactly. Its content:
       - "no library approved";
       - the dated "Approved assets" table holding Source Serif 4 (SIL OFL 1.1);

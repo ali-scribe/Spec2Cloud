@@ -145,8 +145,10 @@ The three test files named by the maintainer are located at `frontend/src/styles
 8. THE Adoption_Gate SHALL require an exit plan that names the files the adoption touches.
 9. WHERE the Stage_0 proposes rules stricter than the BRAINSTORM-02 draft, THE Proposal_Diff SHALL mark each stricter rule and give its reason.
 10. THE `.kiro/steering/tech-stack.md` SHALL state that no library is approved by this spec.
-11. THE `.kiro/steering/tech-stack.md` SHALL record the Motion_Trigger: Motion may be brought to the Adoption_Gate only if a time-boxed `useFlipList` prototype fails on table rows in Chromium, Firefox or WebKit, or a later approved design needs shared-element transitions.
-12. THE Adoption_Gate SHALL require no high or critical advisories in the package's production dependency tree.
+11. THE `.kiro/steering/tech-stack.md` SHALL record the Motion_Trigger. Motion may be brought to the Adoption_Gate only if:
+    - a `useFlipList` prototype, time-boxed to half a day, fails: in a manual check of the line-items table after filtering and after sorting, rows visibly jump, flicker or end in the wrong order in Chromium, Firefox or WebKit; or
+    - a later approved design needs shared-element transitions.
+12. THE Adoption_Gate SHALL require no high or critical advisories in the package's own dependency tree, checked by installing the candidate as a regular dependency in a Scratch_Folder, so that dev packages are audited too.
 13. THE `.kiro/steering/tech-stack.md` SHALL record Source Serif 4 as an approved asset (a font under the SIL Open Font License) in its own dated entry, separate from package approvals.
 
 ### Requirement 6: Design documentation and stale statements
