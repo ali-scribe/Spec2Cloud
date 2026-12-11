@@ -1,13 +1,12 @@
 # Progress
 ## Works
-- HEAD 4bd8adb on main ("Stage 0: adoption gate (Task 2.2)").
-- redesign-foundations Tasks 1, 2.1 and 2.2 done and committed: baseline recorded (Vitest 2,381 + 1 skipped, Playwright 156); frontend-design.md and tech-stack.md updated.
-- Task 2.3 done, uncommitted: vibe-rules.md requires the adoption gate for frontend/ and explicit approval elsewhere.
-- Task 2.4 done: security.md and structure.md unchanged (git diff --stat empty); reasons checked against the files and recorded in tasks.md.
+- HEAD 55a5585 on main ("Stage 0: steering complete (Tasks 2.3 and 2.4)").
+- redesign-foundations Tasks 1 and 2 done and committed: baseline (Vitest 2,381 + 1 skipped, Playwright 156); frontend-design.md, tech-stack.md, vibe-rules.md updated.
+- Task 3 (3.1-3.4) done, uncommitted: DESIGN-SYSTEM.md (status, chapters, planned motion, font row, section 20), RESOURCE-MAP.md (authority item 2, motion and bundle line, Approved assets), DESIGN-DIRECTIONS.md status line, README line 106.
+- Stale strings gone: "150 ms", "81.9" (RESOURCE-MAP), "Nothing here is implemented", "future React". git diff --check clean.
 ## In progress
-- Task 3.1 (DESIGN-SYSTEM.md revisions and new section 20) next, needs approval. Tasks 3.2-6 not started.
+- Task 4 (tokens.test.ts font checker, dist.test.ts gate message) next. Tasks 5-6 not started.
 - Source Serif 4 approval conditional on the Task 5 measurement.
 ## Broken
-- Stale docs pending Stage 0: RESOURCE-MAP.md (150 ms, 81.9 kB), DESIGN-SYSTEM.md status line, README "future React frontend".
 - tech-stack.md Commands section refers to .venv, which does not exist on this machine (outside Stage 0 scope).
 - pricing.json prices only 3 of 14 usage items. Ruff not installed.

@@ -1,6 +1,6 @@
 # Spec2Cloud design system: Precision Engineering + Interactive Cloud Intelligence
 
-Status: specification for review (Task 7C), 2026-12-01. Nothing here is implemented. No component, CSS file, token, test, fixture, dependency, backend file or API contract was changed. Implementation starts only after explicit approval.
+Status: approved and implemented by react-frontend Tasks 1–17 (HEAD `7c47538`, 2026-12-10). §20 describes the next direction, "The Estimate", which is approved but not yet built. Where §20 differs from §2–§13, §20 governs new work; the rest of this document still describes the shipped app.
 
 Revision 2026-12-01 (documentation alignment): motion durations in sections 5.2, 9.2, 9.3 and 17 now follow the approved R1 bands (micro 100 to 180 ms, functional 180 to 300 ms, expressive about 300 to 500 ms per element, used selectively), and section 8.5 states what the URL hash may contain. No other decision changed.
 
@@ -35,7 +35,7 @@ Four commitments:
 
 | Element | Rule |
 |---|---|
-| Sheets | Each result section is a numbered sheet: `S-01 Summary`, `S-02 Line items`, `S-03 Architecture`, `S-04 Free path`, `S-05 Watch out for`, `S-06 Easy to miss`. The identifier is mono, secondary text, sentence case; the plain name is the heading |
+| Sheets | Each result section is a numbered sheet: `S-01 Summary`, `S-02 Line items`, `S-03 Architecture`, `S-04 Free path`, `S-05 Watch out for`, `S-06 Easy to miss`. The identifier is mono, secondary text, sentence case; the plain name is the heading. From "The Estimate" on, the sheets are grouped into four chapters (§20.2) and keep their ids and headings |
 | Title block | A ruled strip at the top of every result: project, source, users, rate, price-list date, revision. The product's signature element |
 | Revisions | Each successful reprice is shown as a revision: `At 5,000 users (baseline)`, `At 20,000 users`. Words, not letters (resolves 7B question 4); a small mono `rev 2` tag is secondary |
 | Annotations | Leader-line callouts (1 px rule plus mono label) for definitions and evidence notes, as on a drawing. Always also present as text in the reading order |
@@ -135,15 +135,15 @@ Content width is capped at 1440 px. Below 1024 px the input panel stacks above t
 
 ### 6.2 Results order and what each sheet answers
 
-| Sheet | Question it answers | Main element |
-|---|---|---|
-| Title block | Where did this come from and what was assumed? | Ruled strip (section 2) |
-| S-01 Summary | How much per month, and how sure is that? | PKR figure, summary label, composition bar, four key figures, baseline comparison |
-| S-02 Line items | Which services cost what? | Cost table with evidence markers, per-line bars, filters |
-| S-03 Architecture | What runs and how is it connected? | Architecture explorer (section 7) |
-| S-04 Free path | How do I run it for free, and where are the limits? | Free-tier steps with eligibility, region and limits rows |
-| S-05 Watch out for | What can go wrong? | Three risk notes, severity word plus marker, "Fix:" line |
-| S-06 Easy to miss | What is not in the total? | Unknown lines, dropped keys, notes, assumptions, fallback-rate warning |
+| Sheet | Question it answers | Main element | Chapter (§20.2) |
+|---|---|---|---|
+| Title block | Where did this come from and what was assumed? | Ruled strip (section 2) | Report header, before the chapters |
+| S-01 Summary | How much per month, and how sure is that? | PKR figure, summary label, composition bar, four key figures, baseline comparison | Cost |
+| S-02 Line items | Which services cost what? | Cost table with evidence markers, per-line bars, filters | Cost |
+| S-03 Architecture | What runs and how is it connected? | Architecture explorer (section 7) | Architecture |
+| S-04 Free path | How do I run it for free, and where are the limits? | Free-tier steps with eligibility, region and limits rows | Free path |
+| S-05 Watch out for | What can go wrong? | Three risk notes, severity word plus marker, "Fix:" line | Risks and assumptions |
+| S-06 Easy to miss | What is not in the total? | Unknown lines, dropped keys, notes, assumptions, fallback-rate warning | Risks and assumptions |
 
 This order follows the approved results order, with the summary before the table and the architecture after it.
 
@@ -365,6 +365,9 @@ Bands: micro-interactions 100 to 180 ms; functional transitions 180 to 300 ms; e
 | Expressive | Landing hero drawing | Each line draws once over `draw` (450 ms), starts 120 ms apart; one marker travels each line once over `travel` (400 ms) | Finished drawing |
 | Expressive | Landing to planner | View Transitions API crossfade of the preview into the planner results over `expressive` (300 ms) where supported; plain navigation elsewhere | Plain navigation |
 | Expressive | First result arrival | The title block rule draws left to right over `draw` (450 ms) once per new audit (not per reprice) | Instant |
+| Functional (planned, §20.4) | Line-items reorder (`useFlipList`) | After a filter or sort, rows move from their old place to their new one with FLIP: `transform` only, over `slow`, at most 15 rows. The DOM order changes at once, so focus and reading order are right from the first frame | Instant reorder |
+| Functional (planned, §20.4) | Chapter-strip marker | The 2 px `ink` rule appears under the current chapter with an opacity crossfade over `base`; it does not slide | Appears at once |
+| Functional (planned, §20.4) | Reading-progress rule | A 2 px rule under the chapter strip scales with scroll position (CSS scroll-driven animation, `transform: scaleX()`). Optional progressive enhancement (§20.6) | Not shown |
 
 ### 9.4 Feedback states
 
@@ -428,6 +431,7 @@ Dark `compute` (`#9fb8e6`) is close to `ink` (`#8db4ff`); the shape and word car
 | `font-sans` | `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` (unchanged) |
 | `font-mono` | `ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace` |
 | Numerals | Every figure: `font-variant-numeric: tabular-nums lining-nums` (utility `tabular-nums`) |
+| `font-display` (approved, file not yet added, §20.5) | `"Source Serif 4", "Source Serif 4 Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif`. PKR figure and chapter titles only. One subsetted WOFF2 with `tnum` and `lnum`, at most 60 kB, `font-display: optional`, one preload, and a metric-tuned `local()` fallback face |
 
 | Step | Size / line height | Weight | Use |
 |---|---|---|---|
@@ -521,6 +525,7 @@ Icons: a small hand-authored inline SVG set (about 14 glyphs: category markers, 
 | 768 to 1023 px | Input panel above results, collapsing to a summary row after a result; tables keep columns |
 | Below 768 px | Single column. Cost table becomes stacked line cards (all five values per card). Composition bar keeps full width; "By line" becomes the default view. Architecture: component list first, diagram second, detail in a drawer. Bullet graph stays full width. Users slider plus number field on one row each |
 | Landing below 768 px | Headline, sentence, actions, then the live preview (smaller, same tabs); the hero illustration moves below the actions at 60 % height |
+| Every width ("The Estimate", §20.3) | The chapter status strip is sticky below the header at every width, and replaces the 1440 px sheet index rail for new work. Chapter sections use `scroll-margin-top` equal to the height of the sticky layers |
 
 ## 14. Animation and component resources
 
@@ -600,6 +605,8 @@ Classes: **Ready** (supported by current architecture and dependencies), **Front
 | R6 | React tasks 7 to 13 in `.kiro/specs/react-frontend/tasks.md` describe the earlier design | New components and states | Update requirements, design and tasks through the spec workflow after approval |
 | R7 | Requirement 6.3: reprice 400 ms after the last change | Adds commit on release and `Enter`, plus visible pending state | Compatible; record the pending state in Requirement 6 |
 
+R2 to R5 were accepted in practice: react-frontend Tasks 7–17 built them and §20 builds on them. This table is kept as the record of the decisions.
+
 ## 18. Implementation checklist (after approval)
 
 1. Approve or reject R1 to R7 and the open decisions in section 19.
@@ -614,7 +621,7 @@ Classes: **Ready** (supported by current architecture and dependencies), **Front
 10. Build the landing page (F1, F2, F3) after R2 and R3 are decided.
 11. Motion tokens and reduced-motion tests (`matchMedia` mocked) for every item in section 9.3.
 12. Playwright: demo flow keyboard-only, both themes, 360 px and 1280 px, axe with no serious or critical issues.
-13. Bundle check: Mermaid stays lazy and is not loaded on `/`; JS budget recorded against today's 81.9 kB gzip.
+13. Bundle check: Mermaid stays lazy and is not loaded on `/`. The JS entry size is reported, not enforced: last measured 121.67 kB gzip (Vite) / 120.54 kB (Node zlib), 2026-12-10, by `src/test/dist.test.ts`. 81.9 kB was an undocumented pre-redesign figure.
 14. Python suite unchanged; no backend file touched.
 
 ## 19. Open decisions
@@ -624,3 +631,74 @@ Classes: **Ready** (supported by current architecture and dependencies), **Front
 3. Raise C1 and C3 as a later backend proposal, or leave the node-to-cost link out of scope.
 4. Keep the Streamlit palette as it is (two different looks), or plan a later Streamlit restyle.
 5. Revision wording: resolved 2026-12-01 as "At 20,000 users · Revision 3" (baseline: "At 5,000 users (baseline)").
+
+## 20. The Estimate (next direction, approved 2026-12-11, not yet built)
+
+Source: `docs/design/redesign/BRAINSTORM-01.md`, `BRAINSTORM-02.md` and the redesign-foundations spec. Steering: `.kiro/steering/frontend-design.md`. The tokens of §10 stay; §20 changes composition, not palette.
+
+### 20.1 Direction and the known-cost-only state
+
+The report reads like a printed quotation: one dominant PKR figure, ruled rows and whitespace instead of bordered boxes. A result is partial whenever any usage item lacks a verified price, and that is the normal case today. The Cost hero therefore treats "known cost only" as a first-class state:
+- the figure, what it covers and what it leaves out are stated together;
+- unknown is a word in the amount column, on a dashed rule, and never looks like zero;
+- the wording rules of §4 and `frontend-design.md` apply unchanged, and no browser arithmetic is added.
+
+### 20.2 Chapters
+
+One report route holds four chapters, in this order, after the report header (title block, attribution, notices):
+
+| Chapter | Sheets |
+|---|---|
+| Cost | S-01 Summary, S-02 Line items |
+| Architecture | S-03 Architecture |
+| Free path | S-04 Free path |
+| Risks and assumptions | S-05 Watch out for, S-06 Easy to miss |
+
+Every chapter stays rendered, for print and shared selection. The sheets keep their ids, headings and behaviour (§6–§8).
+
+### 20.3 Chapter status strip
+
+The pattern:
+- a sticky strip at every width;
+- in-page navigation (`<nav>` with links and `aria-current`), not a tablist;
+- the current chapter marked with the 2 px `ink` rule;
+- it never writes the URL hash, which is reserved for `#select=` (§8.5).
+
+The status words, the state before any result exists, and focus and scrolling behaviour are defined in `.kiro/steering/frontend-design.md` (Chapter bar), which is the authority.
+
+### 20.4 Motion moments and planned test changes
+
+The three planned moments are in §9.3. None needs a library: they use the helpers in `frontend/src/lib/animate.ts` and the tokens in `frontend/src/lib/motion.ts`.
+
+Each change to `frontend/src/lib/motion.audit.test.ts` lands **with the stage that builds its hook**, not before. The assessment below is against the audit as it is today:
+- its `ALLOW` object holds `Map<file, count>` entries (`strokeDashoffset`, `infinite`, `lowOpacity`), plus `expressiveUse`;
+- its translate rule flags only **literal** pixel values above 8, because `clean()` replaces template parts;
+- its opacity rule counts any `{…}` block with `opacity` below 0.6, CSS included.
+
+| Hook | Applied by | Change to the audit | Deliberate-violation coverage |
+|---|---|---|---|
+| `useFlipList` | The Cost chapter stage | **None.** Run-time distances (`` `translateY(${dy}px)` ``) are not literals, so the existing rule allows them. The existing test "does not flag … data-driven movement" already covers this | Existing case "large literal translate" (`translateY(16px)`) |
+| Chapter-strip marker | The chapter-bar stage | **None,** if it is a class-based opacity transition (a `transition-[opacity]` class with the `base` token), so no keyframe or CSS rule is written with opacity below 0.6. A WAAPI keyframe from opacity 0 would need a `lowOpacity` entry instead, and is not planned | Existing cases "entrance below 0.6" and "unknown transition property" |
+| Reading-progress rule | The chapter-bar stage | **A new rule, not an exception.** Today nothing checks `animation-timeline`. Add an `ALLOW` entry in the existing `Map<file, count>` form (indicative name `scrollTimeline: new Map([["styles/index.css", 1]])`), plus a scanner that counts `animation-timeline` uses per file and requires each one to sit inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: scroll())`. Its `@keyframes` animate only `transform`, which the existing keyframe-property rule already enforces | New cases: a use outside the media query fails, a use in another file fails, and a second use in `index.css` fails |
+
+### 20.5 Display font
+
+Source Serif 4 (Adobe, SIL OFL 1.1), for the PKR figure and chapter titles only. The rules are in `frontend-design.md`, and the approval is in `tech-stack.md` ("Approved assets"). The approval is **conditional** on the measurement recorded in the redesign-foundations spec (`design.md` §11). The file is not yet added.
+
+### 20.6 Scroll-driven animation support (checked 2026-12-11)
+
+| Browser | `animation-timeline` with `scroll()` / `view()` |
+|---|---|
+| Chrome, Edge | 115 and later |
+| Firefox | 159 and later (released 2026-10-27, on by default) |
+| Safari, macOS and iOS | 26.0 and later |
+| Samsung Internet | 23 and later |
+| Opera Mini, UC Browser, KaiOS | Not supported or unknown |
+
+Sources:
+- caniuse, https://caniuse.com/mdn-css_properties_animation-timeline;
+- web.dev, "New to the web platform in October", https://web.dev/blog/web-platform-10-2026, which calls the feature Baseline Newly available from Firefox 159.
+
+Older browser versions still in use lack it.
+
+The reading-progress rule is therefore **optional progressive enhancement**. It shows reading position only; no information or function depends on it. Without support, or under reduced motion, it is not shown and nothing else changes. The strip's `aria-current`, driven by IntersectionObserver, is the real position indicator.

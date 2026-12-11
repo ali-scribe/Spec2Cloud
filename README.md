@@ -103,7 +103,7 @@ GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
 
 ## Run the API
 
-A FastAPI backend in `backend/` serves the same core over JSON, for the future React frontend. It reaches the core only through `gemini_service`, so prices, rates and Gemini calls work exactly as in the Streamlit app. The Streamlit app is unchanged.
+A FastAPI backend in `backend/` serves the same core over JSON, for the React web app in `frontend/`. It reaches the core only through `gemini_service`, so prices, rates and Gemini calls work exactly as in the Streamlit app. The Streamlit app is unchanged.
 
 ```powershell
 python -m pip install -r requirements-backend.txt       # API only, no Streamlit

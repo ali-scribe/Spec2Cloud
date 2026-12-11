@@ -214,13 +214,146 @@ Applied 2026-12-11 in Task 2.3, in the form the Maintainer approved. Change from
 | Line 617 (checklist item 13) | Replace "against today's 81.9 kB gzip" with "reported against the last measured entry: 121.67 kB gzip (Vite) / 120.54 kB (Node zlib), 2026-12-10, `src/test/dist.test.ts`; 81.9 kB was an undocumented pre-redesign figure" |
 | New §20 "The Estimate" | §20.1 direction and the known-cost-only state; §20.2 chapters and order; §20.3 chapter status strip; §20.4 motion moments and Planned_Test_Changes; §20.5 font rule and Font_Measurement link; §20.6 scroll-driven animation support (text below) |
 
-**§20.4 Planned_Test_Changes** (Requirement 8): none of these is applied in Stage 0.
+**§20.4 Planned_Test_Changes** (Requirement 8): none of these is applied in Stage 0. They were checked in Task 3.1 against `frontend/src/lib/motion.audit.test.ts`:
+- its `ALLOW` object holds `Map<file, count>` entries (`strokeDashoffset`, `infinite`, `lowOpacity`) and `expressiveUse`;
+- its translate rule flags only literal pixel values above 8, because `clean()` replaces template parts;
+- its opacity rule counts any `{…}` block with `opacity` below 0.6, CSS included.
 
-| Hook | Stage that applies it | Planned change to `frontend/src/lib/motion.audit.test.ts` | Deliberate-violation case |
+This changed the first draft's plan in two ways: the `useFlipList` exception is not needed, and the reading-progress rule needs a new rule, not an exception.
+
+| Hook | Applied by | Change to the audit | Deliberate-violation coverage |
 |---|---|---|---|
-| `useFlipList` (line-items reorder) | The Cost chapter stage | An allow-list entry `flipRowTranslate: new Map([["lib/animate.ts", 1]])`: one translation larger than 8 px, only where its distance comes from a measured `DOMRect` difference at run time. No literal pixel value above 8 is allowed | A literal `translateY(40px)` keyframe in a fake `components/X.tsx` fails |
-| Reading_Progress_Rule | The chapter-bar stage | An allow-list entry `scrollTimeline: new Map([["styles/index.css", 1]])`: one rule using `animation-timeline: scroll(...)`, animating only `transform: scaleX(...)`, only inside `@media (prefers-reduced-motion: no-preference)` | (a) the same rule outside the media query fails; (b) `animation-timeline` in a fake component stylesheet fails; (c) a scroll animation of `opacity` fails |
-| Chapter-strip underline | The chapter-bar stage | **No exception needed**, provided it moves with `transform: translateX()` and `scaleX()` over `DURATION_MS.base` and its translation is measured at run time, like the FLIP case. If its distance is a run-time measurement, it shares the `useFlipList` mechanism in `lib/animate.ts` and that entry's count becomes 2. Decided when it is built | Covered by the existing literal-translation rule |
+| `useFlipList` | The Cost chapter stage | None: run-time distances are not literals, so the existing rule allows them; the existing "data-driven movement" test covers this | Existing "large literal translate" case |
+| Chapter-strip marker (opacity crossfade over `base`, no sliding) | The chapter-bar stage | None, if it is a class-based `transition-[opacity]`. A WAAPI keyframe from opacity 0 would need a `lowOpacity` entry, and is not planned | Existing "entrance below 0.6" and "unknown transition property" cases |
+| Reading-progress rule | The chapter-bar stage | A new rule: an `ALLOW` entry in the existing `Map<file, count>` form (indicative name `scrollTimeline`, `styles/index.css`, 1), plus a scanner requiring each `animation-timeline` to sit inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: scroll())` | New: outside the media query fails, in another file fails, a second use fails |
+
+**Applied 2026-12-11 in Task 3.1,** in the form the Maintainer approved, with these changes from the first draft:
+- §20.3 keeps the pattern summary and points to `frontend-design.md` (Chapter bar) for the status words, the state before any result and focus;
+- the chapter-strip marker crossfades its opacity over `base` and does not slide (§9.3 and §20.4);
+- §20.6 says "older browser versions still in use";
+- §20.4 reflects the real audit structure;
+- a line under §17 records that R2 to R5 were accepted in practice;
+- the §6.2 Chapter column is kept.
+
+The diff below is `git diff -U0` of the applied change:
+
+```diff
+@@ -3 +3 @@
+-Status: specification for review (Task 7C), 2026-12-01. Nothing here is implemented. No component, CSS file, token, test, fixture, dependency, backend file or API contract was changed. Implementation starts only after explicit approval.
++Status: approved and implemented by react-frontend Tasks 1–17 (HEAD `7c47538`, 2026-12-10). §20 describes the next direction, "The Estimate", which is approved but not yet built. Where §20 differs from §2–§13, §20 governs new work; the rest of this document still describes the shipped app.
+@@ -38 +38 @@ Four commitments:
+-| Sheets | Each result section is a numbered sheet: `S-01 Summary`, `S-02 Line items`, `S-03 Architecture`, `S-04 Free path`, `S-05 Watch out for`, `S-06 Easy to miss`. The identifier is mono, secondary text, sentence case; the plain name is the heading |
++| Sheets | Each result section is a numbered sheet: `S-01 Summary`, `S-02 Line items`, `S-03 Architecture`, `S-04 Free path`, `S-05 Watch out for`, `S-06 Easy to miss`. The identifier is mono, secondary text, sentence case; the plain name is the heading. From "The Estimate" on, the sheets are grouped into four chapters (§20.2) and keep their ids and headings |
+@@ -138,9 +138,9 @@ Content width is capped at 1440 px. Below 1024 px the input panel stacks above t
+-| Sheet | Question it answers | Main element |
+-|---|---|---|
+-| Title block | Where did this come from and what was assumed? | Ruled strip (section 2) |
+-| S-01 Summary | How much per month, and how sure is that? | PKR figure, summary label, composition bar, four key figures, baseline comparison |
+-| S-02 Line items | Which services cost what? | Cost table with evidence markers, per-line bars, filters |
+-| S-03 Architecture | What runs and how is it connected? | Architecture explorer (section 7) |
+-| S-04 Free path | How do I run it for free, and where are the limits? | Free-tier steps with eligibility, region and limits rows |
+-| S-05 Watch out for | What can go wrong? | Three risk notes, severity word plus marker, "Fix:" line |
+-| S-06 Easy to miss | What is not in the total? | Unknown lines, dropped keys, notes, assumptions, fallback-rate warning |
++| Sheet | Question it answers | Main element | Chapter (§20.2) |
++|---|---|---|---|
++| Title block | Where did this come from and what was assumed? | Ruled strip (section 2) | Report header, before the chapters |
++| S-01 Summary | How much per month, and how sure is that? | PKR figure, summary label, composition bar, four key figures, baseline comparison | Cost |
++| S-02 Line items | Which services cost what? | Cost table with evidence markers, per-line bars, filters | Cost |
++| S-03 Architecture | What runs and how is it connected? | Architecture explorer (section 7) | Architecture |
++| S-04 Free path | How do I run it for free, and where are the limits? | Free-tier steps with eligibility, region and limits rows | Free path |
++| S-05 Watch out for | What can go wrong? | Three risk notes, severity word plus marker, "Fix:" line | Risks and assumptions |
++| S-06 Easy to miss | What is not in the total? | Unknown lines, dropped keys, notes, assumptions, fallback-rate warning | Risks and assumptions |
+@@ -367,0 +368,3 @@ Bands: micro-interactions 100 to 180 ms; functional transitions 180 to 300 ms; e
++| Functional (planned, §20.4) | Line-items reorder (`useFlipList`) | After a filter or sort, rows move from their old place to their new one with FLIP: `transform` only, over `slow`, at most 15 rows. The DOM order changes at once, so focus and reading order are right from the first frame | Instant reorder |
++| Functional (planned, §20.4) | Chapter-strip marker | The 2 px `ink` rule appears under the current chapter with an opacity crossfade over `base`; it does not slide | Appears at once |
++| Functional (planned, §20.4) | Reading-progress rule | A 2 px rule under the chapter strip scales with scroll position (CSS scroll-driven animation, `transform: scaleX()`). Optional progressive enhancement (§20.6) | Not shown |
+@@ -430,0 +434 @@ Dark `compute` (`#9fb8e6`) is close to `ink` (`#8db4ff`); the shape and word car
++| `font-display` (approved, file not yet added, §20.5) | `"Source Serif 4", "Source Serif 4 Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif`. PKR figure and chapter titles only. One subsetted WOFF2 with `tnum` and `lnum`, at most 60 kB, `font-display: optional`, one preload, and a metric-tuned `local()` fallback face |
+@@ -523,0 +528 @@ Icons: a small hand-authored inline SVG set (about 14 glyphs: category markers,
++| Every width ("The Estimate", §20.3) | The chapter status strip is sticky below the header at every width, and replaces the 1440 px sheet index rail for new work. Chapter sections use `scroll-margin-top` equal to the height of the sticky layers |
+@@ -602,0 +608,2 @@ Classes: **Ready** (supported by current architecture and dependencies), **Front
++R2 to R5 were accepted in practice: react-frontend Tasks 7–17 built them and §20 builds on them. This table is kept as the record of the decisions.
++
+@@ -617 +624 @@ Classes: **Ready** (supported by current architecture and dependencies), **Front
+-13. Bundle check: Mermaid stays lazy and is not loaded on `/`; JS budget recorded against today's 81.9 kB gzip.
++13. Bundle check: Mermaid stays lazy and is not loaded on `/`. The JS entry size is reported, not enforced: last measured 121.67 kB gzip (Vite) / 120.54 kB (Node zlib), 2026-12-10, by `src/test/dist.test.ts`. 81.9 kB was an undocumented pre-redesign figure.
+@@ -626 +633,72 @@ Classes: **Ready** (supported by current architecture and dependencies), **Front
+-5. Revision wording: resolved 2026-12-01 as "At 20,000 users · Revision 3" (baseline: "At 5,000 users (baseline)").
+\ No newline at end of file
++5. Revision wording: resolved 2026-12-01 as "At 20,000 users · Revision 3" (baseline: "At 5,000 users (baseline)").
++
++## 20. The Estimate (next direction, approved 2026-12-11, not yet built)
++
++Source: `docs/design/redesign/BRAINSTORM-01.md`, `BRAINSTORM-02.md` and the redesign-foundations spec. Steering: `.kiro/steering/frontend-design.md`. The tokens of §10 stay; §20 changes composition, not palette.
++
++### 20.1 Direction and the known-cost-only state
++
++The report reads like a printed quotation: one dominant PKR figure, ruled rows and whitespace instead of bordered boxes. A result is partial whenever any usage item lacks a verified price, and that is the normal case today. The Cost hero therefore treats "known cost only" as a first-class state:
++- the figure, what it covers and what it leaves out are stated together;
++- unknown is a word in the amount column, on a dashed rule, and never looks like zero;
++- the wording rules of §4 and `frontend-design.md` apply unchanged, and no browser arithmetic is added.
++
++### 20.2 Chapters
++
++One report route holds four chapters, in this order, after the report header (title block, attribution, notices):
++
++| Chapter | Sheets |
++|---|---|
++| Cost | S-01 Summary, S-02 Line items |
++| Architecture | S-03 Architecture |
++| Free path | S-04 Free path |
++| Risks and assumptions | S-05 Watch out for, S-06 Easy to miss |
++
++Every chapter stays rendered, for print and shared selection. The sheets keep their ids, headings and behaviour (§6–§8).
++
++### 20.3 Chapter status strip
++
++The pattern:
++- a sticky strip at every width;
++- in-page navigation (`<nav>` with links and `aria-current`), not a tablist;
++- the current chapter marked with the 2 px `ink` rule;
++- it never writes the URL hash, which is reserved for `#select=` (§8.5).
++
++The status words, the state before any result exists, and focus and scrolling behaviour are defined in `.kiro/steering/frontend-design.md` (Chapter bar), which is the authority.
++
++### 20.4 Motion moments and planned test changes
++
++The three planned moments are in §9.3. None needs a library: they use the helpers in `frontend/src/lib/animate.ts` and the tokens in `frontend/src/lib/motion.ts`.
++
++Each change to `frontend/src/lib/motion.audit.test.ts` lands **with the stage that builds its hook**, not before. The assessment below is against the audit as it is today:
++- its `ALLOW` object holds `Map<file, count>` entries (`strokeDashoffset`, `infinite`, `lowOpacity`), plus `expressiveUse`;
++- its translate rule flags only **literal** pixel values above 8, because `clean()` replaces template parts;
++- its opacity rule counts any `{…}` block with `opacity` below 0.6, CSS included.
++
++| Hook | Applied by | Change to the audit | Deliberate-violation coverage |
++|---|---|---|---|
++| `useFlipList` | The Cost chapter stage | **None.** Run-time distances (`` `translateY(${dy}px)` ``) are not literals, so the existing rule allows them. The existing test "does not flag … data-driven movement" already covers this | Existing case "large literal translate" (`translateY(16px)`) |
++| Chapter-strip marker | The chapter-bar stage | **None,** if it is a class-based opacity transition (a `transition-[opacity]` class with the `base` token), so no keyframe or CSS rule is written with opacity below 0.6. A WAAPI keyframe from opacity 0 would need a `lowOpacity` entry instead, and is not planned | Existing cases "entrance below 0.6" and "unknown transition property" |
++| Reading-progress rule | The chapter-bar stage | **A new rule, not an exception.** Today nothing checks `animation-timeline`. Add an `ALLOW` entry in the existing `Map<file, count>` form (indicative name `scrollTimeline: new Map([["styles/index.css", 1]])`), plus a scanner that counts `animation-timeline` uses per file and requires each one to sit inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: scroll())`. Its `@keyframes` animate only `transform`, which the existing keyframe-property rule already enforces | New cases: a use outside the media query fails, a use in another file fails, and a second use in `index.css` fails |
++
++### 20.5 Display font
++
++Source Serif 4 (Adobe, SIL OFL 1.1), for the PKR figure and chapter titles only. The rules are in `frontend-design.md`, and the approval is in `tech-stack.md` ("Approved assets"). The approval is **conditional** on the measurement recorded in the redesign-foundations spec (`design.md` §11). The file is not yet added.
++
++### 20.6 Scroll-driven animation support (checked 2026-12-11)
++
++| Browser | `animation-timeline` with `scroll()` / `view()` |
++|---|---|
++| Chrome, Edge | 115 and later |
++| Firefox | 159 and later (released 2026-10-27, on by default) |
++| Safari, macOS and iOS | 26.0 and later |
++| Samsung Internet | 23 and later |
++| Opera Mini, UC Browser, KaiOS | Not supported or unknown |
++
++Sources:
++- caniuse, https://caniuse.com/mdn-css_properties_animation-timeline;
++- web.dev, "New to the web platform in October", https://web.dev/blog/web-platform-10-2026, which calls the feature Baseline Newly available from Firefox 159.
++
++Older browser versions still in use lack it.
++
++The reading-progress rule is therefore **optional progressive enhancement**. It shows reading position only; no information or function depends on it. Without support, or under reduced motion, it is not shown and nothing else changes. The strip's `aria-current`, driven by IntersectionObserver, is the real position indicator.
+\ No newline at end of file
+```
 
 ### 6. Revisions to `docs/design/RESOURCE-MAP.md`
 
@@ -241,6 +374,35 @@ A new section "Approved assets" lists Source Serif 4: Adobe, https://github.com/
 ```diff
 -A FastAPI backend in `backend/` serves the same core over JSON, for the future React frontend. It reaches the core only through `gemini_service`, so prices, rates and Gemini calls work exactly as in the Streamlit app. The Streamlit app is unchanged.
 +A FastAPI backend in `backend/` serves the same core over JSON, for the React web app in `frontend/`. It reaches the core only through `gemini_service`, so prices, rates and Gemini calls work exactly as in the Streamlit app. The Streamlit app is unchanged.
+```
+
+**Applied 2026-12-11 in Tasks 3.2–3.4,** as approved by the Maintainer. The RESOURCE-MAP "Approved assets" section also states that no library in the map is approved, and marks Source Serif 4 as conditional, matching `tech-stack.md`. `git diff -U0`:
+
+```diff
+# README.md
+@@ -106 +106 @@ GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
+-A FastAPI backend in `backend/` serves the same core over JSON, for the future React frontend. It reaches the core only through `gemini_service`, so prices, rates and Gemini calls work exactly as in the Streamlit app. The Streamlit app is unchanged.
++A FastAPI backend in `backend/` serves the same core over JSON, for the React web app in `frontend/`. It reaches the core only through `gemini_service`, so prices, rates and Gemini calls work exactly as in the Streamlit app. The Streamlit app is unchanged.
+# docs/design/DESIGN-DIRECTIONS.md
+@@ -3 +3 @@
+-Status: proposal for review, 2026-12-01. Nothing here is implemented or approved. No frontend file, token or dependency was changed. Task 7C starts only after a direction is chosen.
++Status: decision record, 2026-12-01. Direction A was chosen and built (react-frontend Tasks 7–17). Its motion limits in §8 were superseded by `DESIGN-SYSTEM.md` §9, and the next direction, "The Estimate", is in `DESIGN-SYSTEM.md` §20.
+# docs/design/RESOURCE-MAP.md
+@@ -8 +8 @@ Checked 2026-11-30 (Task 7A audit, Task 7A.2 install). Licences were read from e
+-2. The approved Spec2Cloud design system (`.kiro/steering/frontend-design.md`, `.kiro/steering/design.md`, the tokens in `frontend/src/styles/index.css`).
++2. The approved Spec2Cloud design system: `.kiro/steering/frontend-design.md` and the tokens in `frontend/src/styles/index.css`. The Streamlit palette in `.kiro/steering/design.md` governs `app.py` only.
+@@ -50 +50 @@ Every one ships as copy-paste source or a shadcn registry. Copying a component b
+-The approved design allows transitions of 150 ms or less, no decorative motion, and none under `prefers-reduced-motion`. CSS covers that today. Choose a library only after the new design direction is approved, and measure the bundle (currently 81.9 kB gzip JS).
++Motion follows the bands in `DESIGN-SYSTEM.md` §9 (micro 100–180 ms, functional 180–300 ms, expressive about 300–500 ms, one-shot), with every duration 0 under `prefers-reduced-motion`. The project's own WAAPI and CSS helpers cover the planned motion. No animation library is approved; any addition passes the adoption gate in `.kiro/steering/tech-stack.md`. The last measured entry bundle is 121.67 kB gzip (Vite) / 120.54 kB (Node zlib), 2026-12-10, from `src/test/dist.test.ts`.
+@@ -59,0 +60,8 @@ GSAP's licence forbids use in tools that compete with Webflow's visual animation
++## Approved assets
++
++No library in this map is approved for installation. Assets are approved separately from packages, in `.kiro/steering/tech-stack.md` ("Approved assets").
++
++| Asset | Source | Licence | Use | Status |
++|---|---|---|---|---|
++| Source Serif 4 | Adobe, https://github.com/adobe-fonts/source-serif | SIL OFL 1.1 | Display only: PKR figure and chapter titles. Rules in `frontend-design.md` | Approved 2026-12-11, **conditional** on the measurement in the redesign-foundations spec (`design.md` §11). File not yet added |
++
 ```
 
 ### 8. Test policy: `frontend/src/styles/tokens.test.ts`

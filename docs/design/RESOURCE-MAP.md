@@ -5,7 +5,7 @@ Checked 2026-11-30 (Task 7A audit, Task 7A.2 install). Licences were read from e
 ## Authority order
 
 1. Spec2Cloud product requirements and user needs (`.kiro/steering/product.md`, `.kiro/specs/react-frontend/requirements.md`).
-2. The approved Spec2Cloud design system (`.kiro/steering/frontend-design.md`, `.kiro/steering/design.md`, the tokens in `frontend/src/styles/index.css`).
+2. The approved Spec2Cloud design system: `.kiro/steering/frontend-design.md` and the tokens in `frontend/src/styles/index.css`. The Streamlit palette in `.kiro/steering/design.md` governs `app.py` only.
 3. Impeccable: design-system workflow, critique and refinement.
 4. Taste Skill: art direction (reference only, not installed).
 5. UI UX Pro Max: design research, patterns and token structure.
@@ -47,7 +47,7 @@ Every one ships as copy-paste source or a shadcn registry. Copying a component b
 
 ## Animation references (reference only; nothing installed)
 
-The approved design allows transitions of 150 ms or less, no decorative motion, and none under `prefers-reduced-motion`. CSS covers that today. Choose a library only after the new design direction is approved, and measure the bundle (currently 81.9 kB gzip JS).
+Motion follows the bands in `DESIGN-SYSTEM.md` §9 (micro 100–180 ms, functional 180–300 ms, expressive about 300–500 ms, one-shot), with every duration 0 under `prefers-reduced-motion`. The project's own WAAPI and CSS helpers cover the planned motion. No animation library is approved; any addition passes the adoption gate in `.kiro/steering/tech-stack.md`. The last measured entry bundle is 121.67 kB gzip (Vite) / 120.54 kB (Node zlib), 2026-12-10, from `src/test/dist.test.ts`.
 
 | Library | URL | Licence | Free use | Best at | Reduced motion |
 |---|---|---|---|---|---|
@@ -56,6 +56,14 @@ The approved design allows transitions of 150 ms or less, no decorative motion, 
 | Anime.js | https://animejs.com, https://github.com/juliangarnier/anime | MIT | Yes | Lightweight timelines, SVG | Manual |
 
 GSAP's licence forbids use in tools that compete with Webflow's visual animation builder and forbids removing its notices. That does not affect Spec2Cloud, but it is not open source.
+
+## Approved assets
+
+No library in this map is approved for installation. Assets are approved separately from packages, in `.kiro/steering/tech-stack.md` ("Approved assets").
+
+| Asset | Source | Licence | Use | Status |
+|---|---|---|---|---|
+| Source Serif 4 | Adobe, https://github.com/adobe-fonts/source-serif | SIL OFL 1.1 | Display only: PKR figure and chapter titles. Rules in `frontend-design.md` | Approved 2026-12-11, **conditional** on the measurement in the redesign-foundations spec (`design.md` §11). File not yet added |
 
 ## MCP
 

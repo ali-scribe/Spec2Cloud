@@ -1,6 +1,6 @@
 # Spec2Cloud design directions (Task 7B, discovery)
 
-Status: proposal for review, 2026-12-01. Nothing here is implemented or approved. No frontend file, token or dependency was changed. Task 7C starts only after a direction is chosen.
+Status: decision record, 2026-12-01. Direction A was chosen and built (react-frontend Tasks 7–17). Its motion limits in §8 were superseded by `DESIGN-SYSTEM.md` §9, and the next direction, "The Estimate", is in `DESIGN-SYSTEM.md` §20.
 
 ## 0. How this was produced
 

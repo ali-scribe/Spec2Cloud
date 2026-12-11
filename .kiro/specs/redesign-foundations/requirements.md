@@ -191,10 +191,10 @@ The three test files named by the maintainer are located at `frontend/src/styles
 
 1. THE Stage_0 SHALL NOT change the Motion_Audit.
 2. THE `docs/design/DESIGN-SYSTEM.md` SHALL record each motion-audit exception as a Planned_Test_Change, naming the Planned_Hook it belongs to and the stage that applies it.
-3. THE Planned_Test_Change for `useFlipList` SHALL allow FLIP row translations larger than 8 px only in `frontend/src/lib/animate.ts`, only for distances measured at run time, with a maximum occurrence count.
-4. THE Planned_Test_Change for the Reading_Progress_Rule SHALL allow only one scroll-driven animation, only in `frontend/src/styles/index.css`, animating only `transform`, and only inside `@media (prefers-reduced-motion: no-preference)`.
-5. THE Planned_Test_Change for the chapter-strip underline SHALL state whether it needs any exception at all.
-6. IF the chapter-strip underline uses only `transform` within the existing 8 px and token rules, THEN its Planned_Test_Change SHALL state that no exception is needed.
+3. THE Planned_Test_Change for `useFlipList` SHALL record that row translations whose distance is computed at run time need no exception, because the Motion_Audit flags only literal pixel values above 8 px. THE existing literal-translation case SHALL remain its deliberate-violation coverage.
+4. THE Planned_Test_Change for the Reading_Progress_Rule SHALL add a new rule, not an exception: at most one `animation-timeline` use, only in `frontend/src/styles/index.css`, animating only `transform`, and only inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: scroll())`.
+5. THE Planned_Test_Change for the chapter-strip marker SHALL record that the marker appears with an opacity crossfade over the `base` token, does not slide, and needs no exception when it is a class-based opacity transition.
+6. IF the chapter-strip marker is built with a keyframe whose opacity is below 0.6, THEN its stage SHALL add a `lowOpacity` allow-list entry for that file instead.
 7. THE Planned_Test_Change for each exception SHALL require a deliberate-violation case, proving that the exception fires outside its allowed file.
 8. THE Planned_Test_Change for each exception SHALL be an entry in the Motion_Audit's existing allow-list form, with a file and a maximum count.
 9. IF the Stage_0 finds that one exception must land in Stage 0, THEN THE design SHALL justify it, name the exact file it applies to, and present it for the Maintainer's approval as a separate change.

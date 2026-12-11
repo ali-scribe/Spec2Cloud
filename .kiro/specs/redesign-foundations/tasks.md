@@ -27,7 +27,7 @@ Every steering and document change is shown to the Maintainer as its Proposal_Di
   - Confirm the Baseline_Results: Vitest 2,381 passed and 1 skipped in 79 files; Playwright 156 passed in 11 files.
   - _Requirements: 12.1, 12.2, 12.3_
 
-- [ ] 2. Update steering
+- [x] 2. Update steering
   - [x] 2.1 Apply the `frontend-design.md` Proposal_Diff
     - Done 2026-12-11. Applied the revised diff the Maintainer approved. Every status-word field name and path was checked against `src/api/types.ts` and `openapi.snapshot.json`: all names matched, and one value was corrected, since `highest_severity` is `"High"`, `"Medium"` or `"Low"`. `design.md` §1 now holds the applied `git diff -U0`, and Requirement 3 gained criteria 3.10–3.15.
     - Show design §1's diff. On approval, apply it exactly. Its content:
@@ -63,8 +63,16 @@ Every steering and document change is shown to the Maintainer as its Proposal_Di
     - Run `git diff --stat` on both files, which must be empty. Record the reasons from design §4 in this task's completion note.
     - _Requirements: 11.1, 11.2, 11.3_
 
-- [ ] 3. Update the design documents and README
-  - [ ] 3.1 Revise `docs/design/DESIGN-SYSTEM.md`
+- [x] 3. Update the design documents and README
+  - [x] 3.1 Revise `docs/design/DESIGN-SYSTEM.md`
+    - Done 2026-12-11. Applied the diff the Maintainer approved, with these changes:
+      - §20.3 points to `frontend-design.md` (Chapter bar) for the status words, the pre-result state and focus;
+      - the chapter-strip marker crossfades its opacity and does not slide;
+      - §20.6 says "older browser versions still in use";
+      - a line under §17 says R2 to R5 were accepted in practice;
+      - the §6.2 Chapter column is kept.
+    - §20.4 was checked against `motion.audit.test.ts`. Run-time FLIP distances need no exception, because only literal pixel values are flagged. The reading-progress rule needs a new rule, since nothing checks `animation-timeline` today; its name is marked indicative.
+    - `design.md` §5 and Requirements 8.3–8.6 were updated to match.
     - Show the changes from design §5 as a Proposal_Diff. On approval, apply:
       - the status line;
       - the §2 note;
@@ -82,16 +90,22 @@ Every steering and document change is shown to the Maintainer as its Proposal_Di
       - 20.6 scroll-driven animation support, with the sources and the progressive-enhancement statement from design §10.
     - Leave the §17 R1 history row unchanged.
     - _Requirements: 2.1, 4.6, 6.1, 6.2, 6.3, 6.5, 6.8, 6.9, 8.2–8.9, 10.1, 10.2, 10.3_
-  - [ ] 3.2 Revise `docs/design/RESOURCE-MAP.md`
+  - [x] 3.2 Revise `docs/design/RESOURCE-MAP.md`
+    - Done 2026-12-11, Maintainer-approved. Three hunks:
+      - line 8: authority item 2 names `frontend-design.md` and the tokens, with the Streamlit `design.md` scoped to `app.py`;
+      - line 50: the motion bands, no library approved, and the measured bundle with its date and method; "150 ms" and "81.9 kB" are gone;
+      - a new "Approved assets" section before "MCP": no library approved, Source Serif 4 conditional, file not yet added.
     - Show and apply design §6:
       - replace line 50 (motion bands, no library approved, the measured bundle with its date and method);
       - add the "Approved assets" section;
       - correct authority-order item 2.
     - _Requirements: 2.1, 6.4, 6.5, 6.6, 6.8_
-  - [ ] 3.3 Update the `docs/design/DESIGN-DIRECTIONS.md` status line
+  - [x] 3.3 Update the `docs/design/DESIGN-DIRECTIONS.md` status line
+    - Done 2026-12-11, Maintainer-approved. Line 3 only: it is now a decision record, Direction A was built, its §8 motion limits are superseded, and it points to §20. §8 itself is unchanged.
     - Apply design §7's one-line diff. No other line changes.
     - _Requirements: 2.1, 6.2, 6.8_
-  - [ ] 3.4 Correct the README "future React frontend" sentence
+  - [x] 3.4 Correct the README "future React frontend" sentence
+    - Done 2026-12-11, Maintainer-approved. `git diff -U0 README.md` shows exactly one changed line (106): "for the future React frontend" became "for the React web app in `frontend/`". CRLF line endings are kept. This is the recorded exception to react-frontend Requirement 12.3.
     - Apply design §7's one-line diff to `README.md` line 106. Confirm that `git diff -U0 README.md` shows exactly one changed line.
     - _Requirements: 2.1, 6.7, 6.8_
 
