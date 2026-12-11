@@ -135,7 +135,7 @@ The three test files named by the maintainer are located at `frontend/src/styles
 
 #### Acceptance Criteria
 
-1. THE `.kiro/steering/vibe-rules.md` SHALL replace the rule "Never add a dependency without asking" with a reference to the Adoption_Gate.
+1. THE `.kiro/steering/vibe-rules.md` SHALL replace the rule "Never add a dependency without asking" with a reference to the Adoption_Gate for `frontend/`, and SHALL keep explicit Maintainer approval for dependencies outside `frontend/`.
 2. THE `.kiro/steering/tech-stack.md` SHALL contain the Adoption_Gate, starting from the text in BRAINSTORM-02.md section 7.
 3. THE Adoption_Gate SHALL require written approval by the Maintainer before any new npm package, copied third-party source or bundled asset is added.
 4. THE Adoption_Gate SHALL require gzip cost measured in a scratch folder outside the repository, with the entry chunk and lazy chunks reported separately.

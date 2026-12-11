@@ -180,8 +180,14 @@ The diff below is `git diff -U0` of the applied change.
 
 ```diff
 -- Never add a dependency without asking. Suggest only real, widely used packages and say why. Reason: unknown packages break installs and are a supply-chain risk.
-+- Never add a dependency, copied third-party source or bundled asset until it has passed the adoption gate in `tech-stack.md` and the maintainer has approved it. Suggest only real, widely used packages, with measured evidence. Reason: unknown packages break installs and are a supply-chain risk.
++- Never add a dependency, copied third-party source or bundled asset without the maintainer's approval:
++  - In `frontend/`, it must first pass the adoption gate in `tech-stack.md` ("Dependency adoption gate (frontend)").
++  - Everywhere else (Python in `requirements*.txt`, tools), ask first and say why.
++
++  Suggest only real, widely used packages, with measured evidence. Reason: unknown packages break installs and are a supply-chain risk.
 ```
+
+Applied 2026-12-11 in Task 2.3, in the form the Maintainer approved. Change from the first draft: the gate covers `frontend/` only, so explicit approval ("ask first and say why") stays for dependencies outside it, such as Python packages in `requirements*.txt` and tools. Without this, they would have had no rule.
 
 ### 4. Security and structure steering (Requirement 11)
 

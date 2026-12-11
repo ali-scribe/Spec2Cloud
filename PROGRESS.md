@@ -1,11 +1,11 @@
 # Progress
 ## Works
-- HEAD c6a26df on main ("Stage 0: frontend-design steering updated (Task 2.1)").
-- redesign-foundations Task 1 done: Vitest 2,381 passed, 1 skipped (79 files); Playwright 156 passed (11 files). Baseline at %TEMP%\stage0-baseline.txt.
-- Task 2.1 done and committed: frontend-design.md (The Estimate, font rule, blank quotation, chapters, status strip).
-- Task 2.2 done, uncommitted: tech-stack.md has Approved assets (Source Serif 4, conditional), the adoption gate (half-day time box, own-tree audit, real motion file paths) and the Motion trigger with a defined failure. Only tech-stack.md and spec files changed; git diff --check clean.
+- HEAD 4bd8adb on main ("Stage 0: adoption gate (Task 2.2)").
+- redesign-foundations Tasks 1, 2.1 and 2.2 done and committed: baseline recorded (Vitest 2,381 + 1 skipped, Playwright 156); frontend-design.md and tech-stack.md updated.
+- Task 2.3 done, uncommitted: vibe-rules.md requires the adoption gate for frontend/ and explicit approval elsewhere.
+- Task 2.4 done: security.md and structure.md unchanged (git diff --stat empty); reasons checked against the files and recorded in tasks.md.
 ## In progress
-- Task 2.3 (vibe-rules.md, one line) next, needs approval. Tasks 2.4-6 not started.
+- Task 3.1 (DESIGN-SYSTEM.md revisions and new section 20) next, needs approval. Tasks 3.2-6 not started.
 - Source Serif 4 approval conditional on the Task 5 measurement.
 ## Broken
 - Stale docs pending Stage 0: RESOURCE-MAP.md (150 ms, 81.9 kB), DESIGN-SYSTEM.md status line, README "future React frontend".

@@ -52,10 +52,14 @@ Every steering and document change is shown to the Maintainer as its Proposal_Di
       - the adoption gate, including the production-tree advisory rule;
       - the Motion trigger.
     - _Requirements: 2.1, 2.3, 4.5, 5.2–5.13_
-  - [ ] 2.3 Apply the `vibe-rules.md` Proposal_Diff
+  - [x] 2.3 Apply the `vibe-rules.md` Proposal_Diff
+    - Done 2026-12-11. Line 7 replaced: `frontend/` additions must pass the adoption gate; everything else (Python, tools) still needs explicit approval. `design.md` §3 and Requirement 5.1 updated to match.
     - Replace the blanket dependency rule with the gate reference (design §3).
     - _Requirements: 2.1, 2.3, 5.1_
-  - [ ] 2.4 Leave `security.md` and `structure.md` unchanged
+  - [x] 2.4 Leave `security.md` and `structure.md` unchanged
+    - Done 2026-12-11. `git diff --stat` on both files, against the working tree and against HEAD `4bd8adb`, is empty. Reasons, checked against the files:
+      - **`security.md`:** its only origin rule is CORS (line 14). It states no CSP, font or offline rule, so allowing one same-origin font contradicts nothing. The font rule ("own origin only, never a CDN") lives in `frontend-design.md`, and gate item 7 forbids requests to other origins. Both are already enforced by `tests/e2e/security.spec.ts` line 27, which fails on any request that leaves the app origin.
+      - **`structure.md`:** it lists `src/pages/` (Landing, Planner) and `src/components/` (layout, ui, planner, results) at lines 31–34. The four chapters fit inside the existing results area. Whether the report gets its own route, which would change `src/pages/`, is decided by the shell stage, which updates `structure.md` then. A future `src/assets/fonts/` folder sits inside `frontend/`, so it is not a new top-level folder under line 44's rule.
     - Run `git diff --stat` on both files, which must be empty. Record the reasons from design §4 in this task's completion note.
     - _Requirements: 11.1, 11.2, 11.3_
 
