@@ -27,7 +27,7 @@ inclusion: always
 ## Approved assets (separate from package approvals)
 | Asset | Kind | Licence | Approved | Scope | Status |
 |---|---|---|---|---|---|
-| Source Serif 4 (Adobe, https://github.com/adobe-fonts/source-serif) | Font | SIL Open Font License 1.1 | 2026-12-11, by the maintainer (redesign-foundations spec), **conditional** | PKR figure and chapter titles only; one subsetted WOFF2 with `tnum` and `lnum`, at most 60 kB, self-hosted; rules in `frontend-design.md` | Conditional on the Font_Measurement passing: `tnum` and `lnum` present in the subset's own feature list, size under 60 kB with them, fallback metrics computed. If any fails, this row is withdrawn with the reason. File not yet added |
+| Source Serif 4 (Adobe, https://github.com/adobe-fonts/source-serif) | Font | SIL Open Font License 1.1 | 2026-12-11, by the maintainer (redesign-foundations spec), **conditional** | PKR figure and chapter titles only; one subsetted WOFF2 with `tnum` and `lnum`, at most 60 kB, self-hosted; rules in `frontend-design.md` | Font_Measurement passed 2026-12-11 (release 4.005R, Display Semibold subset, 13,008 bytes, tnum and lnum present); approval still conditional on the two Stage 1 checks in redesign-foundations design §11; file not yet added. |
 
 An asset approval is not a package approval. A new asset gets its own dated row here, and a package never appears in this table.
 

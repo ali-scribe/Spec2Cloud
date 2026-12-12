@@ -109,20 +109,31 @@ Every steering and document change is shown to the Maintainer as its Proposal_Di
     - Apply design §7's one-line diff to `README.md` line 106. Confirm that `git diff -U0 README.md` shows exactly one changed line.
     - _Requirements: 2.1, 6.7, 6.8_
 
-- [ ] 4. Change the two named tests
-  - [ ] 4.1 Replace the font assertion in `frontend/src/styles/tokens.test.ts`
+- [x] 4. Change the two named tests
+  - [x] 4.1 Replace the font assertion in `frontend/src/styles/tokens.test.ts`
+    - Done 2026-12-11, diff reviewed by the Maintainer.
+      - Line 201 `not.toMatch(/@font-face/i)` became `expect(fontFaceProblems(css)).toEqual([])`, and the test was renamed. Its other four expectations and the system-font-stack test are unchanged.
+      - Added `APPROVED_FONT_FAMILY`, `FALLBACK_FAMILY` and `fontFaceProblems()`, plus the 14 cases P1–P5 and N1–N9.
+      - One deviation from design §8, recorded there: the `src` regex now reads `url(...)` whole, so a `;` inside a `data:` URL no longer cuts the descriptor short (N4).
+      - Run alone: `npx vitest run src/styles/tokens.test.ts`, 216 passed (202 + 14).
+      - The file keeps its original ending, with no final newline.
     - Replace only line 201 (`expect(css).not.toMatch(/@font-face/i);`) with `expect(fontFaceProblems(css)).toEqual([]);`.
     - Add `APPROVED_FONT_FAMILY`, `FALLBACK_FAMILY` and `fontFaceProblems()` exactly as in design §8.
     - Rename that test as design §8 states, and keep its other four expectations and the "uses system font stacks only" test unchanged.
     - Add a `describe` block with the positive cases P1–P5 (each `[]`) and the negative cases N1–N9 (each with its exact problems).
     - Run `npx vitest run src/styles/tokens.test.ts` alone. It must pass against today's `index.css`.
     - _Requirements: 7.1–7.9_
-  - [ ] 4.2 Add the adoption-gate failure message in `frontend/src/test/dist.test.ts`
+  - [x] 4.2 Add the adoption-gate failure message in `frontend/src/test/dist.test.ts`
+    - Done 2026-12-11, diff reviewed by the Maintainer.
+      - Only the dependency assertion changed: it gained the adoption-gate message. `APPROVED_DEPENDENCIES` is unchanged.
+      - `npm run build` passes, including the typecheck.
+      - With `S2C_CHECK_DIST=1`, `dist.test.ts` run alone: 6 passed.
+      - Lint, full Vitest and Playwright are left to the Maintainer and the Task 6 checkpoint.
     - Add only the message on line 165, as in design §9. `APPROVED_DEPENDENCIES` stays the same four packages, and the size report stays report-only.
     - Run `npm run build`, then `S2C_CHECK_DIST=1` Vitest on this file alone: 6 passed.
     - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ] 5. Measure the Source Serif 4 subset outside the repository
+- [x] 5. Measure the Source Serif 4 subset outside the repository
   - Create `%TEMP%\s2c-font` and a Python virtual environment inside it (`python -m venv %TEMP%\s2c-font\.venv`). Run every download and every install there only: nothing global, nothing in the repository.
   - Follow design §11 in that folder:
     1. download the release and record its version and licence;

@@ -482,6 +482,13 @@ A new `describe` block proves the checker **accepts** valid input as well as rej
 
 A `data:` URL is rejected because the rule requires one measured file on the app's origin, not an inlined copy.
 
+**Implementation note (Task 4.1, 2026-12-11).** The `src` regex in the code above, `/src\s*:\s*([^;]+);/i`, is wrong for `data:` URLs.
+- A data URL contains `;` (`data:font/woff2;base64,…`), so the match stopped at `url("data:font/woff2`.
+- No `url()` was found, and case N4 reported `no url()` instead of the two expected problems.
+- A Node check confirmed the cut-off capture.
+
+The implemented checker uses `/src\s*:\s*((?:url\([^)]*\)|[^;])+)/i`, which consumes each `url(...)` whole before stopping at `;`. N4 now reports exactly "remote or data src" and "not woff2". The rest of the checker is as written above.
+
 **Planned, not in Stage 0:** the single-preload rule (`index.html` has exactly one `<link rel="preload" as="font" type="font/woff2" crossorigin>`, pointing at the approved file) is checked by the stage that adds the file. That stage extends `src/test/security.test.ts`, which already reads `index.html`. That file is not a Named_Test here.
 
 ### 9. Test policy: `frontend/src/test/dist.test.ts`
@@ -517,7 +524,7 @@ web.dev reports the feature as **Baseline Newly available** from Firefox 159. "N
 
 ### 11. Font_Measurement (Requirement 4.8–4.12)
 
-**Status: not yet measured.** Task 5 fills this section.
+**Status: passed 2026-12-11** (second run, by the maintainer). The subset's own `GSUB` feature list contains `tnum` and `lnum`, the file is 13,008 bytes, and the Georgia fallback metrics are computed. A first run the same day failed; it is kept under "History" below. The table records the method actually used; the planned method below is kept for reference.
 
 Planned method, entirely in a Scratch_Folder `%TEMP%\s2c-font`, deleted afterwards:
 
@@ -538,17 +545,44 @@ If a feature is missing or a candidate is over 60 kB, the record says so. The ru
 
 | Field | Value | Verified when |
 |---|---|---|
-| Source version and licence | — | At measurement (Task 5) |
-| Subset ranges and features kept | — | At measurement |
-| `tnum` present / `lnum` present (read from the subset's `GSUB` feature list) | — | At measurement |
-| WOFF2 size in bytes, candidate (a) / (b), with `tnum` and `lnum` | — | At measurement |
-| Within 60 kB | — | At measurement |
+| Source version and licence | Release `4.005R` ("Fonts version 4.005 (OTF, TTF, WOFF, WOFF2, Variable)", published 2023-01-20). Release assets: `source-serif-4.005_Desktop.zip`, `source-serif-4.005_WOFF.zip`, `source-serif-4.005_WOFF2.zip`. Used `source-serif-4.005_Desktop.zip` (17,634,695 bytes). Licence file `LICENSE.md`: SIL Open Font License 1.1, Reserved Font Name "Source". Source file `TTF/SourceSerif4Display-Semibold.ttf`, `head.fontRevision` 4.005 | Task 5, 2026-12-11 |
+| Subset ranges and features kept | `U+0020-007E, U+00A0, U+2013, U+2014, U+2018, U+2019, U+201C, U+201D, U+2212`. Requested layout features `kern, liga, tnum, lnum, pnum, onum`, so the subset keeps the alternate digits (`*.lf`, `*.tosf`) that `tnum` and `lnum` substitute. No hinting. Only candidate (a) (static Display Semibold) was made; candidate (b) (variable 400–700) was not, by the maintainer's Task 5 instruction | Task 5 (second run) |
+| `tnum` present / `lnum` present (read from the subset's `GSUB` feature list) | **Yes / Yes.** The subset's own `GSUB` feature list is `['liga', 'lnum', 'onum', 'pnum', 'tnum']` | Task 5 (second run) |
+| WOFF2 size in bytes, candidate (a) / (b), with `tnum` and `lnum` | (a) 13,008 bytes (12.7 KiB), with `tnum` and `lnum`. (b) not made | Task 5 (second run) |
+| Within 60 kB | Yes (13,008 < 60,000) | Task 5 (second run) |
 | `font-display` value | `optional` (decided in this design) | Checked by `tokens.test.ts` when the face is added |
-| Fallback overrides against Georgia: `size-adjust`, `ascent-override`, `descent-override`, `line-gap-override` | — | Computed at measurement |
-| Fallback overrides against Noto Serif (same four), and whether a second fallback face is needed | — | Computed at measurement |
-| Residual layout shift of the PKR figure, fallback compared with the real font | — | Verified when the file is added (needs the rendered app; Playwright layout check) |
-| Exactly one preload, for this file, with `as="font"`, `type="font/woff2"` and `crossorigin` | — | Verified when the file is added (`security.test.ts` extension) |
-| Date and commands | — | At measurement |
+| Fallback overrides against Georgia: `size-adjust`, `ascent-override`, `descent-override`, `line-gap-override` | Georgia 5.590: unitsPerEm 2048; hhea ascent 1878, descent −449, lineGap 0; OS/2 `USE_TYPO_METRICS` not set. Source Serif 4 subset: unitsPerEm 1000; hhea 1036 / −335 / 0 (OS/2 typo and win metrics equal); `USE_TYPO_METRICS` not set. Advance of "0123456789": Source Serif 4 4,880 (4.8800 em), Georgia 11,218 (5.4775 em). Advance of "Cost Architecture Free path Risks and assumptions": 21,042 (21.0420 em) and 46,180 (22.5488 em). **Digits basis (PKR figure):** `size-adjust` 89.09%, `ascent-override` 116.29%, `descent-override` 37.60%, `line-gap-override` 0%. **Titles basis (chapter titles):** 93.32%, 111.02%, 35.90%, 0% | Task 5 |
+| Fallback overrides against Noto Serif (same four), and whether a second fallback face is needed | **Not measured; computed only if a Noto face is added.** This is not a failure. Noto Serif is not installed on the measuring machine (no `NotoSerif*` in `C:\Windows\Fonts` or `%LOCALAPPDATA%\Microsoft\Windows\Fonts`), and no values were estimated | Task 5 |
+| Residual layout shift of the PKR figure, fallback compared with the real font | Pending | Verified when the file is added (needs the rendered app; Playwright layout check) |
+| Exactly one preload, for this file, with `as="font"`, `type="font/woff2"` and `crossorigin` | Pending | Verified when the file is added (`security.test.ts` extension) |
+| Date and commands | 2026-12-11, second run by the maintainer in a scratch folder outside the repository, deleted afterwards. Same release (`4.005R`) and source file. Features read from `GSUB.FeatureList.FeatureRecord[].FeatureTag` of the output file. Regeneration command for Stage 1 below | Task 5 (second run) |
+
+**Regeneration command (Stage 1),** run on `TTF/SourceSerif4Display-Semibold.ttf` from `source-serif-4.005_Desktop.zip`, release `4.005R`:
+
+```
+pyftsubset SourceSerif4Display-Semibold.ttf --unicodes="U+0020-007E,U+00A0,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2212" --layout-features="kern,liga,tnum,lnum,pnum,onum" --no-hinting --flavor=woff2 --output-file=source-serif-4-600-latin.woff2
+```
+
+Expected result: `GSUB` features `['liga', 'lnum', 'onum', 'pnum', 'tnum']`, 13,008 bytes.
+
+**History: first run, 2026-12-11 (failed).** Run by the agent in `%TEMP%\s2c-font` (venv, fonttools 4.69.1, brotli), release list from `https://api.github.com/repos/adobe-fonts/source-serif/releases/latest`, same source file and ranges, with `--layout-features="kern,liga,tnum,lnum"`.
+- Result: 10,612 bytes (10.36 KiB); `GSUB` kept only `liga` (`GPOS` kept `kern`); `tnum` and `lnum` absent. All requested code points present, none extra.
+- Cause, read from the source font: the default digits `zero`–`nine` are already lining and tabular (each 488 units). The source's `tnum` lookup maps only `*.lf` to the defaults, and `lnum` maps only `*.tosf` to the defaults. Those alternates are reachable only through `pnum` and `onum`, which were not kept, so pyftsubset pruned the empty `tnum` and `lnum` lookups.
+- The fix was in the subset command (keep `pnum` and `onum`), not in the rule. No font rule was changed. The Georgia metrics in the table come from this run's subset; the maintainer confirmed they stand for the second run.
+
+**Override formulas** (per-em widths, so different unitsPerEm cancel; ascent, descent and gap from `hhea`, the metrics the browser uses when `USE_TYPO_METRICS` is not set; for Source Serif 4 the win metrics match them):
+- `size-adjust = (W_ss4 / upm_ss4) / (W_fb / upm_fb)`, where W is the summed advance of the basis string;
+- `ascent-override = (hhea.ascent_ss4 / upm_ss4) / size-adjust`;
+- `descent-override = (|hhea.descent_ss4| / upm_ss4) / size-adjust`;
+- `line-gap-override = (hhea.lineGap_ss4 / upm_ss4) / size-adjust`.
+
+Example (digits, Georgia): (4880/1000) / (11218/2048) = 4.8800 / 5.4775 = 0.8909; 1.036 / 0.8909 = 1.1629; 0.335 / 0.8909 = 0.3760.
+
+**Outcome.** The Font_Measurement passed: `tnum` and `lnum` are in the subset's own feature list, the file is under 60 kB with them, and the Georgia fallback metrics are computed. The Source Serif 4 row in `tech-stack.md` stays, still conditional on the two Stage 1 checks below. No font rule is changed.
+
+**Stage 1 checks (before and when the file is added):**
+1. Set `font-variant-numeric: lining-nums tabular-nums` on the PKR figure explicitly. The font's default digits are already lining and tabular, so the figure must not rely on that default.
+2. Before the file is added, check the SIL OFL 1.1 Reserved Font Name ("Source") and modified-version terms for a web subset served under the original family name, and record the conclusion.
 
 ## Data Models
 

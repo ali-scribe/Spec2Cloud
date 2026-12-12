@@ -132,6 +132,44 @@ function token(theme: Theme, name: string): string {
   return value;
 }
 
+/** The one approved self-hosted display family (frontend-design.md). */
+const APPROVED_FONT_FAMILY = "Source Serif 4";
+/** Metric-tuned fallback faces for it: local() sources only. */
+const FALLBACK_FAMILY = /^Source Serif 4 Fallback(?: [A-Za-z][A-Za-z ]*)?$/;
+
+/** Every reason the stylesheet's @font-face rules break the font rule; empty when it is fine. */
+function fontFaceProblems(source: string): string[] {
+  const problems: string[] = [];
+  for (const [, body = ""] of source.matchAll(/@font-face\s*\{([^}]*)\}/gi)) {
+    const family = /font-family\s*:\s*(["']?)([^;"']+)\1\s*;/i.exec(body)?.[2]?.trim() ?? "missing";
+    // url(...) is consumed whole, so a ";" inside a data: URL does not end the src descriptor early.
+    const src = /src\s*:\s*((?:url\([^)]*\)|[^;])+)/i.exec(body)?.[1] ?? "";
+    const urls = [...src.matchAll(/url\(\s*(["']?)([^"')]+)\1\s*\)/gi)].map((m) => m[2] ?? "");
+    const locals = [...src.matchAll(/local\(/gi)].length;
+    if (FALLBACK_FAMILY.test(family)) {
+      if (urls.length > 0) problems.push(`${family}: fallback face loads a file`);
+      if (locals === 0) problems.push(`${family}: fallback face has no local() source`);
+      continue;
+    }
+    if (family !== APPROVED_FONT_FAMILY) {
+      problems.push(`family ${family}`);
+      continue;
+    }
+    if (urls.length === 0) problems.push(`${family}: no url()`);
+    if (locals > 0) problems.push(`${family}: local() in the approved face`);
+    for (const url of urls) {
+      if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(url)) problems.push(`${family}: remote or data src ${url}`);
+      if (!/\.woff2(?:[?#].*)?$/i.test(url)) problems.push(`${family}: not woff2 ${url}`);
+    }
+    for (const [, format = ""] of src.matchAll(/format\(\s*["']?([^"')]+)["']?\s*\)/gi)) {
+      if (format.toLowerCase() !== "woff2") problems.push(`${family}: format ${format}`);
+    }
+    const display = /font-display\s*:\s*([a-z-]+)/i.exec(body)?.[1]?.toLowerCase();
+    if (display !== "optional") problems.push(`${family}: font-display ${display ?? "missing"}`);
+  }
+  return problems;
+}
+
 describe("contrast formula", () => {
   it("matches known WCAG reference values", () => {
     expect(contrast("#000000", "#ffffff")).toBeCloseTo(21, 5);
@@ -195,10 +233,10 @@ describe("surface, type and layout tokens", () => {
     }
   });
 
-  it("contains no gradient, backdrop filter or web-font download", () => {
+  it("contains no gradient, backdrop filter or remote font, and only the approved display family", () => {
     expect(css).not.toMatch(/gradient\(/i);
     expect(css).not.toMatch(/backdrop-filter/i);
-    expect(css).not.toMatch(/@font-face/i);
+    expect(fontFaceProblems(css)).toEqual([]);
     expect(css).not.toMatch(/@import\s+url\(/i);
     expect(css).not.toMatch(/fonts\.googleapis/i);
   });
@@ -301,4 +339,61 @@ describe.each<Theme>(["dark", "light"])("WCAG 2.2 AA contrast, %s theme", (theme
 
   // Large text (24 px, or 18.66 px bold) needs 3:1. Every text pair above
   // already meets 4.5:1, so large text passes by construction.
+});
+
+/**
+ * The font rule (frontend-design.md, redesign-foundations design §8): only the
+ * approved family, self-hosted WOFF2 on the app's own origin with
+ * font-display: optional, plus local()-only metric-tuned fallback faces.
+ */
+describe("the font checker accepts the approved face and rejects everything else", () => {
+  const face = (body: string) => `@font-face { ${body} }`;
+  const APPROVED_FACE = face(
+    'font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: optional; src: url("/fonts/source-serif-4-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2013-2014, U+2019;',
+  );
+  const FALLBACK_FACE = face(
+    'font-family: "Source Serif 4 Fallback"; src: local("Georgia"), local("Noto Serif"); size-adjust: 104%; ascent-override: 92%; descent-override: 26%; line-gap-override: 0%;',
+  );
+  const approvedWith = (src: string, display = "font-display: optional;") =>
+    face(`font-family: "Source Serif 4"; ${display} src: ${src};`);
+
+  it.each<[string, string]>([
+    ["P1: the complete approved face", APPROVED_FACE],
+    ["P2: the approved face plus its fallback face", `${APPROVED_FACE}\n${FALLBACK_FACE}`],
+    ["P3: a relative path and no format()", face("font-family: 'Source Serif 4'; font-display: optional; src: url(./fonts/a.woff2);")],
+    ["P4: a second, named fallback face", face('font-family: "Source Serif 4 Fallback Noto"; src: local("Noto Serif"); size-adjust: 101%;')],
+    ["P5: the real index.css, which has no @font-face", css],
+  ])("%s has no problems", (_name, source) => {
+    expect(fontFaceProblems(source)).toEqual([]);
+  });
+
+  it.each<[string, string, string[]]>([
+    ["N1: another family", face('font-family: "Inter"; font-display: optional; src: url("/fonts/inter.woff2") format("woff2");'), ["family Inter"]],
+    ["N2: a remote https source", approvedWith("url(https://fonts.gstatic.com/x.woff2)"), ["Source Serif 4: remote or data src https://fonts.gstatic.com/x.woff2"]],
+    ["N3: a protocol-relative source", approvedWith("url(//cdn.example.com/x.woff2)"), ["Source Serif 4: remote or data src //cdn.example.com/x.woff2"]],
+    [
+      "N4: an inlined data URL",
+      approvedWith('url("data:font/woff2;base64,AAAA")'),
+      ["Source Serif 4: remote or data src data:font/woff2;base64,AAAA", "Source Serif 4: not woff2 data:font/woff2;base64,AAAA"],
+    ],
+    [
+      "N5: a WOFF file and format",
+      approvedWith('url(/fonts/a.woff) format("woff")'),
+      ["Source Serif 4: not woff2 /fonts/a.woff", "Source Serif 4: format woff"],
+    ],
+    ["N6: font-display swap", approvedWith('url("/fonts/a.woff2")', "font-display: swap;"), ["Source Serif 4: font-display swap"]],
+    ["N7: no font-display", approvedWith('url("/fonts/a.woff2")', ""), ["Source Serif 4: font-display missing"]],
+    [
+      "N8: a fallback face that loads a file",
+      face('font-family: "Source Serif 4 Fallback"; src: url(/fonts/x.woff2); size-adjust: 104%;'),
+      ["Source Serif 4 Fallback: fallback face loads a file", "Source Serif 4 Fallback: fallback face has no local() source"],
+    ],
+    [
+      "N9: a valid face before an invalid one does not mask it",
+      `${APPROVED_FACE}\n${face('font-family: "Inter"; font-display: optional; src: url("/fonts/inter.woff2");')}`,
+      ["family Inter"],
+    ],
+  ])("%s is reported", (_name, source, expected) => {
+    expect(fontFaceProblems(source)).toEqual(expected);
+  });
 });

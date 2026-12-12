@@ -162,7 +162,10 @@ describe("dist/ (S2C_CHECK_DIST=1)", async () => {
   it("the runtime dependencies are the four approved packages", () => {
     const pkg: unknown = JSON.parse(fs.readFileSync(inRoot("package.json"), "utf8"));
     const deps = isRecord(pkg) && isRecord(pkg.dependencies) ? Object.keys(pkg.dependencies).sort() : [];
-    expect(deps).toEqual(APPROVED_DEPENDENCIES);
+    expect(
+      deps,
+      "A runtime dependency changed without passing the adoption gate (.kiro/steering/tech-stack.md, 'Dependency adoption gate')",
+    ).toEqual(APPROVED_DEPENDENCIES);
   });
 
   it("reports the entry, Mermaid and lazy chunk sizes (gzip, reported only, no budget)", () => {
