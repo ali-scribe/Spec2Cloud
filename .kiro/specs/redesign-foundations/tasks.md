@@ -153,7 +153,16 @@ Every steering and document change is shown to the Maintainer as its Proposal_Di
   - Confirm that `git status --short` shows no font file or tool in the repository, and that `git diff --stat -- frontend/package.json frontend/package-lock.json` is empty.
   - _Requirements: 1.3, 1.4, 1.6, 4.8–4.12, 4.16–4.19, 5.13_
 
-- [ ] 6. Checkpoint: verify Stage 0 changed no behaviour
+- [x] 6. Checkpoint: verify Stage 0 changed no behaviour
+  - Done 2026-12-12 at HEAD `e554b07`, clean working tree, each check run alone, no sleep events (Kernel-Power 42/107) during the runs:
+    - `npm run typecheck` exit 0; `npm run lint` exit 0;
+    - `npm run test`: 78 files passed and 1 skipped (79); 2,395 tests passed and 1 skipped, which is the Task 1 baseline (2,381 + 1 skipped) plus exactly 14;
+    - `npm run test:e2e`: 156 passed in 11 spec files (5.3 min);
+    - `motion.audit.test.ts` unchanged since `8a5a4be`, 34 of 34 passed when run alone;
+    - `git diff --stat 8a5a4be -- frontend/package.json frontend/package-lock.json` empty; `%TEMP%\s2c-font` absent;
+    - the Source Serif 4 row is kept, matching the passed Font_Measurement (§11), still conditional on the two Stage 1 checks;
+    - `git diff --stat 8a5a4be` lists the allowed files plus `.kiro/hooks/update-progress.json` (`"enabled": false`), changed in the Maintainer's commit `c6a26df`, not by a Stage 0 task; no untracked files.
+  - Changed tests: `tokens.test.ts` renamed "contains no gradient, backdrop filter or web-font download" to "contains no gradient, backdrop filter or remote font, and only the approved display family" (assertion `not.toMatch(/@font-face/i)` became `fontFaceProblems(css)` equals `[]`); added describe "the font checker accepts the approved face and rejects everything else" with "%s has no problems" (P1–P5) and "%s is reported" (N1–N9); `dist.test.ts` "the runtime dependencies are the four approved packages" gained the adoption-gate failure message, list unchanged. No test was deleted or weakened. README exception to react-frontend Requirement 12.3: line 106 only, recorded in Task 3.4 and design D6.
   - Run each check alone in `frontend/`:
     - `npm run typecheck` and `npm run lint` pass;
     - `npm run test` equals the baseline from Task 1 plus exactly the 14 new font cases;
