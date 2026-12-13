@@ -133,9 +133,9 @@ function token(theme: Theme, name: string): string {
 }
 
 /** The one approved self-hosted display family (frontend-design.md). */
-const APPROVED_FONT_FAMILY = "Source Serif 4";
+const APPROVED_FONT_FAMILY = "Estimate Serif";
 /** Metric-tuned fallback faces for it: local() sources only. */
-const FALLBACK_FAMILY = /^Source Serif 4 Fallback(?: [A-Za-z][A-Za-z ]*)?$/;
+const FALLBACK_FAMILY = /^Estimate Serif Fallback(?: [A-Za-z][A-Za-z ]*)?$/;
 
 /** Every reason the stylesheet's @font-face rules break the font rule; empty when it is fine. */
 function fontFaceProblems(source: string): string[] {
@@ -349,49 +349,59 @@ describe.each<Theme>(["dark", "light"])("WCAG 2.2 AA contrast, %s theme", (theme
 describe("the font checker accepts the approved face and rejects everything else", () => {
   const face = (body: string) => `@font-face { ${body} }`;
   const APPROVED_FACE = face(
-    'font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: optional; src: url("/fonts/source-serif-4-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2013-2014, U+2019;',
+    'font-family: "Estimate Serif"; font-style: normal; font-weight: 600; font-display: optional; src: url("/fonts/estimate-serif-600-latin.woff2") format("woff2"); unicode-range: U+0020-007E, U+00A0, U+2013-2014, U+2018-2019, U+201C-201D, U+2212;',
   );
   const FALLBACK_FACE = face(
-    'font-family: "Source Serif 4 Fallback"; src: local("Georgia"), local("Noto Serif"); size-adjust: 104%; ascent-override: 92%; descent-override: 26%; line-gap-override: 0%;',
+    'font-family: "Estimate Serif Fallback"; src: local("Georgia"), local("Noto Serif"); size-adjust: 104%; ascent-override: 92%; descent-override: 26%; line-gap-override: 0%;',
   );
   const approvedWith = (src: string, display = "font-display: optional;") =>
-    face(`font-family: "Source Serif 4"; ${display} src: ${src};`);
+    face(`font-family: "Estimate Serif"; ${display} src: ${src};`);
 
   it.each<[string, string]>([
     ["P1: the complete approved face", APPROVED_FACE],
     ["P2: the approved face plus its fallback face", `${APPROVED_FACE}\n${FALLBACK_FACE}`],
-    ["P3: a relative path and no format()", face("font-family: 'Source Serif 4'; font-display: optional; src: url(./fonts/a.woff2);")],
-    ["P4: a second, named fallback face", face('font-family: "Source Serif 4 Fallback Noto"; src: local("Noto Serif"); size-adjust: 101%;')],
-    ["P5: the real index.css, which has no @font-face", css],
+    ["P3: a relative path and no format()", face("font-family: 'Estimate Serif'; font-display: optional; src: url(./fonts/a.woff2);")],
+    ["P4: a second, named fallback face", face('font-family: "Estimate Serif Fallback Noto"; src: local("Noto Serif"); size-adjust: 101%;')],
+    ["P5: the real index.css", css],
   ])("%s has no problems", (_name, source) => {
     expect(fontFaceProblems(source)).toEqual([]);
   });
 
   it.each<[string, string, string[]]>([
     ["N1: another family", face('font-family: "Inter"; font-display: optional; src: url("/fonts/inter.woff2") format("woff2");'), ["family Inter"]],
-    ["N2: a remote https source", approvedWith("url(https://fonts.gstatic.com/x.woff2)"), ["Source Serif 4: remote or data src https://fonts.gstatic.com/x.woff2"]],
-    ["N3: a protocol-relative source", approvedWith("url(//cdn.example.com/x.woff2)"), ["Source Serif 4: remote or data src //cdn.example.com/x.woff2"]],
+    ["N2: a remote https source", approvedWith("url(https://fonts.gstatic.com/x.woff2)"), ["Estimate Serif: remote or data src https://fonts.gstatic.com/x.woff2"]],
+    ["N3: a protocol-relative source", approvedWith("url(//cdn.example.com/x.woff2)"), ["Estimate Serif: remote or data src //cdn.example.com/x.woff2"]],
     [
       "N4: an inlined data URL",
       approvedWith('url("data:font/woff2;base64,AAAA")'),
-      ["Source Serif 4: remote or data src data:font/woff2;base64,AAAA", "Source Serif 4: not woff2 data:font/woff2;base64,AAAA"],
+      ["Estimate Serif: remote or data src data:font/woff2;base64,AAAA", "Estimate Serif: not woff2 data:font/woff2;base64,AAAA"],
     ],
     [
       "N5: a WOFF file and format",
       approvedWith('url(/fonts/a.woff) format("woff")'),
-      ["Source Serif 4: not woff2 /fonts/a.woff", "Source Serif 4: format woff"],
+      ["Estimate Serif: not woff2 /fonts/a.woff", "Estimate Serif: format woff"],
     ],
-    ["N6: font-display swap", approvedWith('url("/fonts/a.woff2")', "font-display: swap;"), ["Source Serif 4: font-display swap"]],
-    ["N7: no font-display", approvedWith('url("/fonts/a.woff2")', ""), ["Source Serif 4: font-display missing"]],
+    ["N6: font-display swap", approvedWith('url("/fonts/a.woff2")', "font-display: swap;"), ["Estimate Serif: font-display swap"]],
+    ["N7: no font-display", approvedWith('url("/fonts/a.woff2")', ""), ["Estimate Serif: font-display missing"]],
     [
       "N8: a fallback face that loads a file",
-      face('font-family: "Source Serif 4 Fallback"; src: url(/fonts/x.woff2); size-adjust: 104%;'),
-      ["Source Serif 4 Fallback: fallback face loads a file", "Source Serif 4 Fallback: fallback face has no local() source"],
+      face('font-family: "Estimate Serif Fallback"; src: url(/fonts/x.woff2); size-adjust: 104%;'),
+      ["Estimate Serif Fallback: fallback face loads a file", "Estimate Serif Fallback: fallback face has no local() source"],
     ],
     [
       "N9: a valid face before an invalid one does not mask it",
       `${APPROVED_FACE}\n${face('font-family: "Inter"; font-display: optional; src: url("/fonts/inter.woff2");')}`,
       ["family Inter"],
+    ],
+    [
+      "N10: the old reserved name",
+      face('font-family: "Source Serif 4"; font-display: optional; src: url("/fonts/a.woff2") format("woff2");'),
+      ["family Source Serif 4"],
+    ],
+    [
+      "N11: the old reserved name as a fallback face",
+      face('font-family: "Source Serif 4 Fallback"; src: local("Georgia"); size-adjust: 89.09%;'),
+      ["family Source Serif 4 Fallback"],
     ],
   ])("%s is reported", (_name, source, expected) => {
     expect(fontFaceProblems(source)).toEqual(expected);

@@ -35,16 +35,16 @@ Light and dark palettes from `docs/design/DESIGN-SYSTEM.md` section 10. The Reac
 `focus` = `ink`. Chart tokens: `chart-known` = `ink`, `chart-free` = `free`, `chart-unknown` = `warn`, `chart-baseline` = `text`.
 
 - Fonts: system sans and monospace stacks everywhere, except one approved display family:
-  - **Source Serif 4** (SIL OFL 1.1), only for the PKR figure and chapter titles;
-  - **status:** not yet added. Approval is conditional on the Task 5 measurement of the redesign-foundations spec (see `tech-stack.md`, Approved assets);
+  - **Estimate Serif**, a renamed subset of Source Serif 4 (Adobe, SIL OFL 1.1; renamed because "Source" is a Reserved Font Name), only for the PKR figure and chapter titles. The font's family name must never contain the word "Source" (Reserved Font Name); the credit to Source Serif 4 lives in `THIRD_PARTY_NOTICES.md` only;
+  - **status:** see `tech-stack.md`, Approved assets. The file is `/fonts/estimate-serif-600-latin.woff2` (added by the redesign-type-and-brand spec), the licence is `/fonts/OFL.txt` and the credit is in `THIRD_PARTY_NOTICES.md`;
   - self-hosted from the app's own origin as one subsetted WOFF2 file, never from a CDN or any other origin;
   - the subset keeps the OpenType features `tnum` and `lnum` (tabular lining figures);
   - measured in a scratch folder outside the repository at 60 kB or less before it is added;
-  - fallback stack `"Source Serif 4 Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif`, so the offline demo still works without it;
+  - fallback stack `"Estimate Serif Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif`, so the offline demo still works without it;
   - loading:
     - `font-display: optional`. The browser uses the font only if it arrives within about 100 ms; otherwise the fallback stays for that page view. So the PKR figure never changes face while it is being read;
     - exactly one `<link rel="preload" as="font" type="font/woff2" crossorigin>` in `index.html`, for the one file;
-    - a metric-tuned fallback face, `"Source Serif 4 Fallback"`, declared with `local()` sources only and `size-adjust`, `ascent-override`, `descent-override` and `line-gap-override` computed from the real font. The PKR figure then keeps its box size whether or not the font loads.
+    - a metric-tuned fallback face, `"Estimate Serif Fallback"`, declared with `local()` sources only and `size-adjust`, `ascent-override`, `descent-override` and `line-gap-override` computed from the real font. The PKR figure then keeps its box size whether or not the font loads.
   Monospace is for numbers, units, pricing keys and "Fix:" lines.
 - 2 px controls, 4 px panels, flat surfaces, `shadow-float` only on floating layers (tooltip, popover, drawer, dialog). A 4 px spacing grid. No gradients, glow or glass.
 - Motion bands: micro-interactions 100–180 ms, functional transitions 180–300 ms, expressive transitions about 300–500 ms per element, one-shot and used selectively (the landing hero drawing, the explorer edge marker, the first-result title-block rule and the landing-to-planner transition). No purposeless motion: nothing loops after it settles, except an indeterminate progress indicator while a request runs. Money never animates through values the API did not send. With `prefers-reduced-motion` every duration is 0 and all functionality stays available.

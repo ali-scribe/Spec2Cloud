@@ -1,6 +1,30 @@
 @import "tailwindcss";
 
 /*
+ * Estimate Serif: a renamed subset of Source Serif 4 (Adobe, SIL OFL 1.1).
+ * Licence: /fonts/OFL.txt; credit: THIRD_PARTY_NOTICES.md. PKR figure and
+ * chapter titles only (frontend-design.md).
+ */
+@font-face {
+  font-family: "Estimate Serif";
+  font-style: normal;
+  font-weight: 600;
+  font-display: optional;
+  src: url("/fonts/estimate-serif-600-latin.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0, U+2013-2014, U+2018-2019, U+201C-201D, U+2212;
+}
+
+/* Metric-tuned fallback: Georgia, digits basis (redesign-foundations design 11). */
+@font-face {
+  font-family: "Estimate Serif Fallback";
+  src: local("Georgia");
+  size-adjust: 89.09%;
+  ascent-override: 116.29%;
+  descent-override: 37.60%;
+  line-gap-override: 0%;
+}
+
+/*
  * Spec2Cloud design tokens: Precision Engineering + Interactive Cloud
  * Intelligence. Values come from docs/design/DESIGN-SYSTEM.md section 10
  * (colour, type, spacing, surfaces) and section 9.2 (motion).
@@ -180,9 +204,11 @@
 }
 
 @theme {
-  /* System font stacks only: no web-font download, so the offline demo works. */
+  /* System font stacks, plus one self-hosted display family whose fallback
+     stack keeps the offline demo working without it. */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-display: "Estimate Serif", "Estimate Serif Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif;
 
   /* Type scale (DESIGN-SYSTEM.md 10.2): 12/16, 14/20, 16/24, 19/28, 23/30, 28/34, 40/44. */
   --text-xs: 0.75rem;
@@ -249,6 +275,13 @@
   samp,
   pre {
     font-family: var(--font-mono);
+  }
+
+  /* The S-01 PKR figure only: data-figure="pkr" is set by MoneyFigure, which
+     only SheetSummary renders with that name (not the landing preview). */
+  [data-figure="pkr"] {
+    font-family: var(--font-display);
+    font-variant-numeric: lining-nums tabular-nums;
   }
 }
 

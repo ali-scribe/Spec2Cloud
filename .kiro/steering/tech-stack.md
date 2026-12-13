@@ -27,7 +27,7 @@ inclusion: always
 ## Approved assets (separate from package approvals)
 | Asset | Kind | Licence | Approved | Scope | Status |
 |---|---|---|---|---|---|
-| Source Serif 4 (Adobe, https://github.com/adobe-fonts/source-serif) | Font | SIL Open Font License 1.1 | 2026-12-11, by the maintainer (redesign-foundations spec), **conditional** | PKR figure and chapter titles only; one subsetted WOFF2 with `tnum` and `lnum`, at most 60 kB, self-hosted; rules in `frontend-design.md` | Font_Measurement passed 2026-12-11 (release 4.005R, Display Semibold subset, 13,008 bytes, tnum and lnum present); approval still conditional on the two Stage 1 checks in redesign-foundations design §11; file not yet added. |
+| Estimate Serif: renamed subset of Source Serif 4 (Adobe, https://github.com/adobe-fonts/source-serif) | Font | SIL Open Font License 1.1 | 2026-12-11, by the maintainer (redesign-foundations spec), **conditional**; Stage 1 checks in progress (redesign-type-and-brand spec) | PKR figure and chapter titles only; one subsetted WOFF2 with `tnum` and `lnum`, at most 60 kB, self-hosted; rules in `frontend-design.md` | Font_Measurement passed 2026-12-11 (release 4.005R, Display Semibold subset, 13,008 bytes, tnum and lnum present). Licence checked 2026-12-12: the subset is a Modified Version, so the family is "Estimate Serif" and never contains "Source"; licence in `/fonts/OFL.txt`, credit in `THIRD_PARTY_NOTICES.md`. File `frontend/public/fonts/estimate-serif-600-latin.woff2`, size [pending, Task 3]; not yet added. |
 
 An asset approval is not a package approval. A new asset gets its own dated row here, and a package never appears in this table.
 
