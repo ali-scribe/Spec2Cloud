@@ -241,13 +241,42 @@ describe("surface, type and layout tokens", () => {
     expect(css).not.toMatch(/fonts\.googleapis/i);
   });
 
-  it("uses system font stacks only", () => {
+  it("uses the system sans and mono stacks", () => {
     expect(css).toContain(
       '--font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;',
     );
     expect(css).toContain(
       '--font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;',
     );
+  });
+
+  it("declares the Estimate Serif face once, its Georgia fallback face and the display stack", () => {
+    const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/gi)].map((m) => m[1] ?? "");
+    expect(faces).toHaveLength(2);
+    const display = faces[0] ?? "";
+    const fallback = faces[1] ?? "";
+    expect(display).toContain('font-family: "Estimate Serif";');
+    expect(display).toContain("font-weight: 600;");
+    expect(display).toContain("font-display: optional;");
+    expect(display).toContain('src: url("/fonts/estimate-serif-600-latin.woff2") format("woff2");');
+    expect(fallback).toContain('font-family: "Estimate Serif Fallback";');
+    expect(fallback).toContain('src: local("Georgia");');
+    for (const descriptor of ["size-adjust: 89.09%;", "ascent-override: 116.29%;", "descent-override: 37.60%;", "line-gap-override: 0%;"]) {
+      expect(fallback).toContain(descriptor);
+    }
+    expect(css).toContain(
+      '--font-display: "Estimate Serif", "Estimate Serif Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif;',
+    );
+  });
+
+  it("the PKR figure rule uses the display family with lining tabular figures", () => {
+    const rule = /\[data-figure="pkr"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toContain("font-family: var(--font-display);");
+    expect(rule).toContain("font-variant-numeric: lining-nums tabular-nums;");
+  });
+
+  it("only the PKR figure selector uses the display family", () => {
+    expect([...css.matchAll(/var\(--font-display\)/g)]).toHaveLength(1);
   });
 
   it.each([

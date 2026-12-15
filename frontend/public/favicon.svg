@@ -1,4 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#0f766e"/>
-  <path d="M10 21h12.5a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 11.6 13.3 4 4 0 0 0 10 21z" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+  <style>
+    .sheet { fill: #ffffff; } .line { stroke: #1a1e1a; } .total { stroke: #1f4e8c; }
+    @media (prefers-color-scheme: dark) {
+      .sheet { fill: #191d1a; } .line { stroke: #e3e7e1; } .total { stroke: #8db4ff; }
+    }
+  </style>
+  <rect class="sheet" width="32" height="32" rx="4"/>
+  <g fill="none" stroke-width="2" stroke-linecap="square">
+    <path class="line" d="M7 4h18v24H7z"/>
+    <path class="line" d="M11 10h10"/>
+    <path class="line" d="M11 14h10"/>
+    <path class="total" d="M15 20h6"/>
+    <path class="total" d="M15 23h6"/>
+  </g>
 </svg>

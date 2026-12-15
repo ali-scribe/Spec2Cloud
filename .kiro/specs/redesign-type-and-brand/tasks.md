@@ -39,32 +39,32 @@ Rules for every task: no commit or push; no build, Playwright, full Vitest suite
     - Fill the Font_Build record in design §8.
     - _Requirements: 2.7, 2.8, 4.1, 4.2_
 
-- [ ] 4. Add the font faces, token, figure rule and preload
+- [x] 4. Add the font faces, token, figure rule and preload
   - [x] 4.1 Add the two `@font-face` rules after `@import "tailwindcss"`, `--font-display` in `@theme` (and reword the "system font stacks only" comment), and the `[data-figure="pkr"]` rule in `@layer base` in `frontend/src/styles/index.css` (design §2)
     - No other rule in the file changes; no new size token.
     - _Requirements: 6.1, 6.2, 6.3, 6.5, 8.1, 8.2, 8.3, 8.4, 10.1, 10.2_
   - [x] 4.2 Add the single font preload to `frontend/index.html` (design §3); keep the icon link unchanged
     - _Requirements: 7.1, 12.4_
-  - [ ] 4.3 Show the Proposal_Diff adding the three stylesheet cases to `tokens.test.ts` (design §10: the face and fallback values, the PKR figure rule, one use of `var(--font-display)`); apply after approval
+  - [x] 4.3 Show the Proposal_Diff adding the three stylesheet cases to `tokens.test.ts` (design §10: the face and fallback values, the PKR figure rule, one use of `var(--font-display)`); apply after approval
     - Run `npx vitest run src/styles/tokens.test.ts` alone; P5 now checks the real faces.
     - _Requirements: 6.4, 8.1, 8.3, 5.6_
 
-- [ ] 5. Add the single-preload check to `frontend/src/test/security.test.ts`
-  - [ ] 5.1 Show the Proposal_Diff adding `fontPreloadProblems()`, the "source scan" test and the "unsafe font preloads" violation test (design §4); apply after approval
+- [x] 5. Add the single-preload check to `frontend/src/test/security.test.ts`
+  - [x] 5.1 Show the Proposal_Diff adding `fontPreloadProblems()`, the "source scan" test and the "unsafe font preloads" violation test (design §4); apply after approval
     - Violation cases: no preload, two preloads, missing `crossorigin`, missing `as="font"`, missing `type`, a different `href`.
     - Run `npx vitest run src/test/security.test.ts` alone.
     - _Requirements: 7.2, 7.3_
 
-- [ ] 6. Add the Brand component
-  - [ ] 6.1 Create `frontend/src/components/layout/Brand.tsx` with `Brand` and `LOGOMARK_PATHS` (design §6); do not import it anywhere else
+- [x] 6. Add the Brand component
+  - [x] 6.1 Create `frontend/src/components/layout/Brand.tsx` with `Brand` and `LOGOMARK_PATHS` (design §6); do not import it anywhere else
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7_
-  - [ ] 6.2 Show and add `frontend/src/components/layout/Brand.test.tsx` (design §6 checks); run it alone
+  - [x] 6.2 Show and add `frontend/src/components/layout/Brand.test.tsx` (design §6 checks); run it alone
     - _Requirements: 11.8_
 
-- [ ] 7. Replace the favicon and add the public-asset tests
-  - [ ] 7.1 Replace `frontend/public/favicon.svg` with the Logomark favicon (design §7)
+- [x] 7. Replace the favicon and add the public-asset tests
+  - [x] 7.1 Replace `frontend/public/favicon.svg` with the Logomark favicon (design §7)
     - _Requirements: 12.1, 12.2, 12.3_
-  - [ ] 7.2 Show and add `frontend/src/test/publicAssets.test.ts` (Node environment): the favicon checks (design §7) and the font and licence file checks (design §8), including the WOFF2 directory read and the name and feature byte search; run it alone
+  - [x] 7.2 Show and add `frontend/src/test/publicAssets.test.ts` (Node environment): the favicon checks (design §7) and the font and licence file checks (design §8), including the WOFF2 directory read and the name and feature byte search; run it alone
     - Include deliberate-violation cases for the favicon checker (a gradient, an external `href`, an off-token colour) so the checks are proven to fire.
     - _Requirements: 12.5, 2.5, 3.5, 3.6, 4.1, 4.2_
 

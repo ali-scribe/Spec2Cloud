@@ -9,7 +9,9 @@
  *   once, with the strict settings spread first and never overridden;
  * - no source string holds a Mermaid `click` directive, and the strict
  *   grammar rejects one;
- * - the only `VITE_` variable is `VITE_API_BASE_URL`.
+ * - the only `VITE_` variable is `VITE_API_BASE_URL`;
+ * - index.html preloads exactly one font, the Estimate Serif file, with
+ *   as="font", type="font/woff2" and crossorigin (frontend-design.md).
  *
  * The checks are pure functions over a path-to-text map, so the last block
  * feeds them deliberate violations to prove they fire.
@@ -22,6 +24,8 @@ import { FALLBACK_DIAGRAM, parseSafeDiagram } from "../lib/diagramGrammar";
 type Sources = ReadonlyMap<string, string>;
 
 const DIAGRAM_VIEW = "components/results/DiagramView.tsx";
+/** The one approved display font file (frontend-design.md, tech-stack.md Approved assets). */
+const FONT_FILE = "/fonts/estimate-serif-600-latin.woff2";
 
 const raw = import.meta.glob<string>(["../**/*.{ts,tsx}", "../../index.html", "../../vite.config.ts"], {
   eager: true,
@@ -85,6 +89,24 @@ function viteVariables(sources: Sources): string[] {
   return [...names].sort();
 }
 
+/** Every reason index.html breaks the single-preload rule; empty when it is fine. */
+function fontPreloadProblems(html: string): string[] {
+  const links = [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0]);
+  const preloads = links.filter((l) => /\brel\s*=\s*["']?preload\b/i.test(l));
+  // A preload counts as a font if it says as="font" or points at a WOFF/WOFF2 file.
+  const fonts = preloads.filter((l) => /\bas\s*=\s*["']?font\b/i.test(l) || /\.woff2?\b/i.test(l));
+  const problems: string[] = [];
+  if (fonts.length !== 1) problems.push(`expected one font preload, found ${fonts.length}`);
+  for (const l of fonts) {
+    if (!/\bas\s*=\s*["']font["']/i.test(l)) problems.push('preload without as="font"');
+    if (!/\btype\s*=\s*["']font\/woff2["']/i.test(l)) problems.push('preload without type="font/woff2"');
+    if (!/\scrossorigin(?:\s|=|\/?>)/i.test(l)) problems.push("preload without crossorigin");
+    const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(l)?.[1];
+    if (href !== FONT_FILE) problems.push(`preload href ${href ?? "missing"}`);
+  }
+  return problems;
+}
+
 // --------------------------------------------------------------- tests ----
 
 describe("source scan", () => {
@@ -117,6 +139,10 @@ describe("source scan", () => {
   it("the only VITE_ variable is VITE_API_BASE_URL", () => {
     expect(viteVariables(SOURCES)).toEqual(["VITE_API_BASE_URL"]);
   });
+
+  it("index.html preloads exactly one font, the Estimate Serif file", () => {
+    expect(fontPreloadProblems(SOURCES.get("index.html") ?? "")).toEqual([]);
+  });
 });
 
 describe("the checks catch violations", () => {
@@ -148,5 +174,17 @@ describe("the checks catch violations", () => {
     expect(clickDirectives(withFile("lib/d.ts", 'const s = "click A callback";'))).toEqual(["lib/d.ts"]);
     expect(clickDirectives(withFile("lib/e.ts", "// a double click in one frame"))).toEqual([]);
     expect(viteVariables(withFile("lib/f.ts", "import.meta.env.VITE_SECRET"))).toEqual(["VITE_API_BASE_URL", "VITE_SECRET"]);
+  });
+
+  it("unsafe font preloads", () => {
+    const good = `<link rel="preload" href="${FONT_FILE}" as="font" type="font/woff2" crossorigin />`;
+    const page = (links: string) => `<head><link rel="icon" type="image/svg+xml" href="/favicon.svg" />${links}</head>`;
+    expect(fontPreloadProblems(page(good))).toEqual([]);
+    expect(fontPreloadProblems(page(""))).toEqual(["expected one font preload, found 0"]);
+    expect(fontPreloadProblems(page(good + good))).toEqual(["expected one font preload, found 2"]);
+    expect(fontPreloadProblems(page(good.replace(" crossorigin", "")))).toEqual(["preload without crossorigin"]);
+    expect(fontPreloadProblems(page(good.replace('as="font"', 'as="style"')))).toEqual(['preload without as="font"']);
+    expect(fontPreloadProblems(page(good.replace(' type="font/woff2"', "")))).toEqual(['preload without type="font/woff2"']);
+    expect(fontPreloadProblems(page(good.replace(FONT_FILE, "/fonts/other.woff2")))).toEqual(["preload href /fonts/other.woff2"]);
   });
 });
