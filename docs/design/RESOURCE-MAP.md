@@ -63,7 +63,7 @@ No library in this map is approved for installation. Assets are approved separat
 
 | Asset | Source | Licence | Use | Status |
 |---|---|---|---|---|
-| Source Serif 4 | Adobe, https://github.com/adobe-fonts/source-serif | SIL OFL 1.1 | Display only: PKR figure and chapter titles. Rules in `frontend-design.md` | Approved 2026-12-11, **conditional** on the measurement in the redesign-foundations spec (`design.md` §11). File not yet added |
+| Estimate Serif (renamed subset of Source Serif 4) | Adobe, https://github.com/adobe-fonts/source-serif, release 4.005R | SIL OFL 1.1 | Display only: PKR figure and chapter titles. Rules in `frontend-design.md` | Added 2026-12-12 as `frontend/public/fonts/estimate-serif-600-latin.woff2`; licence in `frontend/public/fonts/OFL.txt`, credit in `THIRD_PARTY_NOTICES.md`. Approval in `tech-stack.md` |
 
 ## MCP
 

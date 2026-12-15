@@ -431,7 +431,7 @@ Dark `compute` (`#9fb8e6`) is close to `ink` (`#8db4ff`); the shape and word car
 | `font-sans` | `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` (unchanged) |
 | `font-mono` | `ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace` |
 | Numerals | Every figure: `font-variant-numeric: tabular-nums lining-nums` (utility `tabular-nums`) |
-| `font-display` (approved, file not yet added, §20.5) | `"Source Serif 4", "Source Serif 4 Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif`. PKR figure and chapter titles only. One subsetted WOFF2 with `tnum` and `lnum`, at most 60 kB, `font-display: optional`, one preload, and a metric-tuned `local()` fallback face |
+| `font-display` (added, §20.5) | `"Estimate Serif", "Estimate Serif Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif`. PKR figure and chapter titles only. One subsetted WOFF2 with `tnum` and `lnum`, at most 60 kB, `font-display: optional`, one preload, and a metric-tuned `local()` fallback face |
 
 | Step | Size / line height | Weight | Use |
 |---|---|---|---|
@@ -683,7 +683,10 @@ Each change to `frontend/src/lib/motion.audit.test.ts` lands **with the stage th
 
 ### 20.5 Display font
 
-Source Serif 4 (Adobe, SIL OFL 1.1), for the PKR figure and chapter titles only. The rules are in `frontend-design.md`, and the approval is in `tech-stack.md` ("Approved assets"). The approval is **conditional** on the measurement recorded in the redesign-foundations spec (`design.md` §11). The file is not yet added.
+Estimate Serif, a renamed subset of Source Serif 4 (Adobe, SIL OFL 1.1), for the PKR figure and chapter titles only. It is renamed because the subset is a Modified Version and "Source" is a Reserved Font Name; the family name never contains "Source".
+- File: `frontend/public/fonts/estimate-serif-600-latin.woff2` (13,004 bytes, `tnum` and `lnum` kept), served at `/fonts/estimate-serif-600-latin.woff2` with one preload. Licence: `/fonts/OFL.txt`. Credit: `THIRD_PARTY_NOTICES.md`.
+- In this stage only the S-01 PKR figure (`[data-figure="pkr"]`) uses it, with `font-variant-numeric: lining-nums tabular-nums`. Chapter titles use it when the chapter stage builds them.
+- The rules are in `frontend-design.md`, and the approval is in `tech-stack.md` ("Approved assets"). The measurement is in the redesign-foundations spec (`design.md` §11), and the build and the box measurement are in the redesign-type-and-brand spec (`design.md` §8 and §11).
 
 ### 20.6 Scroll-driven animation support (checked 2026-12-11)
 

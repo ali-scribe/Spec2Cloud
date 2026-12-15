@@ -68,14 +68,14 @@ Rules for every task: no commit or push; no build, Playwright, full Vitest suite
     - Include deliberate-violation cases for the favicon checker (a gradient, an external `href`, an off-token colour) so the checks are proven to fire.
     - _Requirements: 12.5, 2.5, 3.5, 3.6, 4.1, 4.2_
 
-- [ ] 8. Notices and documents
-  - [ ] 8.1 Create `THIRD_PARTY_NOTICES.md` (design §9), with the copyright line copied exactly from `OFL.txt`
+- [x] 8. Notices and documents
+  - [x] 8.1 Create `THIRD_PARTY_NOTICES.md` (design §9), with the copyright line copied exactly from `OFL.txt`
     - _Requirements: 4.3, 4.4_
-  - [ ] 8.2 Show the Proposal_Diffs that fill the measured size and date in the `tech-stack.md` row, and update the `font-display` row and §20.5 of `docs/design/DESIGN-SYSTEM.md` and the asset row of `docs/design/RESOURCE-MAP.md` (design §10); apply after approval
+  - [x] 8.2 Show the Proposal_Diffs that fill the measured size and date in the `tech-stack.md` row, and update the `font-display` row and §20.5 of `docs/design/DESIGN-SYSTEM.md` and the asset row of `docs/design/RESOURCE-MAP.md` (design §10); apply after approval
     - _Requirements: 5.2, 5.4, 5.7_
 
-- [ ] 9. Run the static checks
-  - [ ] 9.1 Run `npm run typecheck` and then `npm run lint` in `frontend/`, each alone; fix only problems in files this spec changed
+- [x] 9. Run the static checks
+  - [x] 9.1 Run `npm run typecheck` and then `npm run lint` in `frontend/`, each alone; fix only problems in files this spec changed
     - _Requirements: 13.2, 13.3_
 
 - [ ] 10. Record the box measurement
