@@ -78,14 +78,14 @@ Rules for every task: no commit or push; no build, Playwright, full Vitest suite
   - [x] 9.1 Run `npm run typecheck` and then `npm run lint` in `frontend/`, each alone; fix only problems in files this spec changed
     - _Requirements: 13.2, 13.3_
 
-- [ ] 10. Record the box measurement
+- [ ] 10. ~~Record the box measurement~~ Skipped by the maintainer on 2026-12-15 (no DevTools reading taken; design section 11 records the skip)
   - [ ] 10.1 Ask the Maintainer for the Box_Measurement in Chrome DevTools (design §11 method); write no script and run no build
     - _Requirements: 9.1, 9.2_
   - [ ] 10.2 Record the Maintainer's numbers in design §11 as given; if the boxes differ, report the difference and change nothing without approval
     - _Requirements: 9.3, 9.4_
 
-- [ ] 11. Checkpoint
-  - [ ] 11.1 List every changed and added file; confirm with `git status --short --untracked-files=all` that no other file changed, that `git diff --stat -- frontend/package.json frontend/package-lock.json` is empty, that the redesign-foundations spec is unchanged, and that `%TEMP%\s2c-type-brand` does not exist
+- [x] 11. Checkpoint
+  - [x] 11.1 List every changed and added file; confirm with `git status --short --untracked-files=all` that no other file changed, that `git diff --stat -- frontend/package.json frontend/package-lock.json` is empty, that the redesign-foundations spec is unchanged, and that `%TEMP%\s2c-type-brand` does not exist
     - List each changed and added test by file and name, and state that none was deleted or weakened.
     - Update `PROGRESS.md`. Do not commit.
     - _Requirements: 5.8, 13.1, 13.4, 13.5, 13.6_

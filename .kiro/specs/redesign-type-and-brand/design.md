@@ -401,10 +401,10 @@ Filled from the Maintainer's numbers, as given:
 
 | Field | Value |
 |---|---|
-| Date, Chrome version, viewport, preset | pending |
-| PKR_Figure box with the font (width × height px) | pending |
-| PKR_Figure box with the font blocked, fallback only (width × height px) | pending |
-| Difference (px) | pending |
+| Date, Chrome version, viewport, preset | Not measured: skipped by the maintainer on 2026-12-15 |
+| PKR_Figure box with the font (width × height px) | Not measured: skipped by the maintainer on 2026-12-15 |
+| PKR_Figure box with the font blocked, fallback only (width × height px) | Not measured: skipped by the maintainer on 2026-12-15 |
+| Difference (px) | Not measured: skipped by the maintainer on 2026-12-15 |
 
 Suggested method for the Maintainer (no script): in DevTools, select the `[data-figure="pkr"]` span after a "Campus Carpool FYP" result, read its box in the Computed or Layout pane; then block `/fonts/estimate-serif-600-latin.woff2` with Network request blocking, disable the cache, reload and repeat. `font-display: optional` means a slow first load may already show the fallback; DevTools' Rendering pane shows which face is used.
 
