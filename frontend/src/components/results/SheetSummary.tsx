@@ -1,10 +1,11 @@
 /**
- * S-01 Summary (Requirements 4.3-4.6, 15.9-15.11; DESIGN-SYSTEM.md 8.1).
- * The PKR figure, its summary label and captions, the USD line with the rate
- * label, the partial-estimate notice, the fallback-rate warning and the four
- * key figures with their (i) popovers. Every string comes from buildCostView
- * or the audit; nothing is calculated here. The composition bar (task 12.1)
- * and the baseline comparison (task 12.4) follow the PKR figure.
+ * S-01 Summary, built as the Cost statement (redesign-shell-and-cost,
+ * Requirements 6-8): one dominant PKR figure with its evidence state beside
+ * it, the summary label and captions, the partial-estimate notice, the
+ * fallback-rate warning, the baseline comparison, and ruled ledger rows that
+ * say what the figure includes and leaves out. Every string comes from
+ * buildCostView or the audit; nothing is calculated here. The composition bar
+ * and the four key figures follow the statement.
  */
 import type { ReactNode } from "react";
 
@@ -20,6 +21,7 @@ import { MoneyFigure } from "./MoneyFigure";
 import { JumpLink } from "./JumpLink";
 import { Sheet } from "./Sheet";
 import { sheetDomId } from "./sheets";
+import { buildLedger } from "./statement";
 
 export const KEY_FIGURES = {
   monthly: {
@@ -90,35 +92,64 @@ export function SheetSummary({
   dimmed = false,
 }: SheetSummaryProps) {
   const { costs } = view;
+  const ledger = buildLedger(costs);
   return (
-    <Sheet id="S-01" busy={busy}>
+    <Sheet id="S-01" flat busy={busy}>
       <div className={dimmed ? "opacity-60" : undefined} data-dimmed={dimmed || undefined}>
-      <p className="text-sm font-semibold" data-summary-label="">
-        {costs.label}
-      </p>
-      <p className="mt-1 font-mono text-figure tabular-nums">
-        <MoneyFigure value={costs.pkr} name="pkr" />
-      </p>
-      <p className="mt-1 font-mono text-sm tabular-nums text-text-2" data-usd-caption="">
-        {costs.usdCaption}
-      </p>
-      {costs.captions.map((caption) => (
-        <p key={caption} className="mt-2 max-w-prose text-sm text-text">
-          {caption}
+        <p className="text-sm font-semibold" data-summary-label="">
+          {costs.label}
         </p>
-      ))}
-      {costs.partialNotice && (
-        <p className="mt-3 max-w-prose border-l-2 border-warn pl-3 text-sm text-text" data-partial-notice="">
-          {costs.partialNotice}
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-2" data-evidence-state="">
+          <Badge tone={costs.isComplete ? "free" : "warn"}>{costs.isComplete ? "Complete" : "Partial"}</Badge>
+          <span className="text-sm text-text-2">
+            {costs.coverage.priced} of {costs.coverage.total} services priced
+          </span>
         </p>
-      )}
-      {!costs.rate.live && (
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-text" data-fallback-rate="">
-          <Badge tone="warn">{costs.rate.label}</Badge>
-          <span>The exchange rate is a fallback, not live. PKR figures use it.</span>
+        <p className="mt-2" data-figure-wrap="">
+          <MoneyFigure value={costs.pkr} name="pkr" />
         </p>
-      )}
-      <BulletGraph current={costResult} baseline={baseline} />
+        <p className="mt-1 font-mono text-sm tabular-nums text-text-2" data-usd-caption="">
+          {costs.usdCaption}
+        </p>
+        {costs.captions.map((caption) => (
+          <p key={caption} className="mt-2 max-w-prose text-sm text-text">
+            {caption}
+          </p>
+        ))}
+        {costs.partialNotice && (
+          <p className="mt-3 max-w-prose border-l-2 border-warn pl-3 text-sm text-text" data-partial-notice="">
+            {costs.partialNotice}
+          </p>
+        )}
+        {!costs.rate.live && (
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-text" data-fallback-rate="">
+            <Badge tone="warn">{costs.rate.label}</Badge>
+            <span>The exchange rate is a fallback, not live. PKR figures use it.</span>
+          </p>
+        )}
+        <BulletGraph current={costResult} baseline={baseline} />
+        <dl className="mt-4 max-w-prose" data-ledger="">
+          {ledger.map((row) => (
+            <div
+              key={row.key}
+              data-ledger-row={row.key}
+              className={
+                row.unknown
+                  ? "grid gap-x-6 gap-y-1 border-t border-dashed border-rule py-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
+                  : "grid gap-x-6 gap-y-1 border-t border-rule py-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
+              }
+            >
+              <dt className="min-w-0 break-words text-sm">
+                <span className="font-semibold">{row.label}</span>
+                <span className="text-text-2"> · {row.services.join(", ")}</span>
+                <span className="font-mono tabular-nums text-text-2"> · {row.countText}</span>
+              </dt>
+              <dd data-amount={row.unknown ? "unknown" : "restated"} className="text-right font-mono tabular-nums text-sm text-text">
+                {row.amount}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
       <CompositionBar
         costs={costResult}
@@ -129,7 +160,7 @@ export function SheetSummary({
         dimmed={dimmed}
       />
       <div className={dimmed ? "opacity-60" : undefined}>
-      <dl className="mt-4 grid grid-cols-1 divide-y divide-rule border-t border-rule sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <dl className="mt-4 grid grid-cols-1 divide-y divide-rule border-t border-b border-rule sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <Figure figure={KEY_FIGURES.monthly}>
           <span className="font-mono tabular-nums">{costs.pkr}</span>
         </Figure>

@@ -16,6 +16,9 @@ import { parseSafeDiagram } from "../../lib/diagramGrammar";
 import { selectionLinks } from "../../lib/selection";
 import { formatUsers } from "../../lib/format";
 import { Button } from "../ui/Button";
+import { Chapter } from "./Chapter";
+import { ChapterStrip } from "./ChapterStrip";
+import { chapterStatuses } from "./chapters";
 import { SheetArchitecture } from "./SheetArchitecture";
 import { SheetFreePath } from "./SheetFreePath";
 import { SheetHiddenCosts } from "./SheetHiddenCosts";
@@ -132,6 +135,7 @@ export function ResultsWorkspace({
       )}
       {beforeSheets}
       {reprice && <RepriceNote reprice={reprice} />}
+      <ChapterStrip statuses={chapterStatuses(view)} />
       <Sheets
         resultKey={result}
         restoreSelection={restoreSelection}
@@ -254,40 +258,48 @@ const Sheets = memo(function Sheets({
   const outlined = selection?.kind === "service" || selection?.kind === "component" ? links.lineKeys : undefined;
   return (
     <>
-      <SheetSummary
-        view={view}
-        costResult={costs}
-        baseline={baseline}
-        selectedKey={lineKey}
-        onSelect={onSelectLine}
-        outlinedKeys={outlined}
-        onShowInTable={showInTable}
-        busy={busy}
-        dimmed={dimmed}
-      />
-      <SheetLineItems
-        costs={costs}
-        usage={usage}
-        busy={busy}
-        dimmed={dimmed}
-        highlightedKeys={links.lineKeys}
-        serviceFilter={serviceFilter}
-        onClearServiceFilter={() => setFilter(null)}
-        revealSeq={reveal.seq}
-      />
-      <SheetArchitecture
-        summary={view.projectSummary}
-        components={components}
-        diagram={diagram}
-        notices={view.attribution.notices}
-        lines={costs.summary.lines}
-        steps={steps}
-        onShowCost={showCost}
-        selection={architectureSelection}
-      />
-      <SheetFreePath steps={view.freeTierPath} />
-      <SheetRisks risks={risks} />
-      <SheetHiddenCosts traps={view.traps} />
+      <Chapter id="cost">
+        <SheetSummary
+          view={view}
+          costResult={costs}
+          baseline={baseline}
+          selectedKey={lineKey}
+          onSelect={onSelectLine}
+          outlinedKeys={outlined}
+          onShowInTable={showInTable}
+          busy={busy}
+          dimmed={dimmed}
+        />
+        <SheetLineItems
+          costs={costs}
+          usage={usage}
+          busy={busy}
+          dimmed={dimmed}
+          highlightedKeys={links.lineKeys}
+          serviceFilter={serviceFilter}
+          onClearServiceFilter={() => setFilter(null)}
+          revealSeq={reveal.seq}
+        />
+      </Chapter>
+      <Chapter id="architecture">
+        <SheetArchitecture
+          summary={view.projectSummary}
+          components={components}
+          diagram={diagram}
+          notices={view.attribution.notices}
+          lines={costs.summary.lines}
+          steps={steps}
+          onShowCost={showCost}
+          selection={architectureSelection}
+        />
+      </Chapter>
+      <Chapter id="free-path">
+        <SheetFreePath steps={view.freeTierPath} />
+      </Chapter>
+      <Chapter id="risks">
+        <SheetRisks risks={risks} />
+        <SheetHiddenCosts traps={view.traps} />
+      </Chapter>
     </>
   );
 });

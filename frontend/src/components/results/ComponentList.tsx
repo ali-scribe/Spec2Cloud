@@ -73,7 +73,7 @@ export function ComponentList({
 
   return (
     <div className="flex flex-col gap-3" data-component-list="">
-      <h3 className="text-sm font-semibold">Components</h3>
+      <h4 className="text-sm font-semibold">Components</h4>
       <ul className="flex flex-col gap-1">
         {components.map((component, index) => {
           const isSelected = index === selected;

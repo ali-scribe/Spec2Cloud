@@ -44,7 +44,7 @@ export function SheetRisks({ risks, variant = "sheet" }: { risks: readonly Risk[
               <span className="font-mono text-sm text-text-2">{index + 1}</span>
               <SeverityMarker severity={risk.severity.value} className="text-sm font-semibold" />
             </div>
-            <h3 className="mt-1 font-semibold">{risk.title}</h3>
+            <h4 className="mt-1 font-semibold">{risk.title}</h4>
             <p className="mt-1 max-w-prose text-sm text-text">{risk.explanation}</p>
             <p className="mt-2 max-w-prose font-mono text-sm text-text" data-fix="">
               {risk.fix}

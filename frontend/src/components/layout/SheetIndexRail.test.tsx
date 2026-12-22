@@ -84,9 +84,13 @@ describe("SheetIndexRail", () => {
     expect(screen.queryByRole("navigation", { name: "Result sheets" })).toBeNull();
   });
 
-  it("sheets keep clear of the top edge when jumped to (scroll margin)", () => {
+  it("sheets sit inside their chapter sections (scroll margins come from the stylesheet height property)", () => {
     mockWidth(true);
     renderWithSheets();
-    for (const sheet of SHEETS) expect(document.getElementById(sheetDomId(sheet.id))).toHaveClass("scroll-mt-4");
+    for (const sheet of SHEETS) {
+      const element = document.getElementById(sheetDomId(sheet.id));
+      expect(element).not.toBeNull();
+      expect(element?.closest("section[data-chapter]")).not.toBeNull();
+    }
   });
 });

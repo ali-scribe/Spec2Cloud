@@ -76,6 +76,13 @@ describe("Header navigation", () => {
     expect(screen.getByRole("link", { name: "Spec2Cloud" })).toHaveAttribute("href", "/");
     expect(screen.queryByRole("heading")).toBeNull();
     expect(screen.getByRole("banner")).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Spec2Cloud" });
+    // The Brand mark and its wordmark sit inside the home link, named once.
+    expect(within(link).getAllByText("Spec2Cloud")).toHaveLength(1);
+    expect(within(link).getByText("Spec2Cloud")).toHaveClass("font-sans");
+    expect(within(link).getByText("Spec2Cloud")).not.toHaveClass("font-display");
+    expect(link.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(link.querySelector("svg")).not.toHaveAttribute("aria-label");
   });
 
   it("gives every link the minimum target and focus token", () => {

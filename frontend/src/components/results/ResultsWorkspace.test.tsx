@@ -3,10 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import type { AuditResponse } from "../../api";
+import { buildAuditView } from "../../lib/audit";
 import { summaryLabel } from "../../lib/costs";
 import { formatPkr, formatRate, formatUsd } from "../../lib/format";
 import { auditFixture } from "../../test/fixtures";
 import { ResultsWorkspace } from "./ResultsWorkspace";
+import { CHAPTERS, chapterOf, chapterStatuses } from "./chapters";
 import { KEY_FIGURES } from "./SheetSummary";
 import { SHEETS } from "./sheets";
 
@@ -28,14 +30,14 @@ function renderWorkspace(result: AuditResponse, extra: Partial<Parameters<typeof
 const s01 = () => screen.getByRole("region", { name: "S-01 Summary" });
 
 describe("ResultsWorkspace structure", () => {
-  it.each(AUDITS)("%s has the six sheets in order, each with one h2 naming its identifier", (name) => {
+  it.each(AUDITS)("%s has the six sheets in order, each with one h3 naming its identifier", (name) => {
     const { container } = renderWorkspace(auditFixture(name));
     const sections = [...container.querySelectorAll("section[data-sheet]")];
     expect(sections.map((s) => s.getAttribute("data-sheet"))).toEqual(SHEETS.map((s) => s.id));
     for (const [i, section] of sections.entries()) {
-      const h2s = section.querySelectorAll("h2");
-      expect(h2s).toHaveLength(1);
-      expect(h2s[0]).toHaveTextContent(`${SHEETS[i]?.id} ${SHEETS[i]?.name}`);
+      const h3s = section.querySelectorAll("h3");
+      expect(h3s).toHaveLength(1);
+      expect(h3s[0]).toHaveTextContent(`${SHEETS[i]?.id} ${SHEETS[i]?.name}`);
       expect(screen.getByRole("region", { name: `${SHEETS[i]?.id} ${SHEETS[i]?.name}` })).toBe(section);
     }
     // The title block comes before S-01 and no h1 is added (the page owns it).
@@ -43,6 +45,54 @@ describe("ResultsWorkspace structure", () => {
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
     expect(container.querySelector("h1")).toBeNull();
+  });
+
+  it("wraps the six sheets in the four chapters, in order, each named by its focusable level-2 title", () => {
+    const { container } = renderWorkspace(auditFixture("audit-preset-campus-carpool-fyp"));
+    const chapters = [...container.querySelectorAll<HTMLElement>("section[data-chapter]")];
+    expect(chapters.map((c) => c.getAttribute("data-chapter"))).toEqual(CHAPTERS.map((c) => c.id));
+    for (const [i, chapter] of chapters.entries()) {
+      const id = CHAPTERS[i]?.id ?? "";
+      expect(chapter.id).toBe(`chapter-${id}`);
+      const heading = chapter.querySelector("h2");
+      expect(heading).not.toBeNull();
+      expect(heading?.id).toBe(`chapter-${id}-heading`);
+      expect(chapter.getAttribute("aria-labelledby")).toBe(`chapter-${id}-heading`);
+      expect(heading).toHaveTextContent(CHAPTERS[i]?.name ?? "");
+      expect(screen.getByRole("heading", { name: CHAPTERS[i]?.name ?? "", level: 2 })).toBe(heading);
+      expect(heading).toHaveAttribute("tabindex", "-1");
+      const sheetsInside = [...chapter.querySelectorAll("section[data-sheet]")].map((s) => s.getAttribute("data-sheet"));
+      expect(sheetsInside).toEqual(SHEETS.filter((s) => chapterOf(s.id) === id).map((s) => s.id));
+    }
+    // Every sheet sits inside its chapter, and the chapter order follows the sheet order.
+    const sheetOrder = [...container.querySelectorAll("section[data-sheet]")].map((s) => s.getAttribute("data-sheet"));
+    expect(container.querySelectorAll("section[data-sheet]").length).toBe(SHEETS.length);
+    expect(sheetOrder).toEqual(SHEETS.map((s) => s.id));
+  });
+
+  it("the report outline has no skipped heading level (h2 chapters, h3 sheets, h4 and h5 inside)", () => {
+    const { container } = renderWorkspace(auditFixture("audit-preset-campus-carpool-fyp"));
+    const levels = [...container.querySelectorAll("h1,h2,h3,h4,h5,h6")].map((el) => Number(el.tagName.slice(1)));
+    expect(levels[0]).toBe(2);
+    for (const [i, level] of levels.entries()) {
+      if (i === 0) continue;
+      expect(level - (levels[i - 1] ?? level)).toBeLessThanOrEqual(1);
+    }
+    expect(new Set(levels)).toEqual(new Set([2, 3, 4]));
+  });
+
+  it("renders the chapter strip above the chapters, with link names built from the API statuses", () => {
+    const result = auditFixture("audit-preset-lahore-food-rescue");
+    const { container } = renderWorkspace(result);
+    const statuses = chapterStatuses(buildAuditView(result));
+    const nav = screen.getByRole("navigation", { name: "Report chapters" });
+    const chapters = [...container.querySelectorAll("section[data-chapter]")];
+    expect(chapters.length).toBeGreaterThan(0);
+    expect(nav.compareDocumentPosition(chapters[0] as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((l) => l.textContent)).toEqual(
+      CHAPTERS.map((c) => `${c.name}${statuses[c.id]}`),
+    );
   });
 
   it("shows each API notice as a warning, and none when there are none", () => {

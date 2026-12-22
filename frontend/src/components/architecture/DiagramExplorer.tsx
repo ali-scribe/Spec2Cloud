@@ -360,9 +360,9 @@ export function DiagramExplorer({ diagram, label, describedBy, selectedNodeId, o
       </div>
       {selectedNode && (
         <section aria-labelledby={detailId} className="border-l-2 border-ink pl-3" data-node-detail="">
-          <h3 id={detailId} className="font-semibold">
+          <h4 id={detailId} className="font-semibold">
             {selectedNode.label}
-          </h3>
+          </h4>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {(
               [
@@ -371,7 +371,7 @@ export function DiagramExplorer({ diagram, label, describedBy, selectedNodeId, o
               ] as const
             ).map(([title, items]) => (
               <div key={title}>
-                <h4 className="text-sm font-semibold">{title}</h4>
+                <h5 className="text-sm font-semibold">{title}</h5>
                 {items.length === 0 ? (
                   <p className="text-sm text-text-2">None</p>
                 ) : (

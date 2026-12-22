@@ -250,33 +250,73 @@ describe("surface, type and layout tokens", () => {
     );
   });
 
-  it("declares the Estimate Serif face once, its Georgia fallback face and the display stack", () => {
+  it("declares the Estimate Serif face once, its two Georgia fallback faces and both display stacks", () => {
     const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/gi)].map((m) => m[1] ?? "");
-    expect(faces).toHaveLength(2);
+    expect(faces).toHaveLength(3);
     const display = faces[0] ?? "";
     const fallback = faces[1] ?? "";
+    const titles = faces[2] ?? "";
     expect(display).toContain('font-family: "Estimate Serif";');
     expect(display).toContain("font-weight: 600;");
     expect(display).toContain("font-display: optional;");
     expect(display).toContain('src: url("/fonts/estimate-serif-600-latin.woff2") format("woff2");');
     expect(fallback).toContain('font-family: "Estimate Serif Fallback";');
-    expect(fallback).toContain('src: local("Georgia");');
+    expect(fallback).toContain("src: local(\"Georgia\");");
     for (const descriptor of ["size-adjust: 89.09%;", "ascent-override: 116.29%;", "descent-override: 37.60%;", "line-gap-override: 0%;"]) {
       expect(fallback).toContain(descriptor);
+    }
+    expect(titles).toContain('font-family: "Estimate Serif Fallback Titles";');
+    expect(titles).toContain("src: local(\"Georgia\");");
+    for (const descriptor of ["size-adjust: 93.32%;", "ascent-override: 111.02%;", "descent-override: 35.90%;", "line-gap-override: 0%;"]) {
+      expect(titles).toContain(descriptor);
     }
     expect(css).toContain(
       '--font-display: "Estimate Serif", "Estimate Serif Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif;',
     );
+    expect(css).toContain(
+      '--font-display-title: "Estimate Serif", "Estimate Serif Fallback Titles", ui-serif, Georgia, Cambria, "Times New Roman", serif;',
+    );
   });
 
-  it("the PKR figure rule uses the display family with lining tabular figures", () => {
+  it("the PKR figure rule uses the display family with lining tabular figures and the narrow-width step-down", () => {
     const rule = /\[data-figure="pkr"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(rule).toContain("font-family: var(--font-display);");
     expect(rule).toContain("font-variant-numeric: lining-nums tabular-nums;");
+    expect(rule).toContain("font-size: var(--text-figure);");
+    expect(rule).toContain("line-height: var(--text-figure--line-height);");
+    expect(rule).toContain("letter-spacing: var(--text-figure--letter-spacing);");
+    expect(rule).toContain("overflow-wrap: anywhere;");
+    const media = /@media \(min-width: 40rem\)\s*\{\s*\[data-figure="pkr"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(media).toContain("font-size: clamp(2.5rem, 5vw, 3.5rem);");
+    expect(media).toContain("line-height: 1.1;");
   });
 
-  it("only the PKR figure selector uses the display family", () => {
+  it("chapter titles use the titles display family at weight 400 on the 2xl step", () => {
+    const rule = /\[data-chapter-heading\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toContain("font-family: var(--font-display-title);");
+    expect(rule).toContain("font-weight: 400;");
+    expect(rule).toContain("font-size: var(--text-2xl);");
+    expect(rule).toContain("line-height: var(--text-2xl--line-height);");
+  });
+
+  it("only the PKR figure selector uses the figure display family", () => {
     expect([...css.matchAll(/var\(--font-display\)/g)]).toHaveLength(1);
+    expect(/\[data-figure="pkr"\]\s*\{[^}]*font-family:\s*var\(--font-display\)/s.test(css)).toBe(true);
+  });
+
+  it("only the chapter title selector uses the titles display family", () => {
+    expect([...css.matchAll(/var\(--font-display-title\)/g)]).toHaveLength(1);
+    expect(/\[data-chapter-heading\]\s*\{[^}]*font-family:\s*var\(--font-display-title\)/s.test(css)).toBe(true);
+  });
+
+  it("jump targets keep clear of the sticky chapter strip through one height property", () => {
+    expect(css).toContain("section[data-chapter],");
+    expect(css).toContain("section[data-sheet],");
+    expect(css).toContain('tr[id^="line-"] {');
+    expect(css).toContain("scroll-margin-top: calc(var(--s2c-strip-h, 0px) + 1rem);");
+    expect(css).toContain("scroll-padding-top: calc(var(--s2c-strip-h, 0px) + 1rem);");
+    expect([...css.matchAll(/scroll-margin-top: calc\(var\(--s2c-strip-h/g)]).toHaveLength(1);
+    expect([...css.matchAll(/scroll-padding-top: calc\(var\(--s2c-strip-h/g)]).toHaveLength(1);
   });
 
   it.each([
@@ -383,12 +423,15 @@ describe("the font checker accepts the approved face and rejects everything else
   const FALLBACK_FACE = face(
     'font-family: "Estimate Serif Fallback"; src: local("Georgia"), local("Noto Serif"); size-adjust: 104%; ascent-override: 92%; descent-override: 26%; line-gap-override: 0%;',
   );
+  const TITLES_FACE = face(
+    'font-family: "Estimate Serif Fallback Titles"; src: local("Georgia"); size-adjust: 93.32%; ascent-override: 111.02%; descent-override: 35.90%; line-gap-override: 0%;',
+  );
   const approvedWith = (src: string, display = "font-display: optional;") =>
     face(`font-family: "Estimate Serif"; ${display} src: ${src};`);
 
   it.each<[string, string]>([
     ["P1: the complete approved face", APPROVED_FACE],
-    ["P2: the approved face plus its fallback face", `${APPROVED_FACE}\n${FALLBACK_FACE}`],
+    ["P2: the approved face plus its fallback faces", `${APPROVED_FACE}\n${FALLBACK_FACE}\n${TITLES_FACE}`],
     ["P3: a relative path and no format()", face("font-family: 'Estimate Serif'; font-display: optional; src: url(./fonts/a.woff2);")],
     ["P4: a second, named fallback face", face('font-family: "Estimate Serif Fallback Noto"; src: local("Noto Serif"); size-adjust: 101%;')],
     ["P5: the real index.css", css],

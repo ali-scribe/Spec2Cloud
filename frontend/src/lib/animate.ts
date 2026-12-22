@@ -116,6 +116,69 @@ export interface Box {
 }
 
 /**
+ * Vertical FLIP for reordered list rows (redesign-shell-and-cost,
+ * Requirement 9): the DOM order changes at once; every group whose row moved
+ * animates from its old top to its new one with translateY only, over the
+ * slow token. At most MAX_FLIP_ITEMS groups animate (more animates none);
+ * reduced motion animates nothing (play refuses). Because transforms on
+ * table rows are unreliable across engines, the caller marks a row AND its
+ * companion rows (an open details row) with the same data-flip-id, and every
+ * element of the group animates together, which reads as the row moving.
+ */
+export interface FlipListOptions {
+  /** The element that contains the [data-flip-id] groups (the tbody). */
+  root: RefObject<HTMLElement | null>;
+  /** The ordered row keys; any change runs one FLIP pass. */
+  ids: readonly string[];
+}
+
+export function useFlipList({ root, ids }: FlipListOptions): void {
+  const tops = useRef(new Map<string, number>());
+  const running = useRef<Animation[]>([]);
+  useLayoutEffect(() => {
+    const container = root.current;
+    const store = tops.current;
+    const before = new Map(store);
+    const groups = new Map<string, Element[]>();
+    if (container) {
+      for (const el of Array.from(container.querySelectorAll<HTMLElement>("[data-flip-id]"))) {
+        const key = el.dataset.flipId ?? "";
+        const list = groups.get(key) ?? [];
+        list.push(el);
+        groups.set(key, list);
+      }
+    }
+    const measured = new Map<string, number>();
+    for (const [key, els] of groups) measured.set(key, els[0]?.getBoundingClientRect().top ?? 0);
+
+    const moving = [...measured.keys()].filter(
+      (key) => before.has(key) && Math.abs((before.get(key) ?? 0) - (measured.get(key) ?? 0)) > 0.5,
+    );
+    cancelAll(running.current);
+    running.current = [];
+    if (moving.length > 0 && moving.length <= MAX_FLIP_ITEMS) {
+      for (const key of moving) {
+        const dy = (before.get(key) ?? 0) - (measured.get(key) ?? 0);
+        for (const el of groups.get(key) ?? []) {
+          const animation = play(el, [{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
+            duration: durationMs("slow"),
+            easing: EASING.standard,
+          });
+          if (animation) running.current.push(animation);
+        }
+      }
+    }
+    store.clear();
+    for (const [key, top] of measured) store.set(key, top);
+    return () => {
+      cancelAll(running.current);
+      running.current = [];
+    };
+  }, [root, ids]);
+}
+
+
+/**
  * FLIP: the element already has its new layout; it animates from where it
  * was (`previous`) to where it is (`next`) with translateX and scaleX only.
  * The element needs `transform-origin: left`. Returns null when nothing moved.

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import type { CostResult } from "../../api";
 import { FREE_ALLOWANCE_CAPTION } from "../../lib/costs";
+import { GROUP_LABELS } from "../../lib/composition";
 import { formatUsd } from "../../lib/format";
 import { auditFixture, costFixture } from "../../test/fixtures";
 import { CompositionBar } from "./CompositionBar";
@@ -74,6 +75,8 @@ describe("CompositionBar views", () => {
     };
     for (const [group, lines] of Object.entries(counts)) {
       const section = document.querySelector(`[data-group-list="${group}"]`) as HTMLElement;
+      const groupHeading = within(section).getByRole("heading", { level: 4 });
+      expect(groupHeading).toHaveTextContent(GROUP_LABELS[group as keyof typeof GROUP_LABELS]);
       expect(section.querySelector("[data-group-count]")).toHaveTextContent(String(lines.length));
       for (const line of lines) expect(section).toHaveTextContent(formatUsd(line.net_cost_usd));
     }

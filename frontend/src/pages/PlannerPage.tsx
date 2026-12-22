@@ -18,6 +18,7 @@ import { useSearchParams } from "react-router";
 import { PlannerForm } from "../components/planner/PlannerForm";
 import { useAnnounce } from "../components/layout/LiveRegion";
 import { SheetIndexRail } from "../components/layout/SheetIndexRail";
+import { ChapterStrip } from "../components/results/ChapterStrip";
 import { CLEAR_PREVIOUS_LABEL, ErrorState } from "../components/results/ErrorState";
 import { ResultsWorkspace } from "../components/results/ResultsWorkspace";
 import { EMPTY_SENTENCE, GENERATING_TEXT, TitleBlock } from "../components/results/TitleBlock";
@@ -213,6 +214,7 @@ export function PlannerPage() {
             />
           ) : (
             <>
+              <ChapterStrip statuses={null} />
               <TitleBlock variant="empty" loading={loading} />
               {errorState}
               {!loading && !view && <EmptyState message={EMPTY_SENTENCE} />}

@@ -7,6 +7,7 @@ import { PRICE_NOT_VERIFIED_NOTE } from "../../lib/costs";
 import { formatUsd } from "../../lib/format";
 import { auditFixture } from "../../test/fixtures";
 import { COLUMNS, NO_MATCH_TEXT, SheetLineItems, orderLines } from "./SheetLineItems";
+import { lineRowId } from "./sheets";
 
 const LAHORE = () => auditFixture("audit-preset-lahore-food-rescue");
 const sheet = () => screen.getByRole("region", { name: "S-02 Line items" });
@@ -206,5 +207,40 @@ describe("S-02 scale and small screens", () => {
     for (const button of within(sheet()).getAllByRole("button")) {
       expect(button).toHaveClass("min-h-6", "focus-visible:outline-focus");
     }
+  });
+});
+
+describe("S-02 reorder keeps each line's own state", () => {
+  it("a sort moves rows without opening or selecting another line, and row elements persist", async () => {
+    const user = userEvent.setup();
+    const result = LAHORE();
+    const lines = result.costs.summary.lines;
+    const target = lines.find((l) => l.service_name === "Cloud Run") ?? lines[0]!;
+    render(
+      <SheetLineItems
+        costs={result.costs}
+        usage={result.audit.usage}
+        highlightedKeys={new Set([target.pricing_key])}
+      />,
+    );
+    const rowOf = (key: string) => document.getElementById(lineRowId(key)) as HTMLElement;
+    await user.click(rowOf(target.pricing_key).querySelector("button") as HTMLElement);
+    const expanded = within(sheet()).getAllByRole("button").find((b) => b.getAttribute("aria-expanded") === "true") as HTMLElement;
+    expect(expanded.closest("tr")?.id).toBe(lineRowId(target.pricing_key));
+
+    const before = rowOf(target.pricing_key);
+    await user.click(within(sheet()).getByRole("button", { name: /Service and item/ }));
+
+    expect(document.getElementById(lineRowId(target.pricing_key))).toBe(before);
+    expect(before).toHaveClass("bg-selected");
+    expect(expanded.closest("tr")?.id).toBe(lineRowId(target.pricing_key));
+    expect(expanded.getAttribute("aria-expanded")).toBe("true");
+
+    const sorted = orderLines(lines, { key: "service", direction: "ascending" }).map((l) => l.pricing_key);
+    expect(keys()).toEqual(sorted);
+    const serviceHeader = within(sheet()).getAllByRole("columnheader")[0] as HTMLElement;
+    expect(serviceHeader).toHaveAttribute("aria-sort", "ascending");
+    expect(rowOf(target.pricing_key).getAttribute("data-flip-id")).toBe(target.pricing_key);
+    expect(sheet().querySelectorAll('[data-flip-id="' + target.pricing_key + '"]')).toHaveLength(2);
   });
 });

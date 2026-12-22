@@ -30,7 +30,7 @@ export function ComponentDetailPanel({ component, lines, steps, onShowCost, with
   const step = freeStepForComponent(component, steps);
   return (
     <div className="flex flex-col gap-3 text-sm" data-component-detail="">
-      {withHeading && <h3 className="text-base font-semibold">{component.name}</h3>}
+      {withHeading && <h4 className="text-base font-semibold">{component.name}</h4>}
       <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1">
         <dt className="text-text-2">Cloud service</dt>
         <dd>{component.cloud_service}</dd>
@@ -42,7 +42,7 @@ export function ComponentDetailPanel({ component, lines, steps, onShowCost, with
         <dd>{component.purpose}</dd>
       </dl>
       <div>
-        <h4 className="font-semibold">Cost lines for {component.cloud_service}</h4>
+        <h5 className="font-semibold">Cost lines for {component.cloud_service}</h5>
         {matched.length === 0 ? (
           <p className="mt-1 text-text-2" data-no-priced-lines="">
             {NO_PRICED_LINES}
@@ -60,7 +60,7 @@ export function ComponentDetailPanel({ component, lines, steps, onShowCost, with
       </div>
       {step && (
         <div data-free-step="">
-          <h4 className="font-semibold">Free path for {step.service_name}</h4>
+          <h5 className="font-semibold">Free path for {step.service_name}</h5>
           <p className="mt-1">{step.alternative}</p>
           <p className="mt-1 text-text-2">{step.limits_and_overage}</p>
         </div>

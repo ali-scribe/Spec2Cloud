@@ -8,6 +8,7 @@ import { Link, NavLink } from "react-router";
 import { useHealthState, type HealthState } from "../../hooks/useHealth";
 import { Badge, type BadgeTone } from "../ui/Badge";
 import { FOCUS_RING, MIN_TARGET, cx } from "../ui/styles";
+import { Brand } from "./Brand";
 import { ThemeToggle } from "./ThemeToggle";
 
 export type ApiStatus = "checking" | "ready" | "no_gemini" | "unreachable" | "error";
@@ -84,9 +85,9 @@ export function Header() {
       <div className="mx-auto flex min-h-14 max-w-content flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:px-6">
         <Link
           to="/"
-          className={cx("rounded-control text-base font-semibold text-text no-underline", MIN_TARGET, FOCUS_RING)}
+          className={cx("rounded-control no-underline", MIN_TARGET, FOCUS_RING)}
         >
-          Spec2Cloud
+          <Brand />
         </Link>
         <nav aria-label="Main">
           <ul className="flex items-center gap-4">

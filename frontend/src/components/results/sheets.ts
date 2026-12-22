@@ -4,7 +4,7 @@
  * sent; they never compute money.
  */
 import type { AuditView } from "../../lib/audit";
-import { formatQuantity } from "../../lib/format";
+import { formatCount } from "./chapters";
 
 export const SHEETS = [
   { id: "S-01", name: "Summary" },
@@ -27,10 +27,6 @@ export function lineRowId(pricingKey: string): string {
   return `line-${pricingKey}`;
 }
 
-function count(n: number, one: string, many: string): string {
-  return `${formatQuantity(n)} ${n === 1 ? one : many}`;
-}
-
 /** Number of entries S-06 lists (one per unknown line, key, note, assumption and the fallback rate). */
 export function easyToMissCount(view: AuditView): number {
   const t = view.traps;
@@ -41,10 +37,10 @@ export function sheetStatuses(view: AuditView): Record<SheetId, string> {
   const unknown = view.costs.unknownLines.length;
   return {
     "S-01": view.costs.isComplete ? "complete" : "partial",
-    "S-02": unknown > 0 ? count(unknown, "unknown", "unknown") : "all priced",
-    "S-03": count(view.components.length, "component", "components"),
-    "S-04": count(view.freeTierPath.length, "step", "steps"),
+    "S-02": unknown > 0 ? formatCount(unknown, "unknown", "unknown") : "all priced",
+    "S-03": formatCount(view.components.length, "component", "components"),
+    "S-04": formatCount(view.freeTierPath.length, "step", "steps"),
     "S-05": view.highestSeverity.word,
-    "S-06": count(easyToMissCount(view), "item", "items"),
+    "S-06": formatCount(easyToMissCount(view), "item", "items"),
   };
 }

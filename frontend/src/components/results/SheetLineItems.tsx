@@ -19,7 +19,7 @@
  * lines" removes it. A new `revealSeq` resets the status filter to "All" so
  * the row being shown is not hidden by it.
  */
-import { useId, useMemo, useState } from "react";
+import { Fragment, useId, useMemo, useRef, useState } from "react";
 
 import type { CostResult, LineCost, LineStatus, UsageItem } from "../../api";
 import { costLineView, PRICE_NOT_VERIFIED_NOTE } from "../../lib/costs";
@@ -29,6 +29,7 @@ import { Icon } from "../ui/Icon";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { TextButton } from "../ui/TextButton";
 import { FOCUS_RING, MIN_TARGET, cx } from "../ui/styles";
+import { useFlipList } from "../../lib/animate";
 import { Sheet } from "./Sheet";
 import { lineRowId } from "./sheets";
 
@@ -130,6 +131,9 @@ export function SheetLineItems({
   const rows = orderLines(lines, sort).filter(
     (l) => FILTER_MATCH[filter](l.status) && (serviceFilter === null || l.service_name === serviceFilter),
   );
+  const rowIds = useMemo(() => rows.map((l) => l.pricing_key), [rows]);
+  const tbodyRef = useRef<HTMLTableSectionElement>(null);
+  useFlipList({ root: tbodyRef, ids: rowIds });
 
   function sortBy(key: SortKey) {
     setSort((current) =>
@@ -172,7 +176,7 @@ export function SheetLineItems({
   const cell = "px-3 py-2 max-md:flex max-md:justify-between max-md:gap-4 max-md:px-0 max-md:py-1 max-md:text-right max-md:before:text-left max-md:before:text-text-2 max-md:before:content-[attr(data-label)]";
 
   return (
-    <Sheet id="S-02" busy={busy}>
+    <Sheet id="S-02" flat busy={busy}>
       <div className={dimmed ? "opacity-60" : undefined} data-dimmed={dimmed || undefined}>
         <SegmentedControl label="Show lines" value={filter} options={options} onChange={setFilter} />
         {serviceFilter !== null && (
@@ -193,22 +197,23 @@ export function SheetLineItems({
                 {header(COLUMNS[4], null)}
               </tr>
             </thead>
-            <tbody className="divide-y divide-rule max-md:flex max-md:flex-col max-md:gap-2 max-md:divide-y-0">
+            <tbody ref={tbodyRef} className="divide-y divide-rule max-md:flex max-md:flex-col max-md:gap-2 max-md:divide-y-0">
               {rows.map((line) => {
                 const view = costLineView(line);
                 const isOpen = open.has(line.pricing_key);
                 const highlighted = highlightedKeys?.has(line.pricing_key) ?? false;
                 const detailsId = `${detailsPrefix}-${line.pricing_key}`;
                 const assumptions = usage.filter((u) => u.pricing_key === line.pricing_key).map((u) => u.assumption);
-                return [
+                return (
+                  <Fragment key={line.pricing_key}>
                   <tr
-                    key={line.pricing_key}
                     id={lineRowId(line.pricing_key)}
+                    data-flip-id={line.pricing_key}
                     tabIndex={-1}
                     data-status={line.status}
                     data-highlighted={highlighted || undefined}
                     className={cx(
-                      "scroll-mt-4 focus:outline-2 focus:outline-focus max-md:block max-md:rounded-panel max-md:border max-md:border-rule max-md:p-3",
+                      "focus:outline-2 focus:outline-focus max-md:block max-md:rounded-panel max-md:border max-md:border-rule max-md:p-3",
                       highlighted && "bg-selected max-md:border-l-2 max-md:border-l-ink",
                     )}
                   >
@@ -243,8 +248,8 @@ export function SheetLineItems({
                     <td data-label={COLUMNS[4]} className={cell}>
                       <EvidenceMarker status={line.status} />
                     </td>
-                  </tr>,
-                  <tr key={`${line.pricing_key}-details`} id={detailsId} hidden={!isOpen} className="bg-surface-2 max-md:block max-md:rounded-panel">
+                  </tr>
+                  <tr data-flip-id={line.pricing_key} id={detailsId} hidden={!isOpen} className="bg-surface-2 max-md:block max-md:rounded-panel">
                     <td colSpan={5} className="px-3 py-3 max-md:block">
                       <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[12rem_1fr]">
                         <dt className="text-text-2">Monthly quantity</dt>
@@ -271,8 +276,9 @@ export function SheetLineItems({
                         </dd>
                       </dl>
                     </td>
-                  </tr>,
-                ];
+                  </tr>
+                  </Fragment>
+                );
               })}
             </tbody>
           </table>

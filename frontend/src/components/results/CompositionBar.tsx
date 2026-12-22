@@ -232,12 +232,12 @@ export function CompositionBar({ costs, selectedKey, onSelect, outlinedKeys, onS
             const lines = model[group];
             return (
               <section key={group} aria-label={GROUP_LABELS[group]} className="border-t-2 border-rule pt-2" data-group-list={group}>
-                <h3 className="text-sm font-semibold">
+                <h4 className="text-sm font-semibold">
                   {GROUP_LABELS[group]}{" "}
                   <span className="font-mono font-normal tabular-nums text-text-2" data-group-count="">
                     {formatQuantity(lines.length)}
                   </span>
-                </h3>
+                </h4>
                 {lines.length === 0 ? (
                   <p className="mt-1 text-sm text-text-2">No lines.</p>
                 ) : (

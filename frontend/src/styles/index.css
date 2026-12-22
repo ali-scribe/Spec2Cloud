@@ -14,13 +14,22 @@
   unicode-range: U+0020-007E, U+00A0, U+2013-2014, U+2018-2019, U+201C-201D, U+2212;
 }
 
-/* Metric-tuned fallback: Georgia, digits basis (redesign-foundations design 11). */
+/* Metric-tuned fallbacks: Georgia, digits basis and chapter-titles basis
+   (redesign-foundations design 11). */
 @font-face {
   font-family: "Estimate Serif Fallback";
   src: local("Georgia");
   size-adjust: 89.09%;
   ascent-override: 116.29%;
   descent-override: 37.60%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Estimate Serif Fallback Titles";
+  src: local("Georgia");
+  size-adjust: 93.32%;
+  ascent-override: 111.02%;
+  descent-override: 35.90%;
   line-gap-override: 0%;
 }
 
@@ -209,6 +218,7 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --font-display: "Estimate Serif", "Estimate Serif Fallback", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-display-title: "Estimate Serif", "Estimate Serif Fallback Titles", ui-serif, Georgia, Cambria, "Times New Roman", serif;
 
   /* Type scale (DESIGN-SYSTEM.md 10.2): 12/16, 14/20, 16/24, 19/28, 23/30, 28/34, 40/44. */
   --text-xs: 0.75rem;
@@ -278,10 +288,41 @@
   }
 
   /* The S-01 PKR figure only: data-figure="pkr" is set by MoneyFigure, which
-     only SheetSummary renders with that name (not the landing preview). */
+     only SheetSummary renders with that name (not the landing preview). The
+     display step applies from 640 px; below it the figure step keeps long
+     amounts whole, wrapping instead of overflowing (Requirement 15). */
   [data-figure="pkr"] {
     font-family: var(--font-display);
+    font-size: var(--text-figure);
+    line-height: var(--text-figure--line-height);
+    letter-spacing: var(--text-figure--letter-spacing);
     font-variant-numeric: lining-nums tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 40rem) {
+    [data-figure="pkr"] {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      line-height: 1.1;
+    }
+  }
+
+  /* Chapter titles: the same display face through its own titles fallback. */
+  [data-chapter-heading] {
+    font-family: var(--font-display-title);
+    font-weight: 400;
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+  }
+
+  /* Jump targets keep clear of the sticky chapter strip: one height property
+     feeds the margins and the document padding (Requirement 5.8-5.9). */
+  section[data-chapter],
+  section[data-sheet],
+  tr[id^="line-"] {
+    scroll-margin-top: calc(var(--s2c-strip-h, 0px) + 1rem);
+  }
+  html {
+    scroll-padding-top: calc(var(--s2c-strip-h, 0px) + 1rem);
   }
 }
 

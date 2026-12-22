@@ -32,7 +32,7 @@ describe("S-04 Free path", () => {
         const values = [...(steps[i] as HTMLElement).querySelectorAll("dd")].map((dd) => dd.textContent);
         expect(terms).toEqual(["Alternative", "Eligibility", "Region", "Limits"]);
         expect(values).toEqual([step.alternative, step.eligibility, step.region, step.limits]);
-        expect(within(steps[i] as HTMLElement).getByRole("heading", { level: 3 })).toHaveTextContent(step.service);
+        expect(within(steps[i] as HTMLElement).getByRole("heading", { level: 4 })).toHaveTextContent(step.service);
       }
       const last = sheet.lastElementChild?.lastElementChild;
       expect(last).toHaveTextContent(FREE_PATH_NOTE);
@@ -57,7 +57,7 @@ describe("S-05 Watch out for", () => {
     render(<SheetRisks risks={risks} />);
     const items = within(screen.getByRole("region", { name: "S-05 Watch out for" })).getAllByRole("listitem");
     expect(items).toHaveLength(3);
-    expect(items.map((li) => within(li).getByRole("heading", { level: 3 }).textContent)).toEqual(["Low one", "High one", "Medium one"]);
+    expect(items.map((li) => within(li).getByRole("heading", { level: 4 }).textContent)).toEqual(["Low one", "High one", "Medium one"]);
     const words = items.map((li) => li.querySelector("[data-severity]")?.textContent);
     expect(words).toEqual(["LOW", "HIGH", "MEDIUM"]);
     const shapes = items.map((li) => li.querySelector("svg")?.getAttribute("data-shape"));
@@ -75,7 +75,7 @@ describe("S-05 Watch out for", () => {
     toggle.focus();
     await user.keyboard("{Enter}");
     expect(toggle).toHaveAttribute("aria-pressed", "true");
-    const titles = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    const titles = () => screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent);
     expect(titles()).toEqual(sortRisksBySeverity(risks).map((r) => r.title));
     await user.keyboard(" ");
     expect(titles()).toEqual(["Low one", "High one", "Medium one"]);

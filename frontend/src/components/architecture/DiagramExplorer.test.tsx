@@ -106,7 +106,9 @@ describe("DiagramExplorer keyboard and selection", () => {
     expect(document.querySelector('[data-edge="C->D"]')).not.toHaveClass("opacity-40");
 
     const detail = document.querySelector("[data-node-detail]") as HTMLElement;
-    expect(within(detail).getByRole("heading", { name: "Backend API" })).toBeInTheDocument();
+    expect(within(detail).getByRole("heading", { name: "Backend API", level: 4 })).toBeInTheDocument();
+    const inner = within(detail).getAllByRole("heading", { level: 5 }).map((h) => h.textContent);
+    expect(inner).toEqual(["Receives from", "Sends to"]);
     expect(detail).toHaveTextContent("Receives fromWeb app");
     expect(detail).toHaveTextContent("Sends toDatabaseFile storage");
     expect(detail).toHaveTextContent(NODE_DETAIL_NOTE);

@@ -14,10 +14,12 @@ export interface SheetProps {
   children: ReactNode;
   actions?: ReactNode;
   busy?: boolean;
+  /** Cost-chapter sheets drop the panel chrome for ruled rows and whitespace. */
+  flat?: boolean;
   className?: string;
 }
 
-export function Sheet({ id, children, actions, busy, className }: SheetProps) {
+export function Sheet({ id, children, actions, busy, flat = false, className }: SheetProps) {
   const domId = sheetDomId(id);
   const name = SHEETS.find((s) => s.id === id)?.name ?? id;
   return (
@@ -28,15 +30,16 @@ export function Sheet({ id, children, actions, busy, className }: SheetProps) {
       tabIndex={-1}
       data-sheet={id}
       className={cx(
-        "scroll-mt-4 rounded-panel border border-rule bg-surface p-4 focus:outline-none sm:p-6",
+        "focus:outline-none",
+        flat ? "border-t border-rule pt-4 sm:pt-6" : "rounded-panel border border-rule bg-surface p-4 sm:p-6",
         className,
       )}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={`${domId}-heading`} className="flex items-baseline gap-3 text-lg font-semibold">
+        <h3 id={`${domId}-heading`} className="flex items-baseline gap-3 text-lg font-semibold">
           <span className="font-mono text-sm font-normal text-text-2">{id}</span>{" "}
           <span>{name}</span>
-        </h2>
+        </h3>
         {actions}
       </div>
       <div className="mt-4">{children}</div>

@@ -18,10 +18,10 @@ export function SheetFreePath({ steps }: { steps: FreeTierStepView[] }) {
         <ol className="flex flex-col gap-4">
           {steps.map((step, index) => (
             <li key={`${step.service}-${index}`} className="border-l-2 border-rule pl-4">
-              <h3 className="flex items-baseline gap-2 font-semibold">
+              <h4 className="flex items-baseline gap-2 font-semibold">
                 <span className="font-mono text-sm font-normal text-text-2">{index + 1}</span>
                 <span>{step.service}</span>
-              </h3>
+              </h4>
               <dl className="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[8rem_1fr]">
                 {(
                   [

@@ -101,6 +101,21 @@ describe("ComponentList", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("headings step down one level inside the sheet: list title 4, detail title 4, detail sections 5", async () => {
+    const user = userEvent.setup();
+    const audit = renderList();
+    expect(screen.getByRole("heading", { name: "Components", level: 4 })).toBeInTheDocument();
+    const index = audit.audit.components.findIndex((c) => c.cloud_service === "Cloud Run");
+    await user.click(document.querySelector('[data-component="' + index + '"]') as Element);
+    const detail = document.querySelector("[data-component-detail]") as HTMLElement;
+    const name = audit.audit.components[index]?.name ?? "";
+    expect(within(detail).getByRole("heading", { name, level: 4 })).toBeInTheDocument();
+    expect(within(detail).getAllByRole("heading", { level: 5 }).map((h) => h.textContent)).toEqual([
+      "Cost lines for Cloud Run",
+      "Free path for Cloud Run",
+    ]);
+  });
 });
 
 describe("S-03 layout", () => {
