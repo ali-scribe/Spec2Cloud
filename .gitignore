@@ -25,6 +25,7 @@ htmlcov/
 
 # Third-party agent skills (large, reinstallable)
 .impeccable/
+.agents/
 
 # Frontend (Phase 3): dependencies, build output and Playwright output
 node_modules/
