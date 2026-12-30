@@ -1,17 +1,21 @@
 import { Route, Routes } from "react-router";
 
-import { AppShell } from "./components/layout/AppShell";
-import { LandingPage } from "./pages/LandingPage";
-import { NotFoundPage } from "./pages/NotFoundPage";
-import { PlannerPage } from "./pages/PlannerPage";
+import { PlatformLayout } from "./layout/PlatformLayout";
+import { DocsPage } from "./views/DocsPage";
+import { HomePage } from "./views/HomePage";
+import { NotFoundPage } from "./views/NotFoundPage";
+import { PlannerPage } from "./views/PlannerPage";
+import { TemplatesPage } from "./views/TemplatesPage";
 
-/** The three approved routes (design.md, Routing), inside the shared app shell. */
+/** Brand-new Spec2Cloud frontend routes, completely rebuilt from scratch. */
 export function App() {
   return (
     <Routes>
-      <Route element={<AppShell />}>
-        <Route index element={<LandingPage />} />
+      <Route element={<PlatformLayout />}>
+        <Route index element={<HomePage />} />
         <Route path="plan" element={<PlannerPage />} />
+        <Route path="templates" element={<TemplatesPage />} />
+        <Route path="docs" element={<DocsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

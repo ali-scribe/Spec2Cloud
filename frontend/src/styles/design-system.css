@@ -1,0 +1,341 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Spec2Cloud Design System — "Live Cloud Topology Studio"
+   Warm drafting-paper light mode + rich deep-graphite dark mode.
+   Dynamic atmospheric surfaces, crisp borders, and zero muddy glow-soup.
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #f6f6f2;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ecece6;
+  --bg-subtle: #e2e1da;
+  --bg-overlay: rgba(246, 246, 242, 0.86);
+
+  --border-subtle: rgba(17, 18, 17, 0.08);
+  --border-default: rgba(17, 18, 17, 0.14);
+  --border-strong: rgba(17, 18, 17, 0.25);
+
+  --text-primary: #111312;
+  --text-secondary: #484c49;
+  --text-muted: #656a66;
+
+  --accent-emerald: #0b6b4b;
+  --accent-emerald-solid: #0b6b4b;
+  --accent-emerald-hover: #08543b;
+  --accent-emerald-fg: #ffffff;
+  --accent-emerald-soft: rgba(11, 107, 75, 0.1);
+  --accent-emerald-border: rgba(11, 107, 75, 0.3);
+
+  --accent-sky: #0e6396;
+  --accent-sky-soft: rgba(14, 99, 150, 0.1);
+  --accent-sky-border: rgba(14, 99, 150, 0.3);
+
+  --accent-amber: #995200;
+  --accent-amber-soft: rgba(186, 102, 0, 0.1);
+  --accent-amber-border: rgba(186, 102, 0, 0.32);
+
+  --accent-rose: #a81c37;
+  --accent-rose-soft: rgba(168, 28, 55, 0.1);
+  --accent-rose-border: rgba(168, 28, 55, 0.3);
+
+  --dot-color: rgba(17, 19, 18, 0.11);
+  --grid-line: rgba(17, 19, 18, 0.055);
+  --atmo-a: rgba(11, 107, 75, 0.11);
+  --atmo-b: rgba(14, 99, 150, 0.1);
+  --card-shadow: 0 1px 2px rgba(17, 19, 18, 0.04), 0 16px 36px -22px rgba(17, 19, 18, 0.18);
+  --card-shadow-hover: 0 2px 6px rgba(17, 19, 18, 0.06), 0 24px 48px -24px rgba(17, 19, 18, 0.24);
+}
+
+.dark {
+  --bg-canvas: #0b0d0e;
+  --bg-surface: #121517;
+  --bg-elevated: #191d20;
+  --bg-subtle: #23282c;
+  --bg-overlay: rgba(11, 13, 14, 0.84);
+
+  --border-subtle: rgba(239, 241, 240, 0.08);
+  --border-default: rgba(239, 241, 240, 0.14);
+  --border-strong: rgba(239, 241, 240, 0.26);
+
+  --text-primary: #f1f3f2;
+  --text-secondary: #adb3af;
+  --text-muted: #808783;
+
+  --accent-emerald: #3fd092;
+  --accent-emerald-solid: #3fd092;
+  --accent-emerald-hover: #64dca9;
+  --accent-emerald-fg: #062115;
+  --accent-emerald-soft: rgba(63, 208, 146, 0.13);
+  --accent-emerald-border: rgba(63, 208, 146, 0.34);
+
+  --accent-sky: #56b6ee;
+  --accent-sky-soft: rgba(86, 182, 238, 0.13);
+  --accent-sky-border: rgba(86, 182, 238, 0.32);
+
+  --accent-amber: #f3b34c;
+  --accent-amber-soft: rgba(243, 179, 76, 0.13);
+  --accent-amber-border: rgba(243, 179, 76, 0.34);
+
+  --accent-rose: #f57a8d;
+  --accent-rose-soft: rgba(245, 122, 141, 0.13);
+  --accent-rose-border: rgba(245, 122, 141, 0.34);
+
+  --dot-color: rgba(239, 241, 240, 0.1);
+  --grid-line: rgba(239, 241, 240, 0.045);
+  --atmo-a: rgba(63, 208, 146, 0.16);
+  --atmo-b: rgba(86, 182, 238, 0.14);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 20px 44px -26px rgba(0, 0, 0, 0.85);
+  --card-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 28px 56px -24px rgba(0, 0, 0, 0.92);
+}
+
+@layer base {
+  html {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    caret-color: var(--accent-emerald);
+  }
+
+  ::selection {
+    background-color: var(--accent-emerald-soft);
+    color: var(--text-primary);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-emerald);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rich atmospheric hero surface: dot-matrix + soft dual-tone ambient field */
+.hero-atmosphere {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(62% 55% at 78% 18%, var(--atmo-a), transparent 70%),
+    radial-gradient(48% 52% at 14% 78%, var(--atmo-b), transparent 72%),
+    radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+/* Soft contrast stage for alternating bands */
+.stage-band {
+  background-color: var(--bg-surface);
+  background-image:
+    radial-gradient(50% 60% at 12% 0%, var(--atmo-b), transparent 70%),
+    radial-gradient(50% 60% at 88% 100%, var(--atmo-a), transparent 70%);
+}
+
+/* Reserved strictly for actual topology & architecture diagram canvases */
+.diagram-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Machined cards with subtle depth */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+  transition: border-color 180ms ease, box-shadow 220ms ease, background-color 180ms ease;
+}
+
+.surface-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-header {
+  background-color: var(--bg-overlay);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Primary action button — WCAG AA+ contrast in both Light and Dark themes */
+.btn-primary {
+  background-color: var(--accent-emerald-solid);
+  color: var(--accent-emerald-fg);
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-emerald-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  transition: border-color 150ms ease, background-color 150ms ease, transform 120ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background-color: var(--bg-elevated);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Animated dashed data conduits for SVG topology */
+@keyframes flowDash {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.flow-path {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.35s linear infinite;
+}
+
+.flow-path-slow {
+  stroke-dasharray: 5 7;
+  animation: flowDash 2.2s linear infinite;
+}
+
+/* Custom Range Slider */
+input[type="range"].s2c-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--bg-subtle);
+  cursor: pointer;
+}
+
+input[type="range"].s2c-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--accent-emerald-solid);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 140ms ease;
+}
+
+input[type="range"].s2c-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].s2c-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--accent-emerald-solid);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 140ms ease;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* Animated ambient SVG orbs (Fancy Components pattern via Kesai) */
+@keyframes s2cDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-4%, 6%, 0) scale(1.08);
+  }
+}
+
+@keyframes s2cDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, -5%, 0) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .flow-path,
+  .flow-path-slow,
+  .s2c-ambient-orb {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
